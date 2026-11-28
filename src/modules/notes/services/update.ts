@@ -8,7 +8,7 @@ import {
 } from "@/modules/notes/repositories/notes";
 import { noteUpdateInputSchema } from "@/modules/notes/schemas";
 import type { GaiaNoteResponse, GaiaNoteProperty } from "@/modules/notes/types";
-import type { GaiaBlock, GaiaBlockInput } from "@/lib/gaia/content";
+import type { GaiaBlock, GaiaBlockInput } from "@/lib/gaia/block-schema";
 import { collectSyncedTexts, syncTextAcross } from "@/lib/gaia/tree";
 import type { Note } from "@prisma/client";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
