@@ -9,9 +9,21 @@ import {
 import { newBlockId, type GaiaBlock } from "@/lib/gaia/content";
 import { inboxInputSchema } from "@/modules/knowledge/schemas";
 import type { GaiaInboxItemDTO } from "@/modules/knowledge/types";
-import type { GaiaNoteDTO, GaiaNoteResponse } from "@/modules/notes/types";
-import type { InboxItem, Note, NoteFolder, NoteTag } from "@prisma/client";
+import type { GaiaNoteResponse } from "@/modules/notes/types";
+import type {
+  NoteDTORecord,
+  NoteFolderMappingRecord,
+  NoteTagMappingRecord,
+} from "@/modules/notes/types/list";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
+
+type InboxItemRecord = {
+  id: string;
+  text: string;
+  doneAt: Date | null;
+  noteId: string | null;
+  createdAt: Date;
+};
 
 type InboxDependencies = {
   validationError: (
@@ -19,14 +31,14 @@ type InboxDependencies = {
     issues?: { path: string; message: string }[],
   ) => Error;
   inboxItemNotFound: () => Error;
-  findActiveNote: (userId: string, noteId: string) => Promise<Note | null>;
-  loadFolders: (userId: string) => Promise<NoteFolder[]>;
-  loadTags: (userId: string) => Promise<NoteTag[]>;
-  toDTO: (note: Note) => GaiaNoteDTO;
+  findActiveNote: (userId: string, noteId: string) => Promise<NoteDTORecord | null>;
+  loadFolders: (userId: string) => Promise<NoteFolderMappingRecord[]>;
+  loadTags: (userId: string) => Promise<NoteTagMappingRecord[]>;
+  toDTO: (note: NoteDTORecord) => ReturnType<typeof import("@/modules/notes/mappers").toDTO>;
   createNote: (userId: string, input: unknown) => Promise<GaiaNoteResponse>;
 };
 
-function inboxToDTO(row: InboxItem): GaiaInboxItemDTO {
+function inboxToDTO(row: InboxItemRecord): GaiaInboxItemDTO {
   return {
     id: row.id,
     text: row.text,
