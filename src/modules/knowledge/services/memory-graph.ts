@@ -1,9 +1,7 @@
 import { loadMemoryGraphNotes, loadMemoryGraphRelations } from "@/modules/knowledge/repositories/memory-graph";
-import {
-  flattenBlocks,
-  parseJsonBlocks,
-  parseJsonStringArray,
-} from "@/lib/gaia/content";
+import { flattenBlocks } from "@/lib/gaia/tree";
+import { parseJsonBlocks } from "@/lib/gaia/block-serialization";
+import { parseJsonStringArray } from "@/lib/gaia/json";
 import { isMasteryLevel } from "@/lib/gaia/spaced-repetition";
 import type {
   GaiaMemoryGraphEdge,
