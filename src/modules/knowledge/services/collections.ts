@@ -24,8 +24,17 @@ import {
 } from "@/modules/knowledge/schemas";
 import type { GaiaSmartCollectionDTO } from "@/modules/knowledge/types";
 import type { GaiaListQuery, GaiaNoteRow } from "@/modules/notes/types";
-import type { NoteFolder, SmartCollection } from "@prisma/client";
+import type { NoteFolderMappingRecord } from "@/modules/notes/types/list";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
+
+type SmartCollectionRecord = {
+  id: string;
+  name: string;
+  icon: string;
+  criteria: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 type CollectionDependencies = {
   validationError: (
@@ -34,7 +43,7 @@ type CollectionDependencies = {
   ) => Error;
   collectionNotFound: () => Error;
   folderNotFound: () => Error;
-  loadFolders: (userId: string) => Promise<NoteFolder[]>;
+  loadFolders: (userId: string) => Promise<NoteFolderMappingRecord[]>;
   parseJsonProperties: (raw: string | null | undefined) => Array<{ key: string; value: string }>;
   listNotes: (userId: string, query: GaiaListQuery) => Promise<{ notes: GaiaNoteRow[]; total: number }>;
 };
@@ -54,7 +63,7 @@ function parseCriteria(raw: string): KnowledgeCollectionCriteria {
 }
 
 function collectionToDTO(
-  row: SmartCollection,
+  row: SmartCollectionRecord,
   noteCount: number,
 ): GaiaSmartCollectionDTO {
   return {
