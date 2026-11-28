@@ -1,5 +1,5 @@
-import type { Note } from "@prisma/client";
 import type {
+  NoteDTORecord,
   NoteFolderMappingRecord,
   NoteRowInput,
   NoteTagMappingRecord,
@@ -89,7 +89,7 @@ export function toRow(
   };
 }
 
-export function toDTO(note: Note): GaiaNoteDTO {
+export function toDTO(note: NoteDTORecord): GaiaNoteDTO {
   return {
     id: note.id,
     userId: note.userId,
@@ -118,7 +118,7 @@ export function toDTO(note: Note): GaiaNoteDTO {
 
 export async function noteResponse(
   userId: string,
-  note: Note,
+  note: NoteDTORecord,
   folders: NoteFolderMappingRecord[],
   tags: NoteTagMappingRecord[],
 ): Promise<GaiaNoteResponse> {
