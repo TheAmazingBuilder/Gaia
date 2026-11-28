@@ -8,21 +8,28 @@ import {
 import { newBlockId, type GaiaBlock } from "@/lib/gaia/content";
 import { dailyNoteTitle, weeklyNoteTitle, weekStart } from "@/lib/gaia/knowledge";
 import type { GaiaNoteResponse } from "@/modules/notes/types";
-import type { Note, NoteFolder, NoteTag } from "@prisma/client";
+import type {
+  NoteDTORecord,
+  NoteFolderMappingRecord,
+  NoteTagMappingRecord,
+} from "@/modules/notes/types/list";
 
 type PeriodicNotesDependencies = {
-  loadFolders: (userId: string) => Promise<NoteFolder[]>;
-  loadTags: (userId: string) => Promise<NoteTag[]>;
+  loadFolders: (userId: string) => Promise<NoteFolderMappingRecord[]>;
+  loadTags: (userId: string) => Promise<NoteTagMappingRecord[]>;
   noteResponse: (
     userId: string,
-    note: Note,
-    folders: NoteFolder[],
-    tags: NoteTag[],
+    note: NoteDTORecord,
+    folders: NoteFolderMappingRecord[],
+    tags: NoteTagMappingRecord[],
   ) => Promise<GaiaNoteResponse>;
   createNote: (userId: string, input: unknown) => Promise<GaiaNoteResponse>;
 };
 
-async function findOrCreateFolder(userId: string, name: string): Promise<NoteFolder> {
+async function findOrCreateFolder(
+  userId: string,
+  name: string,
+): Promise<NoteFolderMappingRecord> {
   const existing = await findUserPeriodicNoteFolder(userId, name);
   if (existing) return existing;
   return createUserPeriodicNoteFolder(userId, name);
