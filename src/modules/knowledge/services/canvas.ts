@@ -11,8 +11,16 @@ import {
   canvasItemSchema,
 } from "@/modules/knowledge/schemas";
 import type { GaiaCanvasDTO, GaiaCanvasItemDTO } from "@/modules/knowledge/types";
-import type { KnowledgeCanvas } from "@prisma/client";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
+
+/** Minimal persistence record consumed by the canvas DTO mapper. */
+type KnowledgeCanvasRecord = {
+  id: string;
+  name: string;
+  items: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 type CanvasDependencies = {
   validationError: (
@@ -31,7 +39,7 @@ function safeJsonParse(raw: string | null | undefined): unknown {
   }
 }
 
-function canvasToDTO(row: KnowledgeCanvas): GaiaCanvasDTO {
+function canvasToDTO(row: KnowledgeCanvasRecord): GaiaCanvasDTO {
   const parsed = safeJsonParse(row.items);
   const items: GaiaCanvasItemDTO[] = [];
   if (Array.isArray(parsed)) {
