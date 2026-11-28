@@ -31,6 +31,32 @@ export type NoteRowInput = NoteListRow & {
   blocks: string;
 };
 
+/** Full note fields required to build the public Notes DTO. */
+export type NoteDTORecord = {
+  id: string;
+  userId: string;
+  title: string;
+  icon: string | null;
+  folderId: string | null;
+  tagIds: string;
+  favorite: boolean;
+  templateId: string | null;
+  blocks: string;
+  cover: string | null;
+  wordGoal: number | null;
+  properties: string;
+  createdAt: Date;
+  updatedAt: Date;
+  lastViewedAt: Date | null;
+  deletedAt: Date | null;
+  mastery: string;
+  lastReviewedAt: Date | null;
+  nextReviewAt: Date | null;
+  reviewCount: number;
+  easeFactor: number;
+  intervalDays: number;
+};
+
 /** Minimal folder metadata consumed by Notes and Knowledge DTO mappers. */
 export type NoteFolderMappingRecord = {
   id: string;
