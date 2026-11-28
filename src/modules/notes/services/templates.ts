@@ -7,7 +7,7 @@ import {
   templateCreateInputSchema,
   templateInstantiateInputSchema,
 } from "@/modules/notes/schemas";
-import type { GaiaBlock, GaiaBlockInput } from "@/lib/gaia/content";
+import type { GaiaBlock, GaiaBlockInput } from "@/lib/gaia/block-schema";
 import type { Note } from "@prisma/client";
 import type { GaiaNoteResponse, GaiaTemplateDTO } from "@/modules/notes/types";
 import { builtInTemplates, findBuiltInTemplate } from "@/lib/gaia/templates";
