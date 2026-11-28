@@ -1,13 +1,13 @@
 import type { Note, NoteFolder, NoteTag, Prisma } from "@prisma/client";
+import { gaiaRefKindSchema } from "@/lib/gaia/block-schema";
+import { parseJsonBlocks } from "@/lib/gaia/block-serialization";
+import { flattenBlocks } from "@/lib/gaia/tree";
 import {
   countOpenTodos,
   excerptOf,
-  flattenBlocks,
-  parseJsonBlocks,
-  parseJsonStringArray,
   textOfBlocks,
-  gaiaRefKindSchema,
-} from "@/lib/gaia/content";
+} from "@/lib/gaia/text";
+import { parseJsonStringArray } from "@/lib/gaia/json";
 import {
   buildTree,
   descendantIds,
@@ -33,7 +33,6 @@ import {
 } from "@/modules/notes/repositories/notes";
 export { NOTE_LIST_SELECT, loadBlocksFor, loadOverviewNotesQuery, loadSearchNotesQuery };
 export type { NoteListRow, NoteRowInput };
-
 
 
 type ListNotesDependencies = {
