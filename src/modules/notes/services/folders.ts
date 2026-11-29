@@ -5,7 +5,7 @@ import {
   findOwnedFolder,
   loadActiveNoteFolderAssignments,
   loadFolders as loadNoteFolders,
-  updateNoteFolder,
+  updateOwnedNoteFolderWithTreeLock,
 } from "@/modules/notes/repositories/notes";
 import type { NoteFolderMappingRecord } from "@/modules/notes/types/list";
 
@@ -88,31 +88,21 @@ export async function updateFolderCommand(
       { path: "name", message: "The folder name is required." },
     ]);
   }
-  const folder = await findOwnedFolder(userId, folderId);
-  if (!folder) throw deps.folderNotFound();
-  const folders = await loadFolders(userId);
-  if (folders.some((item) => item.id !== folder.id && nameKeyOf(item.name) === nameKeyOf(name))) {
+  const updated = await updateOwnedNoteFolderWithTreeLock(userId, folderId, {
+    name,
+    ...(parsed.parentId !== undefined ? { parentId: parsed.parentId } : {}),
+  });
+  if (updated.status === "not-found" || updated.status === "parent-not-found") {
+    throw deps.folderNotFound();
+  }
+  if (updated.status === "duplicate") {
     throw deps.conflictError("FOLDER_EXISTS", "A folder with this name already exists.");
   }
-  let parentId: string | null | undefined;
-  if (parsed.parentId !== undefined) {
-    if (parsed.parentId === null) {
-      parentId = null;
-    } else {
-      const parent = folders.find((item) => item.id === parsed.parentId);
-      if (!parent) throw deps.folderNotFound();
-      if (parent.id === folder.id || deps.isDescendantOf(folders, parent.id, folder.id)) {
-        throw deps.validationError("A folder cannot be moved under itself or one of its children.");
-      }
-      parentId = parent.id;
-    }
+  if (updated.status === "cycle") {
+    throw deps.validationError("A folder cannot be moved under itself or one of its children.");
   }
-  const updated = await updateNoteFolder(folder.id, {
-    name,
-    ...(parentId !== undefined ? { parentId } : {}),
-  });
-  const noteCount = await countActiveNotesInFolder(userId, folder.id);
-  return { ...updated, noteCount };
+  const noteCount = await countActiveNotesInFolder(userId, folderId);
+  return { ...updated.folder, noteCount };
 }
 
 export async function deleteFolderCommand(
@@ -120,15 +110,9 @@ export async function deleteFolderCommand(
   folderId: string,
   folderNotFound: () => Error,
 ): Promise<{ ok: true }> {
-  const folder = await findOwnedFolder(userId, folderId);
-  if (!folder) throw folderNotFound();
-  // Preserve the existing behavior atomically: children are reparented and
-  // notes become unfiled only if the folder is successfully deleted.
-  const deleted = await deleteNoteFolderAndRehomeContents(
-    userId,
-    folder.id,
-    folder.parentId ?? null,
-  );
+  // The repository reloads the parent while holding the owner tree lock,
+  // so a concurrent move cannot make this operation reparent to stale data.
+  const deleted = await deleteNoteFolderAndRehomeContents(userId, folderId);
   if (!deleted) throw folderNotFound();
   return { ok: true };
 }
