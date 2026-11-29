@@ -1622,6 +1622,7 @@ export function GaiaEditor({
                 <span className={`size-2 rounded-full ${statusDot}`} aria-hidden="true" />
                 {statusLabel}
                 {status === "error" ? (
+                  <>
                   <button
                     type="button"
                     onClick={() => void flushSave()}
@@ -1664,6 +1665,7 @@ export function GaiaEditor({
                   >
                     {t("gaia.editor.discardDraftAndReload")}
                   </button>
+                  </>
                 ) : null}
               </span>
               <span aria-hidden="true">·</span>
