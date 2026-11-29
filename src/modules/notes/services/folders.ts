@@ -9,14 +9,14 @@ import {
   unassignNotesFromFolder,
   updateNoteFolder,
 } from "@/modules/notes/repositories/notes";
-import type { NoteFolder } from "@prisma/client";
+import type { NoteFolderMappingRecord } from "@/modules/notes/types/list";
 
 export type GaiaFolderInput = {
   name: string;
   parentId?: string | null;
 };
 
-export type GaiaFolderDTO = NoteFolder & { noteCount: number };
+export type GaiaFolderDTO = NoteFolderMappingRecord & { noteCount: number };
 
 type FolderDependencies = {
   folderNotFound: () => Error;
@@ -25,14 +25,18 @@ type FolderDependencies = {
 };
 
 type FolderTreeDependencies = FolderDependencies & {
-  isDescendantOf: (folders: NoteFolder[], candidateId: string, ancestorId: string) => boolean;
+  isDescendantOf: (
+    folders: NoteFolderMappingRecord[],
+    candidateId: string,
+    ancestorId: string,
+  ) => boolean;
 };
 
 function nameKeyOf(name: string): string {
   return name.trim().toLowerCase();
 }
 
-async function loadFolders(userId: string): Promise<NoteFolder[]> {
+async function loadFolders(userId: string): Promise<NoteFolderMappingRecord[]> {
   return loadNoteFolders(userId);
 }
 
