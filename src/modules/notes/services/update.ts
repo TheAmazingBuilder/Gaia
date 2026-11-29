@@ -1,5 +1,6 @@
 import {
   findActiveNote,
+  findUserFolder,
   loadOtherActiveNotesForSync,
   loadTags,
   updateNoteLastViewed,
@@ -16,6 +17,7 @@ import { parseOrThrow } from "@/shared/validation/parse-or-throw";
 type UpdateNoteDependencies = {
   validationError: (message: string, issues?: { path: string; message: string }[]) => Error;
   noteNotFound: () => Error;
+  folderNotFound: () => Error;
   normalizeBlocks: (input: GaiaBlockInput[]) => GaiaBlock[];
   parseStoredBlocks: (stored: string | null | undefined) => GaiaBlock[];
   assertSafeImageSources: (blocks: GaiaBlock[]) => void;
@@ -63,6 +65,9 @@ export async function updateNoteCommand(
   const parsed = parseOrThrow(noteUpdateInputSchema, input, deps.validationError);
   const note = await findActiveNote(userId, noteId);
   if (!note) throw deps.noteNotFound();
+  if (parsed.folderId && !(await findUserFolder(userId, parsed.folderId))) {
+    throw deps.folderNotFound();
+  }
 
   const hasMeaningfulChange =
     parsed.title !== undefined ||
