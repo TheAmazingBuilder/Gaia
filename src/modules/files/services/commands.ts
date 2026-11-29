@@ -18,7 +18,6 @@ type FileRecord = FileDTORecord;
 type FileAnnotationRecord = FileAnnotationDTORecord;
 
 
-
 type CreateFileInput = {
   name: string;
   mimeType: string;
@@ -59,10 +58,12 @@ export async function createFileCommand(
   if (input.size <= 0 || input.size > GAIA_MAX_FILE_BYTES) throw errors.validationError("File size is out of bounds.");
 
   let folderId: string | null = null;
+  let folderName: string | null = null;
   if (input.folderId) {
     const folder = await deps.findFolderForFile(userId, input.folderId);
     if (!folder) throw errors.folderNotFound();
     folderId = folder.id;
+    folderName = folder.name;
   }
 
   const id = `cm${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -70,14 +71,17 @@ export async function createFileCommand(
   const uploaded = await storage.upload(client, path, input.buffer, input.mimeType);
   if (!uploaded.ok) throw errors.storageUploadFailed(uploaded.error ?? "Upload failed.");
 
+  let row: FileDTORecord;
   try {
-    const row = await deps.createFileWithFirstVersion({ id, userId, name, mimeType: input.mimeType.slice(0, 200), size: input.size, storagePath: path, folderId });
-    const folder = folderId ? await deps.findFolderForFile(userId, folderId) : null;
-    return { file: fileToDTO(row, folder?.name ?? null, 1, 0) };
+    row = await deps.createFileWithFirstVersion({
+      id, userId, name, mimeType: input.mimeType.slice(0, 200), size: input.size, storagePath: path, folderId,
+    });
   } catch (error) {
     await storage.remove(client, [path]);
     throw error;
   }
+
+  return { file: fileToDTO(row, folderName, 1, 0) };
 }
 
 type FileCommandErrors = { fileNotFound: () => Error; folderNotFound: () => Error };
