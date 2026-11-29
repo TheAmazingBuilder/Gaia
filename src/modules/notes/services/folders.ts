@@ -1,6 +1,6 @@
 import {
   countActiveNotesInFolder,
-  createNoteFolder,
+  createOwnedNoteFolderWithTreeLock,
   deleteNoteFolderAndRehomeContents,
   findOwnedFolder,
   loadActiveNoteFolderAssignments,
@@ -62,18 +62,18 @@ export async function createFolderCommand(
       { path: "name", message: "The folder name is required." },
     ]);
   }
-  const folders = await loadFolders(userId);
-  if (folders.some((folder) => nameKeyOf(folder.name) === nameKeyOf(name))) {
+  const created = await createOwnedNoteFolderWithTreeLock(
+    userId,
+    name,
+    parsed.parentId ?? null,
+  );
+  if (created.status === "not-found" || created.status === "parent-not-found") {
+    throw deps.folderNotFound();
+  }
+  if (created.status === "duplicate") {
     throw deps.conflictError("FOLDER_EXISTS", "A folder with this name already exists.");
   }
-  let parentId: string | null = null;
-  if (parsed.parentId !== undefined && parsed.parentId !== null) {
-    const parent = folders.find((folder) => folder.id === parsed.parentId);
-    if (!parent) throw deps.folderNotFound();
-    parentId = parent.id;
-  }
-  const folder = await createNoteFolder({ userId, name, parentId });
-  return { ...folder, noteCount: 0 };
+  return { ...created.folder, noteCount: 0 };
 }
 
 export async function updateFolderCommand(
