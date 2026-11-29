@@ -9,6 +9,36 @@ import { db } from "@/shared/database/client";
 
 const UPLOAD_URL_TTL_MS = 2 * 60 * 60 * 1000;
 
+/**
+ * Count physical objects, not logical version rows:
+ * restoring a version creates another history row pointing to the same object.
+ * Legacy files without a FileVersion row are included through the fallback.
+ */
+async function getStoredBytesForUser(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], userId: string) {
+  const rows = await tx.$queryRaw<Array<{ bytes: bigint }>>`
+    SELECT COALESCE(SUM(stored.size), 0)::bigint AS bytes
+    FROM (
+      SELECT DISTINCT ON (version.storage_path)
+        version.storage_path,
+        version.size
+      FROM gaia_file_versions AS version
+      INNER JOIN gaia_files AS file ON file.id = version.file_id
+      WHERE file.user_id = ${userId}
+      ORDER BY version.storage_path, version.created_at DESC
+      UNION ALL
+      SELECT file.storage_path, file.size
+      FROM gaia_files AS file
+      WHERE file.user_id = ${userId}
+        AND NOT EXISTS (
+          SELECT 1
+          FROM gaia_file_versions AS version
+          WHERE version.file_id = file.id
+        )
+    ) AS stored
+  `;
+  return Number(rows[0]?.bytes ?? 0n);
+}
+
 /** POST /api/gaia/files/upload-intent — reserve quota and issue a private signed upload URL. */
 export async function POST(req: Request) {
   try {
@@ -52,17 +82,20 @@ export async function POST(req: Request) {
         if (!folder) throw new Error("UPLOAD_FOLDER_NOT_FOUND");
       }
 
-      // Serialize reservations per user so simultaneous requests cannot overbook the quota.
+      // Every direct-upload reservation for this user takes the same parent lock.
       await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM users WHERE id = ${session.user.id} FOR UPDATE`;
-      const [files, pending] = await Promise.all([
-        tx.gaiaFile.aggregate({ where: { userId: session.user.id }, _sum: { size: true } }),
+
+      const [storedBytes, pending] = await Promise.all([
+        getStoredBytesForUser(tx, session.user.id),
         tx.fileUploadIntent.aggregate({
           where: { userId: session.user.id, status: "pending", expiresAt: { gt: new Date() } },
           _sum: { size: true },
         }),
       ]);
-      const used = (files._sum.size ?? 0) + (pending._sum.size ?? 0);
-      if (used + body.size > GAIA_STORAGE_QUOTA_BYTES) throw new Error("UPLOAD_QUOTA_EXCEEDED");
+      const reservedBytes = pending._sum.size ?? 0;
+      if (storedBytes + reservedBytes + body.size > GAIA_STORAGE_QUOTA_BYTES) {
+        throw new Error("UPLOAD_QUOTA_EXCEEDED");
+      }
 
       return tx.fileUploadIntent.create({
         data: {
