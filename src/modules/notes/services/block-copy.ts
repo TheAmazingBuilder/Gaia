@@ -1,8 +1,5 @@
-import {
-  newBlockId,
-  newSyncId,
-  type GaiaBlock,
-} from "@/lib/gaia/content";
+import { newBlockId, newSyncId } from "@/lib/gaia/block-ids";
+import type { GaiaBlock } from "@/lib/gaia/block-schema";
 
 /**
  * Deep-clone a note's block tree with fresh block IDs.
