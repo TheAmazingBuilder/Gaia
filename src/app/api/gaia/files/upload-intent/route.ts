@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { GAIA_MAX_FILE_BYTES, GAIA_STORAGE_QUOTA_BYTES, fileUploadError } from "@/lib/gaia/files";
 import { apiError } from "@/server/api";
@@ -14,17 +15,15 @@ const UPLOAD_URL_TTL_MS = 2 * 60 * 60 * 1000;
  * restoring a version creates another history row pointing to the same object.
  * Legacy files without a FileVersion row are included through the fallback.
  */
-async function getStoredBytesForUser(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], userId: string) {
+async function getStoredBytesForUser(tx: Prisma.TransactionClient, userId: string) {
   const rows = await tx.$queryRaw<Array<{ bytes: bigint }>>`
     SELECT COALESCE(SUM(stored.size), 0)::bigint AS bytes
     FROM (
-      SELECT DISTINCT ON (version.storage_path)
-        version.storage_path,
-        version.size
+      SELECT version.storage_path, MAX(version.size) AS size
       FROM gaia_file_versions AS version
       INNER JOIN gaia_files AS file ON file.id = version.file_id
       WHERE file.user_id = ${userId}
-      ORDER BY version.storage_path, version.created_at DESC
+      GROUP BY version.storage_path
       UNION ALL
       SELECT file.storage_path, file.size
       FROM gaia_files AS file
