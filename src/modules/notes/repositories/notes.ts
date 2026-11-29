@@ -419,3 +419,23 @@ export function updateNoteRecord(
 ): Promise<Note> {
   return db.note.update({ where: { id: noteId }, data });
 }
+
+/**
+ * Compare-and-swap note update used by the editor autosave. A stale editor
+ * must never silently overwrite a newer revision from another session.
+ */
+export async function updateNoteRecordIfUnchanged(
+  userId: string,
+  noteId: string,
+  expectedUpdatedAt: Date,
+  data: Prisma.NoteUpdateManyMutationInput,
+): Promise<Note | null> {
+  const claimed = await db.note.updateMany({
+    where: { id: noteId, userId, deletedAt: null, updatedAt: expectedUpdatedAt },
+    data,
+  });
+  if (claimed.count !== 1) return null;
+  return db.note.findFirst({
+    where: { id: noteId, userId, deletedAt: null },
+  });
+}
