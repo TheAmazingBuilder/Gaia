@@ -1,5 +1,5 @@
 import { fileToDTO } from "@/modules/files/mappers";
-import type { GaiaFileDTO } from "@/modules/files/types";
+import type { FileDTORecord, GaiaFileDTO } from "@/modules/files/types";
 
 type OwnedFileLookup = {
   findOwnedFile: (userId: string, fileId: string) => Promise<{ id: string } | null>;
@@ -9,7 +9,7 @@ type FileListLookup = {
   loadFilesByIds: (
     userId: string,
     fileIds: string[],
-  ) => Promise<Array<Parameters<typeof fileToDTO>[0]>>;
+  ) => Promise<Array<FileDTORecord>>;
 };
 
 type NoteAssociationDependencies = {

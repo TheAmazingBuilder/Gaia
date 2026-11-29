@@ -1,11 +1,18 @@
 import { fileKindOf, GAIA_STORAGE_QUOTA_BYTES, type GaiaFileKind } from "@/lib/gaia/files";
 import { fileAnnotationToDTO, fileToDTO, fileVersionToDTO } from "@/modules/files/mappers";
-import type { GaiaFileDTO, GaiaFileDetailDTO, GaiaStorageUsageDTO } from "@/modules/files/types";
+import type {
+  FileAnnotationDTORecord,
+  FileDTORecord,
+  FileVersionDTORecord,
+  GaiaFileDTO,
+  GaiaFileDetailDTO,
+  GaiaStorageUsageDTO,
+} from "@/modules/files/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type FileListRow = Parameters<typeof fileToDTO>[0];
-type FileVersionRow = Parameters<typeof fileVersionToDTO>[0];
-type FileAnnotationRow = Parameters<typeof fileAnnotationToDTO>[0];
+type FileListRow = FileDTORecord;
+type FileVersionRow = FileVersionDTORecord;
+type FileAnnotationRow = FileAnnotationDTORecord;
 type FileQueryDependencies = {
   findOwnedFileForDownload: (userId: string, fileId: string) => Promise<{
     storagePath: string; name: string; size: number;

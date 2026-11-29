@@ -1,5 +1,38 @@
 import type { GaiaFileKind } from "@/lib/gaia/files";
 
+/** Structural persistence records consumed by Files DTO mappers and services. */
+export type FileDTORecord = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  folderId: string | null;
+  ocrText: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type FileVersionDTORecord = {
+  version: number;
+  size: number;
+  createdAt: Date;
+  storagePath: string;
+};
+
+export type FileAnnotationDTORecord = {
+  id: string;
+  fileId: string;
+  page: number;
+  x: number;
+  y: number;
+  width: number | null;
+  height: number | null;
+  type: string;
+  text: string;
+  color: string;
+  createdAt: Date;
+};
+
 export type GaiaFileDTO = {
   id: string;
   name: string;

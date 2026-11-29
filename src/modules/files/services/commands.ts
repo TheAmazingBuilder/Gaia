@@ -1,15 +1,20 @@
 import { GAIA_MAX_FILE_BYTES } from "@/lib/gaia/files";
 import { fileAnnotationToDTO, fileToDTO } from "@/modules/files/mappers";
 import type { fileAnnotationInputSchema, fileTextInputSchema } from "@/modules/files/schemas";
-import type { GaiaFileAnnotationDTO, GaiaFileDTO } from "@/modules/files/types";
+import type {
+  FileAnnotationDTORecord,
+  FileDTORecord,
+  GaiaFileAnnotationDTO,
+  GaiaFileDTO,
+} from "@/modules/files/types";
 import type { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type FileTextInput = z.infer<typeof fileTextInputSchema>;
 type FileAnnotationInput = z.infer<typeof fileAnnotationInputSchema>;
 
-type FileRecord = Parameters<typeof fileToDTO>[0];
-type FileAnnotationRecord = Parameters<typeof fileAnnotationToDTO>[0];
+type FileRecord = FileDTORecord;
+type FileAnnotationRecord = FileAnnotationDTORecord;
 
 type FileCommandDependencies = {
   findFolderForFile: (userId: string, folderId: string) => Promise<{ id: string; name: string } | null>;
