@@ -85,6 +85,7 @@ export type {
 };
 
 const FILE_NOT_FOUND = () => notFound("FILE_NOT_FOUND", "File not found.");
+const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");
 const FOLDER_NOT_FOUND = () => notFound("FOLDER_NOT_FOUND", "Folder not found.");
 
 const FILE_COMMAND_DEPENDENCIES = {
