@@ -5,7 +5,7 @@ import { listNotesQuery } from "@/modules/notes/services/list";
 import { searchNotesQuery } from "@/modules/notes/services/search";
 import type { GaiaListQuery, GaiaNoteResponse, GaiaNoteRow } from "@/modules/notes/types";
 import { gaiaCollectionCriteriaSchema } from "@/modules/knowledge/schemas";
-import { findActiveNote, loadFolders, loadTags, loadSearchNotesQuery } from "@/modules/notes/repositories/notes";
+import { findActiveNote, loadFolders, loadTags, loadSearchNotesQuery, updateNoteLastViewed } from "@/modules/notes/repositories/notes";
 import { parseJsonProperties, tagNamesOf, toRow, noteResponse } from "@/modules/notes/mappers";
 import {
   excerptOf,
@@ -34,6 +34,7 @@ const listDependencies: ListNotesDependencies = {
 const getDependencies: GetNoteDependencies = {
   noteNotFound: NOTE_NOT_FOUND,
   findActiveNote,
+  updateLastViewed: updateNoteLastViewed,
   noteResponse: async (ownerId, note) => {
     const [folders, tags] = await Promise.all([loadFolders(ownerId), loadTags(ownerId)]);
     return noteResponse(ownerId, note, folders, tags);

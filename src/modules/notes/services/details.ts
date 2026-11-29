@@ -1,16 +1,16 @@
 import type { GaiaNoteResponse } from "@/modules/notes/types";
-import type { Note } from "@prisma/client";
-import { updateNoteLastViewed } from "@/modules/notes/repositories/notes";
+import type { NoteDTORecord } from "@/modules/notes/types/list";
 
 type GetNoteDependencies = {
   noteNotFound: () => Error;
-  findActiveNote: (userId: string, noteId: string) => Promise<Note | null>;
-  noteResponse: (userId: string, note: Note) => Promise<GaiaNoteResponse>;
+  findActiveNote: (userId: string, noteId: string) => Promise<NoteDTORecord | null>;
+  updateLastViewed: (noteId: string) => Promise<NoteDTORecord>;
+  noteResponse: (userId: string, note: NoteDTORecord) => Promise<GaiaNoteResponse>;
 };
 
 /**
  * Fetch an active note, update its last-viewed timestamp, and return its
- * fully resolved response. Ownership and response mapping stay behind
+ * fully resolved response. Persistence and response mapping stay behind
  * explicit module dependencies to preserve the legacy service contract.
  */
 export async function getNoteQuery(
@@ -21,7 +21,7 @@ export async function getNoteQuery(
   const note = await deps.findActiveNote(userId, noteId);
   if (!note) throw deps.noteNotFound();
 
-  const updated = await updateNoteLastViewed(note.id);
+  const updated = await deps.updateLastViewed(note.id);
 
   return deps.noteResponse(userId, updated);
 }
