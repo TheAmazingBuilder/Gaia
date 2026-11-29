@@ -1,14 +1,33 @@
 import {
-  createNoteVersionSnapshot,
-  deleteNoteVersions,
-  loadNoteVersionsForSnapshot,
-} from "@/modules/notes/repositories/notes";
-import {
   shouldSnapshot,
   sortVersionsNewestFirst,
   versionsBeyondCap,
 } from "@/lib/gaia/versioning";
-import type { Note } from "@prisma/client";
+
+type NoteSnapshotRecord = {
+  id: string;
+  title: string;
+  blocks: string;
+  updatedAt: Date;
+};
+
+type NoteVersionSnapshotRecord = {
+  id: string;
+  savedAt: Date;
+  createdAt: Date;
+};
+
+export type NoteSnapshotDependencies = {
+  loadVersions: (userId: string, noteId: string) => Promise<NoteVersionSnapshotRecord[]>;
+  createSnapshot: (data: {
+    userId: string;
+    noteId: string;
+    title: string;
+    blocks: string;
+    savedAt: Date;
+  }) => Promise<unknown>;
+  deleteVersions: (userId: string, versionIds: string[]) => Promise<unknown>;
+};
 
 /**
  * Create a pre-edit snapshot when the existing throttle allows it.
@@ -16,13 +35,14 @@ import type { Note } from "@prisma/client";
  */
 export async function createNoteSnapshotIfNeeded(
   userId: string,
-  note: Note,
+  note: NoteSnapshotRecord,
+  deps: NoteSnapshotDependencies,
 ): Promise<void> {
-  const versions = await loadNoteVersionsForSnapshot(userId, note.id);
+  const versions = await deps.loadVersions(userId, note.id);
   const newest = sortVersionsNewestFirst(versions)[0] ?? null;
   if (!shouldSnapshot(newest ? newest.savedAt : null, new Date())) return;
 
-  await createNoteVersionSnapshot({
+  await deps.createSnapshot({
     userId,
     noteId: note.id,
     title: note.title,
@@ -30,9 +50,9 @@ export async function createNoteSnapshotIfNeeded(
     savedAt: note.updatedAt,
   });
 
-  const after = await loadNoteVersionsForSnapshot(userId, note.id);
+  const after = await deps.loadVersions(userId, note.id);
   const extra = versionsBeyondCap(sortVersionsNewestFirst(after));
   if (extra.length > 0) {
-    await deleteNoteVersions(userId, extra);
+    await deps.deleteVersions(userId, extra);
   }
 }

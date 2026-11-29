@@ -3,9 +3,19 @@ import "server-only";
 import { createNoteCommand, duplicateNoteCommand } from "@/modules/notes/services/commands";
 import { updateNoteCommand } from "@/modules/notes/services/update";
 import { findTemplateQuery } from "@/modules/notes/services/templates";
-import { createNoteSnapshotIfNeeded } from "@/modules/notes/services/snapshots";
+import {
+  createNoteSnapshotIfNeeded,
+  type NoteSnapshotDependencies,
+} from "@/modules/notes/services/snapshots";
 import { normalizeProperties } from "@/modules/notes/normalization";
-import { findActiveNote, loadFolders, loadTags } from "@/modules/notes/repositories/notes";
+import {
+  createNoteVersionSnapshot,
+  deleteNoteVersions,
+  findActiveNote,
+  loadFolders,
+  loadNoteVersionsForSnapshot,
+  loadTags,
+} from "@/modules/notes/repositories/notes";
 import { assertSafeImageSources } from "@/modules/notes/content-validation";
 import { createEmptyParagraphBlock, cloneBlocksWithNewIds } from "@/modules/notes/services/block-copy";
 import { normalizeBlocks, parseJsonBlocks } from "@/lib/gaia/content";
@@ -14,6 +24,12 @@ import { notFound, validationError } from "@/shared/errors/gaia-error";
 import type { GaiaNoteResponse } from "@/modules/notes/types";
 
 const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");
+
+const noteSnapshotDependencies: NoteSnapshotDependencies = {
+  loadVersions: loadNoteVersionsForSnapshot,
+  createSnapshot: createNoteVersionSnapshot,
+  deleteVersions: deleteNoteVersions,
+};
 const FOLDER_NOT_FOUND = () => notFound("FOLDER_NOT_FOUND", "Folder not found.");
 
 const noteResponseForOwner = async (ownerId: string, note: Parameters<typeof noteResponse>[1]) => {
@@ -54,7 +70,8 @@ export async function updateNote(
     parseStoredBlocks: parseJsonBlocks,
     assertSafeImageSources: (blocks) => assertSafeImageSources(blocks, validationError),
     normalizeProperties,
-    maybeSnapshotVersion: createNoteSnapshotIfNeeded,
+    maybeSnapshotVersion: (ownerId, note) =>
+      createNoteSnapshotIfNeeded(ownerId, note, noteSnapshotDependencies),
     noteResponse: noteResponseForOwner,
   });
 }
