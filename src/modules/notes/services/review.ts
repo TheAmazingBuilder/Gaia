@@ -83,11 +83,11 @@ export async function moveNoteToMasteryCommand(
   deps: ReviewDependencies,
 ): Promise<GaiaNoteResponse> {
   const parsed = parseOrThrow(masteryInputSchema, input, deps.validationError);
-  const note = await findActiveNote(userId, noteId);
+  const note = await deps.findActiveNote(userId, noteId);
   if (!note) throw deps.noteNotFound();
 
   const result = moveToMastery(parsed.mastery, new Date());
-  const updated = await updateNoteReviewMetadata(note.id, {
+  const updated = await deps.updateReviewMetadata(note.id, {
     mastery: result.mastery,
     intervalDays: result.intervalDays,
     nextReviewAt: result.nextReviewAt,
@@ -104,11 +104,11 @@ export async function scheduleNoteCommand(
   deps: ReviewDependencies,
 ): Promise<GaiaNoteResponse> {
   const parsed = parseOrThrow(scheduleInputSchema, input, deps.validationError);
-  const note = await findActiveNote(userId, noteId);
+  const note = await deps.findActiveNote(userId, noteId);
   if (!note) throw deps.noteNotFound();
 
   const result = moveToPeriod(parsed.period, new Date());
-  const updated = await updateNoteReviewMetadata(note.id, {
+  const updated = await deps.updateReviewMetadata(note.id, {
     intervalDays: result.intervalDays,
     nextReviewAt: result.nextReviewAt,
     updatedAt: new Date(),
