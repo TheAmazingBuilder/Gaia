@@ -180,7 +180,7 @@ export function matchCollectionCriteria(
   if (criteria.mastery && criteria.mastery !== "") {
     if (note.mastery !== criteria.mastery) return false;
   }
-  if (criteria.favorite === true && !note.favorite) return false;
+  if (criteria.favorite !== undefined && note.favorite !== criteria.favorite) return false;
   if (criteria.q && criteria.q.trim() !== "") {
     const q = criteria.q.trim().toLowerCase();
     const hay = `${note.title}\n${note.text}`.toLowerCase();
