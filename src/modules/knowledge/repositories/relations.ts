@@ -15,6 +15,14 @@ export async function listUserRelations(userId: string, noteId: string): Promise
   });
 }
 
+/** Load all relations owned by one user for orphan detection. */
+export function loadAllUserRelations(userId: string): Promise<NoteRelation[]> {
+  return db.noteRelation.findMany({
+    where: { userId },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
 /** Resolve active note titles for a set of ids, scoped to the owning user. */
 export async function loadActiveNoteTitles(
   userId: string,
