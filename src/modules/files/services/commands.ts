@@ -31,6 +31,7 @@ type CreateFileErrors = {
   validationError: (message: string) => Error;
   storageNotConfigured: () => Error;
   storageUploadFailed: (message: string) => Error;
+  storageQuotaExceeded: () => Error;
 };
 
 type CreateFileStorage = {
@@ -78,6 +79,9 @@ export async function createFileCommand(
     });
   } catch (error) {
     await storage.remove(client, [path]);
+    if (error instanceof Error && error.message === "STORAGE_QUOTA_EXCEEDED") {
+      throw errors.storageQuotaExceeded();
+    }
     throw error;
   }
 
