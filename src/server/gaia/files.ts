@@ -19,6 +19,12 @@ import {
   saveFileTextCommand,
   updateFileCommand,
 } from "@/modules/files/services/commands";
+import {
+  countFileVersions, createFileAnnotationRecord, createFileWithFirstVersion,
+  deleteFileAnnotationRecord, findOwnedFileAnnotation, findOwnedFileRecord,
+  saveFileOcrText, updateFileRecord,
+} from "@/modules/files/repositories/commands";
+import { findFolderForFile, countNotesAttachedToFile } from "@/modules/notes/contracts/files";
 import { findOwnedFile, loadFilesByIds } from "@/modules/files/repositories/associations";
 import {
   attachFileToNoteCommand,
@@ -60,6 +66,12 @@ export type {
 
 const FILE_NOT_FOUND = () => notFound("FILE_NOT_FOUND", "File not found.");
 const FOLDER_NOT_FOUND = () => notFound("FOLDER_NOT_FOUND", "Folder not found.");
+
+const FILE_COMMAND_DEPENDENCIES = {
+  findFolderForFile, countNotesAttachedToFile, createFileWithFirstVersion,
+  findOwnedFileRecord, updateFileRecord, saveFileOcrText, countFileVersions,
+  createFileAnnotationRecord, findOwnedFileAnnotation, deleteFileAnnotationRecord,
+};
 const STORAGE_NOT_CONFIGURED = () =>
   new GaiaError(
     "ServiceUnavailable",
@@ -105,7 +117,7 @@ export async function createFileRecord(
     pathFor: storagePathFor,
     upload: uploadToStorage,
     remove: removeFromStorage,
-  });
+  }, FILE_COMMAND_DEPENDENCIES);
 }
 
 /** F01 — renommer / déplacer un fichier (métadonnées uniquement). */
@@ -118,7 +130,7 @@ export async function updateFile(
   return updateFileCommand(userId, fileId, parsed, {
     fileNotFound: FILE_NOT_FOUND,
     folderNotFound: FOLDER_NOT_FOUND,
-  });
+  }, FILE_COMMAND_DEPENDENCIES);
 }
 /** F13 — remplacer le contenu : nouvelle version, l'ancienne est conservée. */
 export async function replaceFile(
@@ -197,7 +209,7 @@ export async function saveFileText(
   input: unknown,
 ): Promise<{ file: GaiaFileDTO }> {
   const parsed = parseOrThrow(fileTextInputSchema, input);
-  return saveFileTextCommand(userId, fileId, parsed, FILE_NOT_FOUND);
+  return saveFileTextCommand(userId, fileId, parsed, FILE_NOT_FOUND, FILE_COMMAND_DEPENDENCIES);
 }
 
 /** F05 — ajouter une annotation à un document. */
@@ -207,7 +219,7 @@ export async function createFileAnnotation(
   input: unknown,
 ): Promise<{ annotation: GaiaFileAnnotationDTO }> {
   const parsed = parseOrThrow(fileAnnotationInputSchema, input);
-  return createFileAnnotationCommand(userId, fileId, parsed, FILE_NOT_FOUND);
+  return createFileAnnotationCommand(userId, fileId, parsed, FILE_NOT_FOUND, FILE_COMMAND_DEPENDENCIES);
 }
 
 /** F05 — supprimer une annotation. */
@@ -221,6 +233,7 @@ export async function deleteFileAnnotation(
     fileId,
     annotationId,
     () => notFound("ANNOTATION_NOT_FOUND", "Annotation not found."),
+    FILE_COMMAND_DEPENDENCIES,
   );
 }
 

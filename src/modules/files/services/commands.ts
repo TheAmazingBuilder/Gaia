@@ -1,12 +1,3 @@
-import {
-  countFileVersions, createFileAnnotationRecord, createFileWithFirstVersion,
-  deleteFileAnnotationRecord, findOwnedFileAnnotation, findOwnedFileRecord,
-  saveFileOcrText, updateFileRecord,
-} from "@/modules/files/repositories/commands";
-import {
-  countNotesAttachedToFile,
-  findFolderForFile,
-} from "@/modules/notes/contracts/files";
 import { GAIA_MAX_FILE_BYTES } from "@/lib/gaia/files";
 import { fileAnnotationToDTO, fileToDTO } from "@/modules/files/mappers";
 import type { fileAnnotationInputSchema, fileTextInputSchema } from "@/modules/files/schemas";
@@ -16,6 +7,29 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type FileTextInput = z.infer<typeof fileTextInputSchema>;
 type FileAnnotationInput = z.infer<typeof fileAnnotationInputSchema>;
+
+type FileRecord = Parameters<typeof fileToDTO>[0];
+type FileAnnotationRecord = Parameters<typeof fileAnnotationToDTO>[0];
+
+type FileCommandDependencies = {
+  findFolderForFile: (userId: string, folderId: string) => Promise<{ id: string; name: string } | null>;
+  countNotesAttachedToFile: (fileId: string) => Promise<number>;
+  createFileWithFirstVersion: (data: {
+    id: string; userId: string; name: string; mimeType: string; size: number;
+    storagePath: string; folderId: string | null;
+  }) => Promise<FileRecord>;
+  findOwnedFileRecord: (userId: string, fileId: string) => Promise<FileRecord | null>;
+  updateFileRecord: (fileId: string, data: { name?: string; folderId: string | null }) => Promise<FileRecord>;
+  saveFileOcrText: (fileId: string, text: string) => Promise<FileRecord>;
+  countFileVersions: (fileId: string) => Promise<number>;
+  createFileAnnotationRecord: (data: {
+    fileId: string; userId: string; page: number; x: number; y: number;
+    width: number | null; height: number | null; type: "note" | "highlight";
+    text: string; color: string;
+  }) => Promise<FileAnnotationRecord>;
+  findOwnedFileAnnotation: (userId: string, fileId: string, annotationId: string) => Promise<{ id: string } | null>;
+  deleteFileAnnotationRecord: (annotationId: string) => Promise<unknown>;
+};
 
 type CreateFileInput = {
   name: string;
@@ -46,6 +60,7 @@ export async function createFileCommand(
   input: CreateFileInput,
   errors: CreateFileErrors,
   storage: CreateFileStorage,
+  deps: FileCommandDependencies,
 ): Promise<{ file: GaiaFileDTO }> {
   if (!storage.isConfigured()) throw errors.storageNotConfigured();
   const client = storage.getClient();
@@ -57,7 +72,7 @@ export async function createFileCommand(
 
   let folderId: string | null = null;
   if (input.folderId) {
-    const folder = await findFolderForFile(userId, input.folderId);
+    const folder = await deps.findFolderForFile(userId, input.folderId);
     if (!folder) throw errors.folderNotFound();
     folderId = folder.id;
   }
@@ -68,8 +83,8 @@ export async function createFileCommand(
   if (!uploaded.ok) throw errors.storageUploadFailed(uploaded.error ?? "Upload failed.");
 
   try {
-    const row = await createFileWithFirstVersion({ id, userId, name, mimeType: input.mimeType.slice(0, 200), size: input.size, storagePath: path, folderId });
-    const folder = folderId ? await findFolderForFile(userId, folderId) : null;
+    const row = await deps.createFileWithFirstVersion({ id, userId, name, mimeType: input.mimeType.slice(0, 200), size: input.size, storagePath: path, folderId });
+    const folder = folderId ? await deps.findFolderForFile(userId, folderId) : null;
     return { file: fileToDTO(row, folder?.name ?? null, 1, 0) };
   } catch (error) {
     await storage.remove(client, [path]);
@@ -85,25 +100,26 @@ export async function updateFileCommand(
   fileId: string,
   input: { name?: string; folderId?: string | null },
   errors: FileCommandErrors,
+  deps: FileCommandDependencies,
 ): Promise<{ file: GaiaFileDTO }> {
-  const row = await findOwnedFileRecord(userId, fileId);
+  const row = await deps.findOwnedFileRecord(userId, fileId);
   if (!row) throw errors.fileNotFound();
 
   let folderId = row.folderId;
   if (input.folderId !== undefined) {
     if (input.folderId === null) folderId = null;
     else {
-      const folder = await findFolderForFile(userId, input.folderId);
+      const folder = await deps.findFolderForFile(userId, input.folderId);
       if (!folder) throw errors.folderNotFound();
       folderId = folder.id;
     }
   }
 
   const [updated, folder, versionCount, noteCount] = await Promise.all([
-    updateFileRecord(row.id, { ...(input.name ? { name: input.name } : {}), folderId }),
-    folderId ? findFolderForFile(userId, folderId) : Promise.resolve(null),
-    countFileVersions(row.id),
-    countNotesAttachedToFile(row.id),
+    deps.updateFileRecord(row.id, { ...(input.name ? { name: input.name } : {}), folderId }),
+    folderId ? deps.findFolderForFile(userId, folderId) : Promise.resolve(null),
+    deps.countFileVersions(row.id),
+    deps.countNotesAttachedToFile(row.id),
   ]);
   return { file: fileToDTO(updated, folder?.name ?? null, versionCount, noteCount) };
 }
@@ -114,15 +130,16 @@ export async function saveFileTextCommand(
   fileId: string,
   input: FileTextInput,
   fileNotFound: () => Error,
+  deps: FileCommandDependencies,
 ): Promise<{ file: GaiaFileDTO }> {
-  const row = await findOwnedFileRecord(userId, fileId);
+  const row = await deps.findOwnedFileRecord(userId, fileId);
   if (!row) throw fileNotFound();
 
   const [updated, folder, versionCount, noteCount] = await Promise.all([
-    saveFileOcrText(row.id, input.text),
-    row.folderId ? findFolderForFile(userId, row.folderId) : Promise.resolve(null),
-    countFileVersions(row.id),
-    countNotesAttachedToFile(row.id),
+    deps.saveFileOcrText(row.id, input.text),
+    row.folderId ? deps.findFolderForFile(userId, row.folderId) : Promise.resolve(null),
+    deps.countFileVersions(row.id),
+    deps.countNotesAttachedToFile(row.id),
   ]);
   return { file: fileToDTO(updated, folder?.name ?? null, versionCount, noteCount) };
 }
@@ -133,10 +150,11 @@ export async function createFileAnnotationCommand(
   fileId: string,
   input: FileAnnotationInput,
   fileNotFound: () => Error,
+  deps: FileCommandDependencies,
 ): Promise<{ annotation: GaiaFileAnnotationDTO }> {
-  const file = await findOwnedFileRecord(userId, fileId);
+  const file = await deps.findOwnedFileRecord(userId, fileId);
   if (!file) throw fileNotFound();
-  const created = await createFileAnnotationRecord({ fileId: file.id, userId, page: input.page, x: input.x, y: input.y, width: input.width ?? null, height: input.height ?? null, type: input.type, text: input.text, color: input.color });
+  const created = await deps.createFileAnnotationRecord({ fileId: file.id, userId, page: input.page, x: input.x, y: input.y, width: input.width ?? null, height: input.height ?? null, type: input.type, text: input.text, color: input.color });
   return { annotation: fileAnnotationToDTO(created) };
 }
 
@@ -146,9 +164,10 @@ export async function deleteFileAnnotationCommand(
   fileId: string,
   annotationId: string,
   annotationNotFound: () => Error,
+  deps: FileCommandDependencies,
 ): Promise<{ ok: true }> {
-  const annotation = await findOwnedFileAnnotation(userId, fileId, annotationId);
+  const annotation = await deps.findOwnedFileAnnotation(userId, fileId, annotationId);
   if (!annotation) throw annotationNotFound();
-  await deleteFileAnnotationRecord(annotation.id);
+  await deps.deleteFileAnnotationRecord(annotation.id);
   return { ok: true };
 }
