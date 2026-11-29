@@ -135,7 +135,7 @@ test("restoreNoteCommand rejects a note that is already active", async () => {
   const calls = [];
   const deps = {
     ...dependencies({ id: "note-1", deletedAt: null }),
-    setNoteDeletedAt: async (...args) => calls.push(args),
+    transitionOwnedNoteTrashState: async (...args) => calls.push(args),
   };
 
   const { restoreNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
