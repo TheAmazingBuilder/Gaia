@@ -33,7 +33,10 @@ export async function POST(req: Request) {
 
     const { email, password } = parsed.data;
 
-    const clientIp = clientIpFromRequest(req);\n    const emailAllowed = rateLimit(`login:email:${email}`, 10, 5 * 60 * 1000);\n    const ipAllowed = !clientIp || rateLimit(`login:ip:${clientIp}`, 30, 15 * 60 * 1000);\n    if (!emailAllowed || !ipAllowed) {
+    const clientIp = clientIpFromRequest(req);
+    const emailAllowed = rateLimit(`login:email:${email}`, 10, 5 * 60 * 1000);
+    const ipAllowed = !clientIp || rateLimit(`login:ip:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!emailAllowed || !ipAllowed) {
       return NextResponse.json(
         {
           error: "RATE_LIMITED",
