@@ -32,6 +32,7 @@ export const noteUpdateInputSchema = z.object({
   wordGoal: z.number().int().min(0).max(1_000_000).nullable().optional(),
   properties: gaiaPropertiesInputSchema.optional(),
   touchViewed: z.boolean().optional(),
+  expectedUpdatedAt: z.string().datetime().optional(),
 });
 
 export const writingSettingsInputSchema = z.object({
