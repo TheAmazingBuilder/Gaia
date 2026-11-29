@@ -1,8 +1,7 @@
 import "server-only";
 
 import {
-  deleteNoteVersionHistory,
-  deleteOwnedNote,
+  purgeOwnedNoteAndRelations,
   findNoteForTrash,
   findOwnedNote,
   setNoteDeletedAt,
@@ -21,8 +20,7 @@ const lifecycleDependencies: NoteLifecycleDependencies = {
   findNoteForTrash,
   findOwnedNote,
   setNoteDeletedAt,
-  deleteNoteVersionHistory,
-  deleteOwnedNote,
+  purgeOwnedNoteAndRelations,
 };
 
 export async function trashNote(userId: string, noteId: string): Promise<{ ok: true }> {
