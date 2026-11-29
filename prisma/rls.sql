@@ -350,3 +350,12 @@ DROP POLICY IF EXISTS gaia_note_files_delete ON gaia_note_files;
 CREATE POLICY gaia_note_files_delete ON gaia_note_files
   FOR DELETE
   USING (false);
+
+-- Shared rate-limit buckets are server implementation details. Never expose
+-- account/IP-derived counters through the browser's PostgREST role.
+ALTER TABLE rate_limit_buckets ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS rate_limit_buckets_deny_direct_client_access ON rate_limit_buckets;
+CREATE POLICY rate_limit_buckets_deny_direct_client_access ON rate_limit_buckets
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
