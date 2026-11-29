@@ -50,6 +50,7 @@ export async function searchNotesQuery(
   }
 
   results.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const total = results.length;
   const sliced = results.slice(0, 30);
-  return { results: sliced, total: sliced.length };
+  return { results: sliced, total };
 }
