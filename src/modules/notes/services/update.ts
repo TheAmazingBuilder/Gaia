@@ -202,20 +202,37 @@ export async function updateNoteCommand(
   }
 
   let syncPropagationPendingNoteIds: string[] = [];
+  let syncPropagationFailed = false;
   if (parsed.blocks !== undefined) {
     const synced = collectSyncedTexts(deps.normalizeBlocks(parsed.blocks));
     if (synced.size > 0) {
-      syncPropagationPendingNoteIds = await propagateSyncedBlocks(
-        userId,
-        note.id,
-        synced,
-        deps.parseStoredBlocks,
-      );
+      try {
+        syncPropagationPendingNoteIds = await propagateSyncedBlocks(
+          userId,
+          note.id,
+          synced,
+          deps.parseStoredBlocks,
+        );
+      } catch (error) {
+        // The source note is already persisted. A propagation outage must not
+        // make the client believe that its primary save failed.
+        syncPropagationFailed = true;
+        console.error("Gaia note saved, but synced-block propagation failed.", {
+          sourceNoteId: note.id,
+          error,
+        });
+      }
     }
   }
 
   const response = await deps.noteResponse(userId, updated);
-  return syncPropagationPendingNoteIds.length > 0
-    ? { ...response, syncPropagationPendingNoteIds }
+  return syncPropagationPendingNoteIds.length > 0 || syncPropagationFailed
+    ? {
+        ...response,
+        ...(syncPropagationPendingNoteIds.length > 0
+          ? { syncPropagationPendingNoteIds }
+          : {}),
+        ...(syncPropagationFailed ? { syncPropagationFailed: true } : {}),
+      }
     : response;
 }
