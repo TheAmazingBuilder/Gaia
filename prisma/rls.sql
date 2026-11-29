@@ -5,9 +5,14 @@
 -- denied below (fail closed). Do not replace false with auth.uid()::text
 -- until a verified Supabase-Auth-to-Gaïa-user mapping and migration exist.
 --
--- The trusted Next.js server uses Prisma + the private Storage service role.
--- Those privileged connections bypass these policies; API handlers MUST keep
--- enforcing ownership with the authenticated session's userId on every query.
+-- Prisma runs only on the trusted Next.js server and MUST connect with a
+-- database role that has BYPASSRLS (normally Supabase's postgres role). Verify
+-- this for DATABASE_URL before applying this script:
+--   SELECT current_user, rolbypassrls FROM pg_roles WHERE rolname = current_user;
+-- The browser must never receive DATABASE_URL or the Storage service-role key.
+-- API handlers MUST still enforce ownership with the authenticated session's
+-- userId on every query. If DATABASE_URL does not bypass RLS, these deny-all
+-- policies will also block the application server and must not be applied.
 -- Applying these scripts is a separate operator action; this commit does not
 -- modify any Supabase project or production data.
 
