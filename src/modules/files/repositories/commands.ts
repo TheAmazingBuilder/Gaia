@@ -60,7 +60,7 @@ export async function findOwnedFileAnnotation(
   annotationId: string,
 ) {
   return db.fileAnnotation.findFirst({
-    where: { userId, id: annotationId, fileId },
+    where: { userId, id: annotationId, fileId, file: { is: { userId } } },
     select: { id: true },
   });
 }
