@@ -859,6 +859,7 @@ export function useUpdateGaiaNote() {
         folderName: string | null;
         tagNames: string[];
         syncPropagationPendingNoteIds?: string[];
+        syncPropagationFailed?: boolean;
       }>(
         `${GAIA_BASE}/notes/${noteId}`,
         { method: "PATCH", body: JSON.stringify(patch) },
