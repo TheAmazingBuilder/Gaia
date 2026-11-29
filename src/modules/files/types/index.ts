@@ -19,6 +19,11 @@ export type FileLifecycleRecord = FileDTORecord & {
   versions: Array<{ version: number }>;
 };
 
+/** Association-list record: a file row with its loaded version identifiers. */
+export type FileAssociationRecord = FileDTORecord & {
+  versions: Array<{ id: string }>;
+};
+
 export type FileVersionDTORecord = {
   version: number;
   size: number;
