@@ -5,6 +5,7 @@ import {
   loadTags,
   updateNoteLastViewed,
   updateNoteRecord,
+  updateNoteRecordIfUnchanged,
   updateNoteBlocks,
 } from "@/modules/notes/repositories/notes";
 import { noteUpdateInputSchema } from "@/modules/notes/schemas";
@@ -18,6 +19,7 @@ type UpdateNoteDependencies = {
   validationError: (message: string, issues?: { path: string; message: string }[]) => Error;
   noteNotFound: () => Error;
   folderNotFound: () => Error;
+  conflictError: (code: string, message: string) => Error;
   normalizeBlocks: (input: GaiaBlockInput[]) => GaiaBlock[];
   parseStoredBlocks: (stored: string | null | undefined) => GaiaBlock[];
   assertSafeImageSources: (blocks: GaiaBlock[]) => void;
@@ -65,6 +67,15 @@ export async function updateNoteCommand(
   const parsed = parseOrThrow(noteUpdateInputSchema, input, deps.validationError);
   const note = await findActiveNote(userId, noteId);
   if (!note) throw deps.noteNotFound();
+  if (
+    parsed.expectedUpdatedAt !== undefined &&
+    note.updatedAt.getTime() !== new Date(parsed.expectedUpdatedAt).getTime()
+  ) {
+    throw deps.conflictError(
+      "NOTE_EDIT_CONFLICT",
+      "This note was changed in another session. Reload it before saving again.",
+    );
+  }
   if (parsed.folderId && !(await findUserFolder(userId, parsed.folderId))) {
     throw deps.folderNotFound();
   }
@@ -101,7 +112,9 @@ export async function updateNoteCommand(
     wordGoal?: number | null;
     properties?: string;
     updatedAt: Date;
-  } = { updatedAt: new Date() };
+  } = {
+    updatedAt: new Date(Math.max(Date.now(), note.updatedAt.getTime() + 1)),
+  };
 
   if (parsed.title !== undefined) data.title = parsed.title.trim();
   if (parsed.icon !== undefined) data.icon = parsed.icon;
@@ -123,7 +136,20 @@ export async function updateNoteCommand(
     data.blocks = JSON.stringify(blocks);
   }
 
-  const updated = await updateNoteRecord(note.id, data);
+  const updated = parsed.expectedUpdatedAt
+    ? await updateNoteRecordIfUnchanged(
+        userId,
+        note.id,
+        new Date(parsed.expectedUpdatedAt),
+        data,
+      )
+    : await updateNoteRecord(note.id, data);
+  if (!updated) {
+    throw deps.conflictError(
+      "NOTE_EDIT_CONFLICT",
+      "This note was changed in another session. Reload it before saving again.",
+    );
+  }
 
   if (parsed.blocks !== undefined) {
     const synced = collectSyncedTexts(deps.normalizeBlocks(parsed.blocks));
