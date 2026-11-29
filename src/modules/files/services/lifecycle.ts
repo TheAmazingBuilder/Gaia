@@ -1,13 +1,10 @@
 import { GAIA_MAX_FILE_BYTES } from "@/lib/gaia/files";
 import { fileToDTO } from "@/modules/files/mappers";
-import type { GaiaFileDTO } from "@/modules/files/types";
+import type { FileDTORecord, FileLifecycleRecord, GaiaFileDTO } from "@/modules/files/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type LifecycleFileRecord = {
-  id: string; userId: string; name: string; mimeType: string; size: number;
-  storagePath: string; folderId: string | null; versions: Array<{ version: number }>;
-};
-type LifecycleUpdatedFile = Parameters<typeof fileToDTO>[0];
+type LifecycleFileRecord = FileLifecycleRecord;
+type LifecycleUpdatedFile = FileDTORecord;
 type FileLifecycleDependencies = {
   findOwnedFileForLifecycle: (userId: string, fileId: string) => Promise<LifecycleFileRecord | null>;
   createReplacementFileVersion: (input: {

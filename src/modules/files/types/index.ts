@@ -12,6 +12,13 @@ export type FileDTORecord = {
   updatedAt: Date;
 };
 
+/** Persistence shape needed by file replacement, restore and deletion workflows. */
+export type FileLifecycleRecord = FileDTORecord & {
+  userId: string;
+  storagePath: string;
+  versions: Array<{ version: number }>;
+};
+
 export type FileVersionDTORecord = {
   version: number;
   size: number;
