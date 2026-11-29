@@ -1,11 +1,10 @@
 import {
-  createUserSmartCollection,
+  createUserSmartCollectionWithFolderLock,
   deleteUserSmartCollection,
-  findUserCollectionFolder,
   findUserSmartCollection,
   listUserSmartCollections,
   loadSmartCollectionNotes,
-  updateUserSmartCollection,
+  updateUserSmartCollectionWithFolderLock,
 } from "@/modules/knowledge/repositories/collections";
 import {
   parseJsonBlocks,
@@ -128,17 +127,15 @@ export async function createCollectionCommand(
   deps: CollectionDependencies,
 ): Promise<{ collection: GaiaSmartCollectionDTO }> {
   const parsed = parseOrThrow(collectionInputSchema, input, deps.validationError);
-  if (parsed.criteria?.folderId) {
-    const folder = await findUserCollectionFolder(userId, parsed.criteria.folderId);
-    if (!folder) throw deps.folderNotFound();
-  }
-  const row = await createUserSmartCollection(
+  const created = await createUserSmartCollectionWithFolderLock(
     userId,
     parsed.name.trim(),
     parsed.icon ?? "📁",
     JSON.stringify(parsed.criteria ?? {}),
+    parsed.criteria?.folderId ?? null,
   );
-  return { collection: collectionToDTO(row, 0) };
+  if (created.status === "folder-not-found") throw deps.folderNotFound();
+  return { collection: collectionToDTO(created.collection, 0) };
 }
 
 export async function updateCollectionCommand(
@@ -148,22 +145,22 @@ export async function updateCollectionCommand(
   deps: CollectionDependencies,
 ): Promise<{ collection: GaiaSmartCollectionDTO }> {
   const parsed = parseOrThrow(collectionInputSchema, input, deps.validationError);
-  const row = await findUserSmartCollection(userId, collectionId);
-  if (!row) throw deps.collectionNotFound();
-  if (parsed.criteria?.folderId) {
-    const folder = await findUserCollectionFolder(userId, parsed.criteria.folderId);
-    if (!folder) throw deps.folderNotFound();
-  }
-  const updated = await updateUserSmartCollection(
-    row.id,
+  const current = await findUserSmartCollection(userId, collectionId);
+  if (!current) throw deps.collectionNotFound();
+  const result = await updateUserSmartCollectionWithFolderLock(
+    userId,
+    collectionId,
     parsed.name.trim(),
-    parsed.icon ?? row.icon,
+    parsed.icon ?? current.icon,
     JSON.stringify(parsed.criteria ?? {}),
+    parsed.criteria?.folderId ?? null,
   );
-  const criteria = gaiaCollectionCriteriaSchema.parse(safeJsonParse(updated.criteria)) as KnowledgeCollectionCriteria;
+  if (result.status === "collection-not-found") throw deps.collectionNotFound();
+  if (result.status === "folder-not-found") throw deps.folderNotFound();
+  const criteria = gaiaCollectionCriteriaSchema.parse(safeJsonParse(result.collection.criteria)) as KnowledgeCollectionCriteria;
   return {
     collection: collectionToDTO(
-      updated,
+      result.collection,
       await countCollectionNotes(userId, criteria, deps),
     ),
   };
