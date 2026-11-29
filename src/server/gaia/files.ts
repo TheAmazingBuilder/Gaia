@@ -25,6 +25,10 @@ import {
   saveFileOcrText, updateFileRecord,
 } from "@/modules/files/repositories/commands";
 import { findFolderForFile, countNotesAttachedToFile } from "@/modules/notes/contracts/files";
+import {
+  createReplacementFileVersion, createRestoredFileVersion, deleteFileAndVersions,
+  findOwnedFileForLifecycle, findFileVersion,
+} from "@/modules/files/repositories/lifecycle";
 import { findOwnedFile, loadFilesByIds } from "@/modules/files/repositories/associations";
 import {
   attachFileToNoteCommand,
@@ -71,6 +75,11 @@ const FILE_COMMAND_DEPENDENCIES = {
   findFolderForFile, countNotesAttachedToFile, createFileWithFirstVersion,
   findOwnedFileRecord, updateFileRecord, saveFileOcrText, countFileVersions,
   createFileAnnotationRecord, findOwnedFileAnnotation, deleteFileAnnotationRecord,
+};
+
+const FILE_LIFECYCLE_DEPENDENCIES = {
+  createReplacementFileVersion, createRestoredFileVersion, deleteFileAndVersions,
+  findOwnedFileForLifecycle, findFileVersion, findFolderForFile, countNotesAttachedToFile,
 };
 const STORAGE_NOT_CONFIGURED = () =>
   new GaiaError(
@@ -154,7 +163,7 @@ export async function replaceFile(
     remove: removeFromStorage,
     pathFor: storagePathFor,
     upload: uploadToStorage,
-  });
+  }, FILE_LIFECYCLE_DEPENDENCIES);
 }
 /** F13 — restaurer une ancienne version : crée une version qui pointe vers l'ancien binaire. */
 export async function restoreFileVersion(
@@ -182,7 +191,7 @@ export async function deleteFile(userId: string, fileId: string): Promise<{ ok: 
     isConfigured: isStorageConfigured,
     getClient: getStorageClient,
     remove: removeFromStorage,
-  });
+  }, FILE_LIFECYCLE_DEPENDENCIES);
 }
 
 /** F01 — télécharger le binaire d'un fichier (version courante). */
