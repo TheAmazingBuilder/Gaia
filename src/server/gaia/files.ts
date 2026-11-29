@@ -31,6 +31,11 @@ import {
 } from "@/modules/files/repositories/lifecycle";
 import { findOwnedFile, loadFilesByIds } from "@/modules/files/repositories/associations";
 import {
+  attachFileToNote, countNotesAttachedToFiles, detachFileFromNote,
+  findNoteForFileAssociation, listFileIdsAttachedToNote, listFoldersForFiles,
+  listNotesAttachedToFile,
+} from "@/modules/notes/contracts/files";
+import {
   attachFileToNoteCommand,
   detachFileFromNoteCommand,
   listFileNotesQuery,
@@ -91,6 +96,12 @@ const FILE_LIFECYCLE_DEPENDENCIES = {
 const FILE_QUERY_DEPENDENCIES = {
   findOwnedFileDetail, findOwnedFileForDownload, loadFileListData, loadUserFileStorageRows,
   countNotesAttachedToFiles, listFoldersForFiles, listNotesAttachedToFile,
+};
+
+const FILE_ASSOCIATION_DEPENDENCIES = {
+  findOwnedFile, loadFilesByIds, attachFileToNote, detachFileFromNote,
+  findNoteForFileAssociation, listFileIdsAttachedToNote, listFoldersForFiles,
+  countNotesAttachedToFiles, listNotesAttachedToFile,
 };
 const STORAGE_NOT_CONFIGURED = () =>
   new GaiaError(
@@ -266,7 +277,7 @@ export async function attachFileToNote(
   return attachFileToNoteCommand(userId, noteId, fileId, {
     noteNotFound: NOTE_NOT_FOUND,
     fileNotFound: FILE_NOT_FOUND,
-  }, { findOwnedFile, loadFilesByIds });
+  }, FILE_ASSOCIATION_DEPENDENCIES);
 }
 
 /** F06 — détacher un fichier d'une note (le fichier lui-même est conservé). */
@@ -275,7 +286,7 @@ export async function detachFileFromNote(
   noteId: string,
   fileId: string,
 ): Promise<{ ok: true }> {
-  return detachFileFromNoteCommand(userId, noteId, fileId, NOTE_NOT_FOUND);
+  return detachFileFromNoteCommand(userId, noteId, fileId, NOTE_NOT_FOUND, FILE_ASSOCIATION_DEPENDENCIES);
 }
 
 /** F06 — fichiers attachés à une note. */
@@ -284,8 +295,7 @@ export async function listNoteFiles(
   noteId: string,
 ): Promise<{ files: GaiaFileDTO[] }> {
   return listNoteFilesQuery(userId, noteId, NOTE_NOT_FOUND, {
-    findOwnedFile,
-    loadFilesByIds,
+    ...FILE_ASSOCIATION_DEPENDENCIES,
   });
 }
 

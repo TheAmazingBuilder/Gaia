@@ -1,12 +1,3 @@
-import {
-  attachFileToNote,
-  countNotesAttachedToFiles,
-  detachFileFromNote,
-  findNoteForFileAssociation,
-  listFileIdsAttachedToNote,
-  listFoldersForFiles,
-  listNotesAttachedToFile,
-} from "@/modules/notes/contracts/files";
 import { fileToDTO } from "@/modules/files/mappers";
 import type { GaiaFileDTO } from "@/modules/files/types";
 
@@ -21,6 +12,18 @@ type FileListLookup = {
   ) => Promise<Array<Parameters<typeof fileToDTO>[0]>>;
 };
 
+type NoteAssociationDependencies = {
+  findNoteForFileAssociation: (userId: string, noteId: string, activeOnly?: boolean) => Promise<{ id: string } | null>;
+  attachFileToNote: (fileId: string, noteId: string) => Promise<void>;
+  detachFileFromNote: (fileId: string, noteId: string) => Promise<void>;
+  listFileIdsAttachedToNote: (userId: string, noteId: string) => Promise<string[]>;
+  listFoldersForFiles: (userId: string) => Promise<Array<{ id: string; name: string }>>;
+  countNotesAttachedToFiles: (fileIds: string[]) => Promise<Map<string, number>>;
+  listNotesAttachedToFile: (userId: string, fileId: string) => Promise<Array<{
+    id: string; title: string; updatedAt: Date;
+  }>>;
+};
+
 type AssociationErrors = {
   noteNotFound: () => Error;
   fileNotFound: () => Error;
@@ -32,15 +35,15 @@ export async function attachFileToNoteCommand(
   noteId: string,
   fileId: string,
   errors: AssociationErrors,
-  deps: OwnedFileLookup & FileListLookup,
+  deps: OwnedFileLookup & Pick<NoteAssociationDependencies, "findNoteForFileAssociation" | "attachFileToNote">,
 ): Promise<{ ok: true }> {
   const [note, file] = await Promise.all([
-    findNoteForFileAssociation(userId, noteId, true),
+    deps.findNoteForFileAssociation(userId, noteId, true),
     deps.findOwnedFile(userId, fileId),
   ]);
   if (!note) throw errors.noteNotFound();
   if (!file) throw errors.fileNotFound();
-  await attachFileToNote(file.id, note.id);
+  await deps.attachFileToNote(file.id, note.id);
   return { ok: true };
 }
 
@@ -50,10 +53,11 @@ export async function detachFileFromNoteCommand(
   noteId: string,
   fileId: string,
   noteNotFound: () => Error,
+  deps: Pick<NoteAssociationDependencies, "findNoteForFileAssociation" | "detachFileFromNote">,
 ): Promise<{ ok: true }> {
-  const note = await findNoteForFileAssociation(userId, noteId);
+  const note = await deps.findNoteForFileAssociation(userId, noteId);
   if (!note) throw noteNotFound();
-  await detachFileFromNote(fileId, note.id);
+  await deps.detachFileFromNote(fileId, note.id);
   return { ok: true };
 }
 
@@ -62,18 +66,18 @@ export async function listNoteFilesQuery(
   userId: string,
   noteId: string,
   noteNotFound: () => Error,
-  deps: FileListLookup,
+  deps: FileListLookup & NoteAssociationDependencies,
 ): Promise<{ files: GaiaFileDTO[] }> {
-  const note = await findNoteForFileAssociation(userId, noteId);
+  const note = await deps.findNoteForFileAssociation(userId, noteId);
   if (!note) throw noteNotFound();
 
   const [fileIds, folders] = await Promise.all([
-    listFileIdsAttachedToNote(userId, note.id),
-    listFoldersForFiles(userId),
+    deps.listFileIdsAttachedToNote(userId, note.id),
+    deps.listFoldersForFiles(userId),
   ]);
   const [files, noteCounts] = await Promise.all([
     deps.loadFilesByIds(userId, fileIds),
-    countNotesAttachedToFiles(fileIds),
+    deps.countNotesAttachedToFiles(fileIds),
   ]);
   const folderNames = new Map(folders.map((folder) => [folder.id, folder.name]));
   return {
@@ -93,11 +97,11 @@ export async function listFileNotesQuery(
   userId: string,
   fileId: string,
   fileNotFound: () => Error,
-  deps: OwnedFileLookup,
+  deps: OwnedFileLookup & Pick<NoteAssociationDependencies, "listNotesAttachedToFile">,
 ): Promise<{ notes: Array<{ id: string; title: string; updatedAt: string }> }> {
   const file = await deps.findOwnedFile(userId, fileId);
   if (!file) throw fileNotFound();
-  const notes = await listNotesAttachedToFile(userId, file.id);
+  const notes = await deps.listNotesAttachedToFile(userId, file.id);
   return {
     notes: notes.map((note) => ({
       id: note.id,
