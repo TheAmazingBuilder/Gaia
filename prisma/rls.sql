@@ -285,23 +285,23 @@ ALTER TABLE gaia_file_versions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_file_versions_select ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_select ON gaia_file_versions
   FOR SELECT
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_file_versions_insert ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_insert ON gaia_file_versions
   FOR INSERT
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_versions_update ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_update ON gaia_file_versions
   FOR UPDATE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false))
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_versions_delete ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_delete ON gaia_file_versions
   FOR DELETE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
+  USING (false);
 
 -- gaia_file_annotations
 ALTER TABLE gaia_file_annotations ENABLE ROW LEVEL SECURITY;
@@ -333,20 +333,20 @@ ALTER TABLE gaia_note_files ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_note_files_select ON gaia_note_files;
 CREATE POLICY gaia_note_files_select ON gaia_note_files
   FOR SELECT
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_note_files_insert ON gaia_note_files;
 CREATE POLICY gaia_note_files_insert ON gaia_note_files
   FOR INSERT
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_files_update ON gaia_note_files;
 CREATE POLICY gaia_note_files_update ON gaia_note_files
   FOR UPDATE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false))
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_files_delete ON gaia_note_files;
 CREATE POLICY gaia_note_files_delete ON gaia_note_files
   FOR DELETE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
+  USING (false);
