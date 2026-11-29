@@ -487,7 +487,7 @@ export function GaiaEditor({
             cover: current.cover,
             wordGoal: current.wordGoal,
             properties: current.properties,
-            expectedUpdatedAt: lastAdoptedUpdatedAtRef.current ?? serverNote?.updatedAt,
+            expectedUpdatedAt: lastAdoptedUpdatedAtRef.current ?? undefined,
           },
         });
         lastAdoptedUpdatedAtRef.current = res.note.updatedAt;
