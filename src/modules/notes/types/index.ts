@@ -69,6 +69,8 @@ export type GaiaNoteResponse = {
   note: GaiaNoteDTO;
   folderName: string | null;
   tagNames: string[];
+  /** Target note IDs whose synced blocks need manual conflict resolution. */
+  syncPropagationPendingNoteIds?: string[];
 };
 
 export type GaiaVersionSummary = {
