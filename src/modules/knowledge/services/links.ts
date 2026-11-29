@@ -132,14 +132,19 @@ export async function getNoteLinksQuery(
     }
   }
 
-  const relationRows = relations.filter(
+  const relationCandidates = relations.filter(
     (relation) => relation.fromNoteId === noteId || relation.toNoteId === noteId,
   );
   const titles = await deps.loadNoteTitles(
     userId,
-    relationRows.map((relation) =>
+    relationCandidates.map((relation) =>
       relation.fromNoteId === noteId ? relation.toNoteId : relation.fromNoteId,
     ),
+  );
+  // NoteRelation endpoints are not foreign-key constrained. Do not expose
+  // edges whose other endpoint is in trash or no longer exists.
+  const relationRows = relationCandidates.filter((relation) =>
+    titles.has(relation.fromNoteId === noteId ? relation.toNoteId : relation.fromNoteId),
   );
   const relationDTOs = relationRows.map((relation) =>
     relationToDTO(
@@ -147,7 +152,7 @@ export async function getNoteLinksQuery(
       relation.fromNoteId === noteId ? "outgoing" : "incoming",
       titles.get(
         relation.fromNoteId === noteId ? relation.toNoteId : relation.fromNoteId,
-      ) ?? "Untitled note",
+      )!,
     ),
   );
 
