@@ -117,6 +117,13 @@ const STORAGE_NOT_CONFIGURED = () =>
     503,
     "File storage is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the environment.",
   );
+const STORAGE_QUOTA_EXCEEDED = () =>
+  new GaiaError(
+    "StorageQuotaExceeded",
+    "STORAGE_QUOTA_EXCEEDED",
+    413,
+    "Your storage quota would be exceeded.",
+  );
 
 // ── Module 3 — File & Document Management (F01–F15) ─────────────────────
 // Les binaires vivent dans Supabase Storage (bucket privé `gaia-files`) ;
@@ -149,6 +156,7 @@ export async function createFileRecord(
     storageNotConfigured: STORAGE_NOT_CONFIGURED,
     storageUploadFailed: (message) =>
       new GaiaError("ServiceUnavailable", "STORAGE_UPLOAD_FAILED", 503, message),
+    storageQuotaExceeded: STORAGE_QUOTA_EXCEEDED,
   }, {
     isConfigured: isStorageConfigured,
     getClient: getStorageClient,
@@ -184,6 +192,7 @@ export async function replaceFile(
       new GaiaError("ServiceUnavailable", "STORAGE_UPLOAD_FAILED", 503, message),
     storageCleanupFailed: (message) =>
       new GaiaError("ServiceUnavailable", "STORAGE_CLEANUP_FAILED", 503, message),
+    storageQuotaExceeded: STORAGE_QUOTA_EXCEEDED,
     versionConflict: () =>
       conflictError("FILE_VERSION_CONFLICT", "The file changed during this operation. Refresh and retry."),
   }, {
