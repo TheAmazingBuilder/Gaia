@@ -60,6 +60,7 @@ export async function listNoteFilesQuery(
   userId: string,
   noteId: string,
   noteNotFound: () => Error,
+  deps: FileAssociationDependencies,
 ): Promise<{ files: GaiaFileDTO[] }> {
   const note = await findNoteForFileAssociation(userId, noteId);
   if (!note) throw noteNotFound();
