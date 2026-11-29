@@ -118,7 +118,7 @@ test("restoreNoteCommand restores a trashed note", async () => {
   const calls = [];
   const deps = {
     ...dependencies({ id: "note-1", deletedAt: new Date("2026-11-28T12:00:00.000Z") }),
-    setNoteDeletedAt: async (...args) => calls.push(args),
+    transitionOwnedNoteTrashState: async (...args) => { calls.push(args); return true; },
   };
 
   const { restoreNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
@@ -144,4 +144,32 @@ test("restoreNoteCommand rejects a note that is already active", async () => {
     (error) => error.code === "NOTE_NOT_FOUND",
   );
   assert.deepEqual(calls, []);
+});
+
+
+test("trashNoteCommand reports a lost compare-and-swap race", async () => {
+  const deps = {
+    ...dependencies(null),
+    findNoteForTrash: async () => ({ id: "note-1", deletedAt: null }),
+    transitionOwnedNoteTrashState: async () => false,
+  };
+
+  const { trashNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
+  await assert.rejects(
+    trashNoteCommand("user-1", "note-1", deps, errors),
+    (error) => error.code === "NOTE_NOT_FOUND",
+  );
+});
+
+test("restoreNoteCommand reports a lost compare-and-swap race", async () => {
+  const deps = {
+    ...dependencies({ id: "note-1", deletedAt: new Date("2026-11-28T12:00:00.000Z") }),
+    transitionOwnedNoteTrashState: async () => false,
+  };
+
+  const { restoreNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
+  await assert.rejects(
+    restoreNoteCommand("user-1", "note-1", deps, errors),
+    (error) => error.code === "NOTE_NOT_FOUND",
+  );
 });
