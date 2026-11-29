@@ -19,6 +19,7 @@ import {
   saveFileTextCommand,
   updateFileCommand,
 } from "@/modules/files/services/commands";
+import { findOwnedFile, loadFilesByIds } from "@/modules/files/repositories/associations";
 import {
   attachFileToNoteCommand,
   detachFileFromNoteCommand,
@@ -232,7 +233,7 @@ export async function attachFileToNote(
   return attachFileToNoteCommand(userId, noteId, fileId, {
     noteNotFound: NOTE_NOT_FOUND,
     fileNotFound: FILE_NOT_FOUND,
-  });
+  }, { findOwnedFile, loadFilesByIds });
 }
 
 /** F06 — détacher un fichier d'une note (le fichier lui-même est conservé). */
@@ -241,7 +242,10 @@ export async function detachFileFromNote(
   noteId: string,
   fileId: string,
 ): Promise<{ ok: true }> {
-  return detachFileFromNoteCommand(userId, noteId, fileId, NOTE_NOT_FOUND);
+  return detachFileFromNoteCommand(userId, noteId, fileId, NOTE_NOT_FOUND, {
+    findOwnedFile,
+    loadFilesByIds,
+  });
 }
 
 /** F06 — fichiers attachés à une note. */
@@ -249,7 +253,10 @@ export async function listNoteFiles(
   userId: string,
   noteId: string,
 ): Promise<{ files: GaiaFileDTO[] }> {
-  return listNoteFilesQuery(userId, noteId, NOTE_NOT_FOUND);
+  return listNoteFilesQuery(userId, noteId, NOTE_NOT_FOUND, {
+    findOwnedFile,
+    loadFilesByIds,
+  });
 }
 
 /** F15 — notes qui référencent un fichier. */
@@ -257,7 +264,10 @@ export async function listFileNotes(
   userId: string,
   fileId: string,
 ): Promise<{ notes: Array<{ id: string; title: string; updatedAt: string }> }> {
-  return listFileNotesQuery(userId, fileId, FILE_NOT_FOUND);
+  return listFileNotesQuery(userId, fileId, FILE_NOT_FOUND, {
+    findOwnedFile,
+    loadFilesByIds,
+  });
 }
 
 /** F14 — espace de stockage : lecture déléguée au module Files. */

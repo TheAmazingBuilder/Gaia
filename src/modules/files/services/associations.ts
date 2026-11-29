@@ -1,8 +1,4 @@
 import {
-  findOwnedFile,
-  loadFilesByIds,
-} from "@/modules/files/repositories/associations";
-import {
   attachFileToNote,
   countNotesAttachedToFiles,
   detachFileFromNote,
@@ -13,6 +9,14 @@ import {
 } from "@/modules/notes/contracts/files";
 import { fileToDTO } from "@/modules/files/mappers";
 import type { GaiaFileDTO } from "@/modules/files/types";
+
+type FileAssociationDependencies = {
+  findOwnedFile: (userId: string, fileId: string) => Promise<{ id: string } | null>;
+  loadFilesByIds: (
+    userId: string,
+    fileIds: string[],
+  ) => Promise<Array<Parameters<typeof fileToDTO>[0]>>;
+};
 
 type AssociationErrors = {
   noteNotFound: () => Error;
@@ -25,10 +29,11 @@ export async function attachFileToNoteCommand(
   noteId: string,
   fileId: string,
   errors: AssociationErrors,
+  deps: FileAssociationDependencies,
 ): Promise<{ ok: true }> {
   const [note, file] = await Promise.all([
     findNoteForFileAssociation(userId, noteId, true),
-    findOwnedFile(userId, fileId),
+    deps.findOwnedFile(userId, fileId),
   ]);
   if (!note) throw errors.noteNotFound();
   if (!file) throw errors.fileNotFound();
@@ -42,6 +47,7 @@ export async function detachFileFromNoteCommand(
   noteId: string,
   fileId: string,
   noteNotFound: () => Error,
+  deps: FileAssociationDependencies,
 ): Promise<{ ok: true }> {
   const note = await findNoteForFileAssociation(userId, noteId);
   if (!note) throw noteNotFound();
@@ -63,7 +69,7 @@ export async function listNoteFilesQuery(
     listFoldersForFiles(userId),
   ]);
   const [files, noteCounts] = await Promise.all([
-    loadFilesByIds(userId, fileIds),
+    deps.loadFilesByIds(userId, fileIds),
     countNotesAttachedToFiles(fileIds),
   ]);
   const folderNames = new Map(folders.map((folder) => [folder.id, folder.name]));
@@ -84,8 +90,9 @@ export async function listFileNotesQuery(
   userId: string,
   fileId: string,
   fileNotFound: () => Error,
+  deps: FileAssociationDependencies,
 ): Promise<{ notes: Array<{ id: string; title: string; updatedAt: string }> }> {
-  const file = await findOwnedFile(userId, fileId);
+  const file = await deps.findOwnedFile(userId, fileId);
   if (!file) throw fileNotFound();
   const notes = await listNotesAttachedToFile(userId, file.id);
   return {
