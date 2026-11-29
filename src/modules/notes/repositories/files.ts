@@ -27,7 +27,8 @@ export async function listNotesForFile(userId: string, fileId: string) {
     select: {
       note: { select: { id: true, title: true, updatedAt: true } },
     },
-    orderBy: { createdAt: "desc" },
+    // The Files API promises newest note update first, not newest attachment first.
+    orderBy: [{ note: { updatedAt: "desc" } }, { createdAt: "desc" }],
   });
 }
 
