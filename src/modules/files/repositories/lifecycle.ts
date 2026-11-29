@@ -1,4 +1,5 @@
 import { db } from "@/shared/database/client";
+import { assertStorageQuotaWithinTransaction } from "@/modules/files/repositories/storage-quota";
 
 /** Persistence operations for immutable file-version lifecycle commands. */
 export async function findOwnedFileForLifecycle(userId: string, fileId: string) {
@@ -19,6 +20,10 @@ export async function createReplacementFileVersion(input: {
   version: number;
 }) {
   return db.$transaction(async (tx) => {
+    // The user-level lock serializes this replacement with all new uploads
+    // and direct-upload reservations before checking the added physical bytes.
+    await assertStorageQuotaWithinTransaction(tx, input.userId, input.size);
+
     // Compare-and-swap: only one concurrent operation can advance this file
     // from the version that the caller originally read.
     const claimed = await tx.gaiaFile.updateMany({
