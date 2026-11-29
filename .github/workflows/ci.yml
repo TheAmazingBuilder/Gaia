@@ -56,6 +56,9 @@ jobs:
       - name: Apply Prisma schema to ephemeral CI database
         run: npx prisma db push --skip-generate
 
+      - name: Knowledge Management regression tests
+        run: npm test
+
       - name: TypeScript validation
         run: npm run typecheck
 
