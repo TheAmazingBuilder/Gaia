@@ -22,6 +22,7 @@ import { normalizeBlocks, parseJsonBlocks } from "@/lib/gaia/content";
 import { noteResponse } from "@/modules/notes/mappers";
 import { conflictError, notFound, validationError } from "@/shared/errors/gaia-error";
 import type { GaiaNoteResponse } from "@/modules/notes/types";
+import type { NoteDTORecord } from "@/modules/notes/types/list";
 
 const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");
 
@@ -31,6 +32,11 @@ const noteSnapshotDependencies: NoteSnapshotDependencies = {
   deleteVersions: deleteNoteVersions,
 };
 const FOLDER_NOT_FOUND = () => notFound("FOLDER_NOT_FOUND", "Folder not found.");
+
+/** Shared snapshot adapter for restore operations in the Versions facade. */
+export function maybeSnapshotNoteVersion(userId: string, note: NoteDTORecord): Promise<void> {
+  return createNoteSnapshotIfNeeded(userId, note, noteSnapshotDependencies);
+}
 
 const noteResponseForOwner = async (ownerId: string, note: Parameters<typeof noteResponse>[1]) => {
   const [folders, tags] = await Promise.all([loadFolders(ownerId), loadTags(ownerId)]);
