@@ -13,7 +13,7 @@
 
 -- Gaïa — workspace de notes
 -- ═════════════════════════════════════════════════════════════════════════════
--- Modèle trades : une policy par opération, scoping par false.
+-- Each table has per-operation policies that deliberately deny direct client access.
 -- Les lignes en corbeille (deleted_at non nul) restent scopées au propriétaire ;
 -- le filtre deleted_at est appliqué par le code serveur (src/server/gaia.ts).
 
@@ -140,7 +140,7 @@ CREATE POLICY gaia_versions_delete ON gaia_versions
 -- Module 2 — Knowledge Management System (K06, K08, K09, K12)
 -- ═════════════════════════════════════════════════════════════════════════════
 -- Mêmes 4 policies par table (SELECT / INSERT / UPDATE / DELETE),
--- scoping false. Appliquer après `prisma db push`.
+-- direct client access is denied until the application identity is mapped.
 
 -- gaia_note_relations
 ALTER TABLE gaia_note_relations ENABLE ROW LEVEL SECURITY;
