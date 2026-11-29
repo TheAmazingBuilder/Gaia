@@ -16,8 +16,12 @@ import type { SessionPayload } from "@/lib/auth/types";
 
 export const SESSION_COOKIE = "gaia_session";
 const SESSION_TTL_S = 30 * 24 * 60 * 60; // 30 days
-const SESSION_TTL_MS = SESSION_TTL_S * 1000;\n\n/** Store only a one-way digest; the raw bearer token stays in the httpOnly cookie. */\nfunction sessionTokenHash(token: string): string {\n  return createHash("sha256").update(token, "utf8").digest("hex");\n}
+const SESSION_TTL_MS = SESSION_TTL_S * 1000;
 
+/** Store only a one-way digest; the raw bearer token stays in the httpOnly cookie. */
+function sessionTokenHash(token: string): string {
+  return createHash("sha256").update(token, "utf8").digest("hex");
+}
 export class UnauthorizedError extends Error {
   constructor() {
     super("Not authenticated");
@@ -54,7 +58,7 @@ export function toSessionPayload(user: SessionUserRow): SessionPayload {
 export async function createSession(userId: string): Promise<void> {
   const token = randomBytes(32).toString("hex");
   await db.authSession.create({
-    data: { id: token, userId, expiresAt: new Date(Date.now() + SESSION_TTL_MS) },
+    data: { id: sessionTokenHash(token), userId, expiresAt: new Date(Date.now() + SESSION_TTL_MS) },
   });
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
@@ -71,8 +75,9 @@ export async function destroySession(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) {
+    const tokenHash = sessionTokenHash(token);
     await db.authSession
-      .deleteMany({ where: { id: token } })
+      .deleteMany({ where: { id: { in: [tokenHash, token] } } })
       .catch(() => undefined);
   }
   jar.delete(SESSION_COOKIE);
@@ -87,14 +92,28 @@ export async function getSession(): Promise<SessionPayload | null> {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
-  const session = await db.authSession.findUnique({
-    where: { id: token },
+  const tokenHash = sessionTokenHash(token);
+  let session = await db.authSession.findUnique({
+    where: { id: tokenHash },
     include: { user: true },
   });
-  if (!session) return null;
+
+  // Backward-compatible one-time migration for sessions created before hashing.
+  if (!session) {
+    const legacySession = await db.authSession.findUnique({
+      where: { id: token },
+      include: { user: true },
+    });
+    if (!legacySession) return null;
+    session = await db.authSession.update({
+      where: { id: token },
+      data: { id: tokenHash },
+      include: { user: true },
+    });
+  }
 
   if (session.expiresAt.getTime() <= Date.now()) {
-    await db.authSession.delete({ where: { id: token } }).catch(() => undefined);
+    await db.authSession.delete({ where: { id: session.id } }).catch(() => undefined);
     return null;
   }
 
