@@ -124,6 +124,27 @@ export function deleteOwnedNote(noteId: string) {
   return db.note.delete({ where: { id: noteId } });
 }
 
+/** Permanently remove a trashed note and its non-FK Knowledge edges atomically. */
+export async function purgeOwnedNoteAndRelations(
+  userId: string,
+  noteId: string,
+): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    const deleted = await tx.note.deleteMany({
+      where: { id: noteId, userId, deletedAt: { not: null } },
+    });
+    if (deleted.count !== 1) return false;
+
+    await tx.noteRelation.deleteMany({
+      where: {
+        userId,
+        OR: [{ fromNoteId: noteId }, { toNoteId: noteId }],
+      },
+    });
+    return true;
+  });
+}
+
 /** Read the user's daily writing goal. */
 export function loadDailyWordGoal(userId: string) {
   return db.user.findUnique({
