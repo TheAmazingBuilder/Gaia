@@ -4,7 +4,7 @@ import {
   purgeOwnedNoteAndRelations,
   findNoteForTrash,
   findOwnedNote,
-  setNoteDeletedAt,
+  transitionOwnedNoteTrashState,
 } from "@/modules/notes/repositories/notes";
 import {
   purgeNoteCommand,
@@ -19,7 +19,7 @@ const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");
 const lifecycleDependencies: NoteLifecycleDependencies = {
   findNoteForTrash,
   findOwnedNote,
-  setNoteDeletedAt,
+  transitionOwnedNoteTrashState,
   purgeOwnedNoteAndRelations,
 };
 
