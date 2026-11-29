@@ -8,12 +8,27 @@
  * need a guard.
  */
 const buckets = new Map<string, { count: number; resetAt: number }>();
+const MAX_BUCKETS = 20_000;
+
+export function clientIpFromRequest(request: Pick<Request, "headers">): string | null {
+  const trustedIp = request.headers.get("x-real-ip")?.trim();
+  if (trustedIp) return trustedIp;
+  const forwardedIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwardedIp || null;
+}
 
 /** Returns true when the request is allowed, false when the limit is exceeded. */
 export function rateLimit(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
+    if (!bucket && buckets.size >= MAX_BUCKETS) {
+      sweepRateLimits();
+      if (buckets.size >= MAX_BUCKETS) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey !== undefined) buckets.delete(oldestKey);
+      }
+    }
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   }
