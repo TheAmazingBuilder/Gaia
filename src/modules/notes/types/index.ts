@@ -71,6 +71,8 @@ export type GaiaNoteResponse = {
   tagNames: string[];
   /** Target note IDs whose synced blocks need manual conflict resolution. */
   syncPropagationPendingNoteIds?: string[];
+  /** True when propagation failed after the source note was successfully saved. */
+  syncPropagationFailed?: boolean;
 };
 
 export type GaiaVersionSummary = {
