@@ -58,6 +58,7 @@ model User {
   // Module 3 — File & Document Management.
   gaiaFiles           GaiaFile[]
   gaiaFileAnnotations FileAnnotation[]
+  gaiaUploadIntents    FileUploadIntent[]
 
   @@map("users")
 }
@@ -293,6 +294,28 @@ model FileVersion {
   @@unique([fileId, version])
   @@index([fileId, version])
   @@map("gaia_file_versions")
+}
+
+/// Temporary, owner-scoped reservation for a direct browser-to-Storage upload.
+/// The binary is not considered a GaiaFile until the server validates and finalizes it.
+model FileUploadIntent {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  storagePath String    @unique @map("storage_path")
+  name        String
+  mimeType    String    @map("mime_type")
+  size        Int
+  folderId    String?   @map("folder_id")
+  status      String    @default("pending")
+  expiresAt   DateTime  @map("expires_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([expiresAt, status])
+  @@map("gaia_file_upload_intents")
 }
 
 /// Module 3 (F05) — annotation sur un document (PDF) : punaise de note ou
