@@ -24,6 +24,9 @@ type TemplateDependencies = {
   emptyParagraphBlock: () => GaiaBlock;
   assertSafeImageSources: (blocks: GaiaBlock[]) => void;
   findActiveNote: (userId: string, noteId: string) => Promise<Note | null>;
+};
+
+type TemplateInstantiationDependencies = TemplateDependencies & {
   createNote: (userId: string, input: unknown) => Promise<GaiaNoteResponse>;
 };
 
@@ -136,7 +139,7 @@ export async function createTemplateCommand(
 export async function instantiateTemplateCommand(
   userId: string,
   input: unknown,
-  deps: TemplateDependencies,
+  deps: TemplateInstantiationDependencies,
 ): Promise<GaiaNoteResponse> {
   const parsed = parseOrThrow(templateInstantiateInputSchema, input, deps.validationError);
   const template = await findTemplateQuery(userId, parsed.templateId, deps.parseStoredBlocks);
