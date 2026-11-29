@@ -11,7 +11,6 @@ import {
   saveNoteTagRelatedIds,
   updateNoteTag,
 } from "@/modules/notes/repositories/notes";
-import type { NoteTag } from "@prisma/client";
 
 export type GaiaTagInput = {
   name?: string;
@@ -19,7 +18,17 @@ export type GaiaTagInput = {
   relatedIds?: string[];
 };
 
-export type GaiaTagDTO = NoteTag & { noteCount: number };
+export type GaiaTagRecord = {
+  id: string;
+  userId: string;
+  name: string;
+  parentId: string | null;
+  relatedIds: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type GaiaTagDTO = GaiaTagRecord & { noteCount: number };
 
 type TagErrorDependencies = {
   notFound: (code: string, message: string) => Error;
@@ -29,7 +38,7 @@ type TagErrorDependencies = {
 };
 
 type TagTreeDependencies = TagErrorDependencies & {
-  isDescendantOf: (tags: NoteTag[], candidateId: string, ancestorId: string) => boolean;
+  isDescendantOf: (tags: GaiaTagRecord[], candidateId: string, ancestorId: string) => boolean;
 };
 
 type TagDeleteDependencies = Pick<TagErrorDependencies, "notFound"> & {
@@ -44,7 +53,7 @@ function nameKeyOf(name: string): string {
   return name.trim().toLowerCase();
 }
 
-async function loadTags(userId: string): Promise<NoteTag[]> {
+async function loadTags(userId: string): Promise<GaiaTagRecord[]> {
   return loadUserTags(userId);
 }
 
