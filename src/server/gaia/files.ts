@@ -306,7 +306,7 @@ export async function listFileNotes(
 ): Promise<{ notes: Array<{ id: string; title: string; updatedAt: string }> }> {
   return listFileNotesQuery(userId, fileId, FILE_NOT_FOUND, {
     findOwnedFile,
-    loadFilesByIds,
+    listNotesAttachedToFile,
   });
 }
 
