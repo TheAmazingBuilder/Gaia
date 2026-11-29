@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
 import { signupSchema, zodFieldErrors } from "@/lib/auth/validators";
-import { rateLimit, sweepRateLimits } from "@/lib/rate-limit";
+import { clientIpFromRequest, rateLimit, sweepRateLimits } from "@/lib/rate-limit";
 import { createSession, toSessionPayload } from "@/server/session";
 
 /**
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       "Trader";
     const timezone = parsed.data.timezone || "UTC";
 
-    if (!rateLimit(`signup:${email}`, 5, 15 * 60 * 1000)) {
+    const clientIp = clientIpFromRequest(req);\n    const emailAllowed = rateLimit(`signup:email:${email}`, 5, 15 * 60 * 1000);\n    const ipAllowed = !clientIp || rateLimit(`signup:ip:${clientIp}`, 10, 15 * 60 * 1000);\n    if (!emailAllowed || !ipAllowed) {
       return NextResponse.json(
         {
           error: "RATE_LIMITED",
