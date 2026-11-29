@@ -1,12 +1,10 @@
 import {
   countActiveNotesInFolder,
   createNoteFolder,
-  deleteNoteFolder,
+  deleteNoteFolderAndRehomeContents,
   findOwnedFolder,
   loadActiveNoteFolderAssignments,
   loadFolders as loadNoteFolders,
-  reparentChildFolders,
-  unassignNotesFromFolder,
   updateNoteFolder,
 } from "@/modules/notes/repositories/notes";
 import type { NoteFolderMappingRecord } from "@/modules/notes/types/list";
@@ -124,9 +122,13 @@ export async function deleteFolderCommand(
 ): Promise<{ ok: true }> {
   const folder = await findOwnedFolder(userId, folderId);
   if (!folder) throw folderNotFound();
-  // Preserve the existing behavior: child folders are reparented and notes become unfiled.
-  await reparentChildFolders(userId, folder.id, folder.parentId ?? null);
-  await unassignNotesFromFolder(userId, folder.id);
-  await deleteNoteFolder(folder.id);
+  // Preserve the existing behavior atomically: children are reparented and
+  // notes become unfiled only if the folder is successfully deleted.
+  const deleted = await deleteNoteFolderAndRehomeContents(
+    userId,
+    folder.id,
+    folder.parentId ?? null,
+  );
+  if (!deleted) throw folderNotFound();
   return { ok: true };
 }
