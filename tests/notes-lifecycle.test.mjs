@@ -71,3 +71,73 @@ test("purgeNoteCommand reports a concurrent purge or state change as not found",
     ["purgeOwnedNoteAndRelations", "user-1", "note-1"],
   ]);
 });
+
+
+test("trashNoteCommand soft-deletes an owned active note", async () => {
+  const calls = [];
+  const deps = {
+    ...dependencies({ id: "note-1", deletedAt: null }),
+    findNoteForTrash: async (userId, noteId) => {
+      calls.push(["findNoteForTrash", userId, noteId]);
+      return { id: "note-1", deletedAt: null };
+    },
+    setNoteDeletedAt: async (noteId, deletedAt) => {
+      calls.push(["setNoteDeletedAt", noteId, deletedAt]);
+    },
+  };
+
+  assert.deepEqual(await (await import("../src/modules/notes/services/lifecycle.ts")).trashNoteCommand(
+    "user-1", "note-1", deps, errors,
+  ), { ok: true });
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0], ["findNoteForTrash", "user-1", "note-1"]);
+  assert.equal(calls[1][0], "setNoteDeletedAt");
+  assert.equal(calls[1][1], "note-1");
+  assert.ok(calls[1][2] instanceof Date);
+});
+
+test("trashNoteCommand rejects a note outside the owner's scope", async () => {
+  const calls = [];
+  const deps = {
+    ...dependencies(null),
+    findNoteForTrash: async () => null,
+    setNoteDeletedAt: async (...args) => calls.push(args),
+  };
+
+  const { trashNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
+  await assert.rejects(
+    trashNoteCommand("user-1", "note-1", deps, errors),
+    (error) => error.code === "NOTE_NOT_FOUND",
+  );
+  assert.deepEqual(calls, []);
+});
+
+test("restoreNoteCommand restores a trashed note", async () => {
+  const calls = [];
+  const deps = {
+    ...dependencies({ id: "note-1", deletedAt: new Date("2026-11-28T12:00:00.000Z") }),
+    setNoteDeletedAt: async (...args) => calls.push(args),
+  };
+
+  const { restoreNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
+  assert.deepEqual(await restoreNoteCommand("user-1", "note-1", deps, errors), { ok: true });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "note-1");
+  assert.equal(calls[0][1], null);
+  assert.ok(calls[0][2] instanceof Date);
+});
+
+test("restoreNoteCommand rejects a note that is already active", async () => {
+  const calls = [];
+  const deps = {
+    ...dependencies({ id: "note-1", deletedAt: null }),
+    setNoteDeletedAt: async (...args) => calls.push(args),
+  };
+
+  const { restoreNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
+  await assert.rejects(
+    restoreNoteCommand("user-1", "note-1", deps, errors),
+    (error) => error.code === "NOTE_NOT_FOUND",
+  );
+  assert.deepEqual(calls, []);
+});
