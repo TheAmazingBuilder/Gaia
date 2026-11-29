@@ -60,10 +60,7 @@ export async function listNoteRelationsQuery(
   const note = await findActiveNote(userId, noteId);
   if (!note) throw deps.noteNotFound();
 
-  const relations = await listUserRelations(userId);
-  const mine = relations.filter(
-    (relation) => relation.fromNoteId === noteId || relation.toNoteId === noteId,
-  );
+  const mine = await listUserRelations(userId, noteId);
   const otherIds = mine.map((relation) =>
     relation.fromNoteId === noteId ? relation.toNoteId : relation.fromNoteId,
   );

@@ -5,9 +5,12 @@ import type { NoteRelation } from "@prisma/client";
  * Shared Knowledge repository queries for user-scoped note relations.
  * Keep ordering stable because consumers expose relations in creation order.
  */
-export async function listUserRelations(userId: string): Promise<NoteRelation[]> {
+export async function listUserRelations(userId: string, noteId: string): Promise<NoteRelation[]> {
   return db.noteRelation.findMany({
-    where: { userId },
+    where: {
+      userId,
+      OR: [{ fromNoteId: noteId }, { toNoteId: noteId }],
+    },
     orderBy: { createdAt: "asc" },
   });
 }
