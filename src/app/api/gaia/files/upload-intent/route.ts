@@ -21,6 +21,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "STORAGE_NOT_CONFIGURED", message: "File storage is not configured." }, { status: 503 });
     }
 
+    const schemaState = await db.$queryRaw<Array<{ available: boolean }>>`
+      SELECT to_regclass('public.gaia_file_upload_intents') IS NOT NULL AS available
+    `;
+    if (!schemaState[0]?.available) {
+      return NextResponse.json({
+        error: "DIRECT_UPLOAD_NOT_READY",
+        message: "Direct uploads are not enabled until the file-upload-intents migration is applied.",
+      }, { status: 503 });
+    }
+
     const body = await req.json().catch(() => null) as {
       name?: unknown; mimeType?: unknown; size?: unknown; folderId?: unknown;
     } | null;
