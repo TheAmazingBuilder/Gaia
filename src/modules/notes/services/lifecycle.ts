@@ -11,8 +11,7 @@ export type NoteLifecycleDependencies = {
   findNoteForTrash: (userId: string, noteId: string) => Promise<NoteLifecycleRecord | null>;
   findOwnedNote: (userId: string, noteId: string) => Promise<NoteLifecycleRecord | null>;
   setNoteDeletedAt: (noteId: string, deletedAt: Date | null, updatedAt?: Date) => Promise<unknown>;
-  deleteNoteVersionHistory: (userId: string, noteId: string) => Promise<unknown>;
-  deleteOwnedNote: (noteId: string) => Promise<unknown>;
+  purgeOwnedNoteAndRelations: (userId: string, noteId: string) => Promise<boolean>;
 };
 
 /**
@@ -59,7 +58,7 @@ export async function purgeNoteCommand(
   const note = await deps.findOwnedNote(userId, noteId);
   if (!note || note.deletedAt === null) throw errors.noteNotFound();
 
-  await deps.deleteNoteVersionHistory(userId, note.id);
-  await deps.deleteOwnedNote(note.id);
+  const purged = await deps.purgeOwnedNoteAndRelations(userId, note.id);
+  if (!purged) throw errors.noteNotFound();
   return { ok: true };
 }
