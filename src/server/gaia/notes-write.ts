@@ -66,6 +66,7 @@ export async function updateNote(
   return updateNoteCommand(userId, noteId, input, {
     validationError,
     noteNotFound: NOTE_NOT_FOUND,
+    folderNotFound: FOLDER_NOT_FOUND,
     normalizeBlocks,
     parseStoredBlocks: parseJsonBlocks,
     assertSafeImageSources: (blocks) => assertSafeImageSources(blocks, validationError),
