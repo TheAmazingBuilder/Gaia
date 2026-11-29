@@ -17,21 +17,25 @@ ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_files_select ON storage.objects;
 CREATE POLICY gaia_files_select ON storage.objects
+  AS RESTRICTIVE
   FOR SELECT
   USING (bucket_id = 'gaia-files' AND false);
 
 DROP POLICY IF EXISTS gaia_files_insert ON storage.objects;
 CREATE POLICY gaia_files_insert ON storage.objects
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (bucket_id = 'gaia-files' AND false);
 
 DROP POLICY IF EXISTS gaia_files_update ON storage.objects;
 CREATE POLICY gaia_files_update ON storage.objects
+  AS RESTRICTIVE
   FOR UPDATE
   USING (bucket_id = 'gaia-files' AND false)
   WITH CHECK (bucket_id = 'gaia-files' AND false);
 
 DROP POLICY IF EXISTS gaia_files_delete ON storage.objects;
 CREATE POLICY gaia_files_delete ON storage.objects
+  AS RESTRICTIVE
   FOR DELETE
   USING (bucket_id = 'gaia-files' AND false);
