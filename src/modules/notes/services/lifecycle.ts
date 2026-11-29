@@ -10,7 +10,7 @@ type NoteLifecycleErrors = {
 export type NoteLifecycleDependencies = {
   findNoteForTrash: (userId: string, noteId: string) => Promise<NoteLifecycleRecord | null>;
   findOwnedNote: (userId: string, noteId: string) => Promise<NoteLifecycleRecord | null>;
-  setNoteDeletedAt: (noteId: string, deletedAt: Date | null, updatedAt?: Date) => Promise<unknown>;
+  transitionOwnedNoteTrashState: (userId: string, noteId: string, expectedDeletedAt: Date | null, deletedAt: Date | null, updatedAt: Date) => Promise<boolean>;
   purgeOwnedNoteAndRelations: (userId: string, noteId: string) => Promise<boolean>;
 };
 
@@ -26,7 +26,8 @@ export async function trashNoteCommand(
   const note = await deps.findNoteForTrash(userId, noteId);
   if (!note) throw errors.noteNotFound();
 
-  await deps.setNoteDeletedAt(note.id, new Date());
+  const transitioned = await deps.transitionOwnedNoteTrashState(userId, note.id, null, new Date(), new Date());
+  if (!transitioned) throw errors.noteNotFound();
   return { ok: true };
 }
 
@@ -42,7 +43,8 @@ export async function restoreNoteCommand(
   const note = await deps.findOwnedNote(userId, noteId);
   if (!note || note.deletedAt === null) throw errors.noteNotFound();
 
-  await deps.setNoteDeletedAt(note.id, null, new Date());
+  const transitioned = await deps.transitionOwnedNoteTrashState(userId, note.id, note.deletedAt, null, new Date());
+  if (!transitioned) throw errors.noteNotFound();
   return { ok: true };
 }
 
