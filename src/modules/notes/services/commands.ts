@@ -79,7 +79,6 @@ export async function createNoteCommand(
       reviewCount: 0,
       easeFactor: 2.5,
       intervalDays: 0,
-    },
   });
   return deps.noteResponse(userId, note);
 }
@@ -117,7 +116,6 @@ export async function duplicateNoteCommand(
       reviewCount: 0,
       easeFactor: 2.5,
       intervalDays: 0,
-    },
   });
   return deps.noteResponse(userId, copy);
 }
