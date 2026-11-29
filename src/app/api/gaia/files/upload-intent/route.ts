@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       maxBytes: GAIA_MAX_FILE_BYTES,
     }, { status: 201 });
   } catch (error) {
-    if (error instanceof Error && error.message === "UPLOAD_QUOTA_EXCEEDED") {
+    if (error instanceof Error && error.message === "STORAGE_QUOTA_EXCEEDED") {
       return NextResponse.json({ error: "STORAGE_QUOTA_EXCEEDED", message: "Your storage quota would be exceeded." }, { status: 413 });
     }
     if (error instanceof Error && error.message === "UPLOAD_FOLDER_NOT_FOUND") {
