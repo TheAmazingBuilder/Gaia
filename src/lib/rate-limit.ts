@@ -1,45 +1,72 @@
-/**
- * Minimal fixed-window in-memory rate limiter.
- *
- * Copied verbatim (in-memory part only) from Promethe src/lib/rate-limit.ts.
- * Single-process friendly — swap for Upstash or Redis when scaling
- * horizontally. The DB-backed bucket part of Promethe's module is NOT
- * copied: Gaïa has no rate_limit_buckets table and only the auth routes
- * need a guard.
- */
-const buckets = new Map<string, { count: number; resetAt: number }>();
-const MAX_BUCKETS = 20_000;
+import "server-only";
+
+import { createHash } from "node:crypto";
+import { db } from "@/shared/database/client";
+
+let cleanupCounter = 0;
 
 export function clientIpFromRequest(request: Pick<Request, "headers">): string | null {
-  // Only trust the proxy-provided single IP header. X-Forwarded-For can be
-  // client-supplied unless the hosting proxy is explicitly configured to strip it.
+  // x-real-ip is supplied by the hosting proxy. Do not trust arbitrary
+  // X-Forwarded-For values, which clients can spoof outside a trusted proxy.
   return request.headers.get("x-real-ip")?.trim() || null;
 }
 
-/** Returns true when the request is allowed, false when the limit is exceeded. */
-export function rateLimit(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    if (!bucket && buckets.size >= MAX_BUCKETS) {
-      sweepRateLimits();
-      if (buckets.size >= MAX_BUCKETS) {
-        const oldestKey = buckets.keys().next().value;
-        if (oldestKey !== undefined) buckets.delete(oldestKey);
-      }
-    }
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-  if (bucket.count >= limit) return false;
-  bucket.count += 1;
-  return true;
+function digestRateLimitKey(key: string): string {
+  return createHash("sha256").update(key, "utf8").digest("hex");
 }
 
-/** Housekeeping: drop expired buckets (called occasionally). */
-export function sweepRateLimits(): void {
-  const now = Date.now();
-  for (const [key, bucket] of buckets) {
-    if (bucket.resetAt <= now) buckets.delete(key);
+/**
+ * Atomic PostgreSQL fixed-window limiter shared by every application instance.
+ * The UPSERT serializes concurrent requests on the bucket's primary key.
+ * Fail closed when the limiter database operation fails.
+ */
+export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
+  if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(windowMs) || windowMs < 1) {
+    return false;
   }
+
+  try {
+    const bucketKey = digestRateLimitKey(key);
+    const rows = await db.$queryRaw<Array<{ count: number }>>`
+      INSERT INTO "rate_limit_buckets" ("key", "count", "expires_at", "updated_at")
+      VALUES (${bucketKey}, 1, NOW() + (${windowMs} * INTERVAL '1 millisecond'), NOW())
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE
+          WHEN "rate_limit_buckets"."expires_at" <= NOW() THEN 1
+          ELSE "rate_limit_buckets"."count" + 1
+        END,
+        "expires_at" = CASE
+          WHEN "rate_limit_buckets"."expires_at" <= NOW() THEN EXCLUDED."expires_at"
+          ELSE "rate_limit_buckets"."expires_at"
+        END,
+        "updated_at" = NOW()
+      RETURNING "count"
+    `;
+
+    cleanupCounter += 1;
+    if (cleanupCounter >= 128) {
+      cleanupCounter = 0;
+      void sweepRateLimits().catch(() => undefined);
+    }
+
+    return rows.length === 1 && rows[0].count <= limit;
+  } catch (error) {
+    // Authentication must not silently fall back to per-instance memory limits.
+    console.error("[rate-limit] shared limiter unavailable; rejecting request", error);
+    return false;
+  }
+}
+
+/** Remove a bounded batch of expired shared buckets. */
+export async function sweepRateLimits(): Promise<void> {
+  await db.$executeRaw`
+    DELETE FROM "rate_limit_buckets"
+    WHERE "key" IN (
+      SELECT "key"
+      FROM "rate_limit_buckets"
+      WHERE "expires_at" <= NOW()
+      ORDER BY "expires_at" ASC
+      LIMIT 500
+    )
+  `;
 }
