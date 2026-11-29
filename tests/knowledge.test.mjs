@@ -107,3 +107,75 @@ test("matchCollectionCriteria respects favorite=false, text search, mastery and 
     properties: [{ key: "status", value: "draft" }],
   }), false);
 });
+
+
+import {
+  dailyNoteTitle,
+  isoWeek,
+  suggestLinks,
+  tokenize,
+  weekStart,
+  weeklyNoteTitle,
+} from "../src/lib/gaia/knowledge.ts";
+
+test("tokenize removes accents, stopwords and duplicate terms", () => {
+  assert.deepEqual(
+    tokenize("Élévation de PostgreSQL avec transactions PostgreSQL"),
+    ["elevation", "postgresql", "transactions"],
+  );
+});
+
+test("suggestLinks ranks shared title/body terms and tags deterministically", () => {
+  const suggestions = suggestLinks(
+    {
+      title: "Database Design",
+      text: "PostgreSQL transactions",
+      tagIds: ["database"],
+    },
+    [
+      { id: "tagged", title: "Database Indexes", text: "Query planner", tagIds: ["database"] },
+      { id: "untagged", title: "Database Indexes", text: "Query planner", tagIds: [] },
+      { id: "weak", title: "PostgreSQL", text: "Transactions", tagIds: [] },
+    ],
+  );
+
+  assert.deepEqual(suggestions, [
+    { id: "tagged", score: 5, sharedWords: ["database"] },
+    { id: "untagged", score: 3, sharedWords: ["database"] },
+  ]);
+});
+
+test("suggestLinks uses stable id ordering for equal scores and respects limit", () => {
+  const suggestions = suggestLinks(
+    { title: "Database Design", text: "", tagIds: [] },
+    [
+      { id: "z-note", title: "Database Index", text: "", tagIds: [] },
+      { id: "a-note", title: "Database Schema", text: "", tagIds: [] },
+    ],
+    1,
+  );
+
+  assert.deepEqual(suggestions.map((item) => item.id), ["a-note"]);
+});
+
+test("ISO week calculation handles year boundaries", () => {
+  assert.deepEqual(isoWeek(new Date(2021, 0, 1, 12)), { year: 2020, week: 53 });
+  assert.deepEqual(isoWeek(new Date(2026, 0, 1, 12)), { year: 2026, week: 1 });
+  assert.equal(weeklyNoteTitle(new Date(2026, 10, 29, 12)), "Week 48 · 2026");
+});
+
+test("daily note title respects the requested timezone near midnight", () => {
+  assert.equal(
+    dailyNoteTitle(new Date("2026-11-29T03:00:00.000Z"), "America/Toronto"),
+    "2026-11-28",
+  );
+});
+
+test("weekStart returns Monday at local midnight", () => {
+  const monday = weekStart(new Date(2026, 10, 29, 15, 30));
+  assert.equal(monday.getFullYear(), 2026);
+  assert.equal(monday.getMonth(), 10);
+  assert.equal(monday.getDate(), 23);
+  assert.equal(monday.getDay(), 1);
+  assert.equal(monday.getHours(), 0);
+});
