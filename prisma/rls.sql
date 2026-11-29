@@ -11,6 +11,22 @@
 -- Applying these scripts is a separate operator action; this commit does not
 -- modify any Supabase project or production data.
 
+-- Custom authentication tables contain emails, password hashes and session
+-- digests. They are server-only and must never be exposed through PostgREST.
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS users_deny_direct_client_access ON users;
+CREATE POLICY users_deny_direct_client_access ON users
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
+ALTER TABLE auth_sessions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS auth_sessions_deny_direct_client_access ON auth_sessions;
+CREATE POLICY auth_sessions_deny_direct_client_access ON auth_sessions
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
 -- Gaïa — workspace de notes
 -- ═════════════════════════════════════════════════════════════════════════════
 -- Each table has per-operation policies that deliberately deny direct client access.
