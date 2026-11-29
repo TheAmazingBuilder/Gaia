@@ -340,27 +340,114 @@ export function deleteNoteFolder(folderId: string) {
 export async function deleteNoteFolderAndRehomeContents(
   userId: string,
   folderId: string,
-  parentId: string | null,
 ): Promise<boolean> {
   return db.$transaction(async (tx) => {
+    // Serialize hierarchy mutations for this owner. The same user-row lock is
+    // acquired by folder moves, preventing stale parent snapshots and cycles.
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM users WHERE id = ${userId} FOR UPDATE
+    `;
+    if (locked.length !== 1) return false;
+
     const folder = await tx.noteFolder.findFirst({
       where: { id: folderId, userId },
-      select: { id: true },
+      select: { id: true, parentId: true },
     });
     if (!folder) return false;
 
     await tx.noteFolder.updateMany({
       where: { userId, parentId: folderId },
-      data: { parentId },
+      data: { parentId: folder.parentId },
     });
     await tx.note.updateMany({
       where: { userId, folderId },
       data: { folderId: null },
     });
+
+    // A saved folder criterion must not survive as a dangling folder ID.
+    const collections = await tx.smartCollection.findMany({
+      where: { userId },
+      select: { id: true, criteria: true },
+    });
+    for (const collection of collections) {
+      try {
+        const criteria: unknown = JSON.parse(collection.criteria);
+        if (
+          criteria !== null &&
+          typeof criteria === "object" &&
+          !Array.isArray(criteria) &&
+          "folderId" in criteria &&
+          (criteria as { folderId?: unknown }).folderId === folderId
+        ) {
+          await tx.smartCollection.update({
+            where: { id: collection.id },
+            data: {
+              criteria: JSON.stringify({ ...criteria, folderId: null }),
+            },
+          });
+        }
+      } catch {
+        // Preserve malformed legacy criteria rather than rewriting unknown data.
+      }
+    }
+
     const deleted = await tx.noteFolder.deleteMany({
       where: { id: folderId, userId },
     });
     return deleted.count === 1;
+  });
+}
+
+/** Update a folder while serializing and validating the complete owner tree. */
+export async function updateOwnedNoteFolderWithTreeLock(
+  userId: string,
+  folderId: string,
+  data: { name: string; parentId?: string | null },
+) {
+  return db.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM users WHERE id = ${userId} FOR UPDATE
+    `;
+    if (locked.length !== 1) return { status: "not-found" } as const;
+
+    const folders = await tx.noteFolder.findMany({
+      where: { userId },
+      select: { id: true, name: true, parentId: true },
+    });
+    const current = folders.find((folder) => folder.id === folderId);
+    if (!current) return { status: "not-found" } as const;
+
+    const normalizedName = data.name.trim().toLocaleLowerCase();
+    if (folders.some((folder) =>
+      folder.id !== folderId && folder.name.trim().toLocaleLowerCase() === normalizedName
+    )) {
+      return { status: "duplicate" } as const;
+    }
+
+    const nextParentId = data.parentId === undefined ? current.parentId : data.parentId;
+    const byId = new Map(folders.map((folder) => [folder.id, folder]));
+    if (nextParentId !== null && !byId.has(nextParentId)) {
+      return { status: "parent-not-found" } as const;
+    }
+
+    const visited = new Set<string>();
+    let ancestorId = nextParentId;
+    while (ancestorId !== null) {
+      if (ancestorId === folderId || visited.has(ancestorId)) {
+        return { status: "cycle" } as const;
+      }
+      visited.add(ancestorId);
+      ancestorId = byId.get(ancestorId)?.parentId ?? null;
+    }
+
+    const folder = await tx.noteFolder.update({
+      where: { id: folderId },
+      data: {
+        name: data.name,
+        ...(data.parentId !== undefined ? { parentId: data.parentId } : {}),
+      },
+    });
+    return { status: "updated", folder } as const;
   });
 }
 
