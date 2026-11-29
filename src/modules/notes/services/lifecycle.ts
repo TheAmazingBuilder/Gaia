@@ -1,13 +1,18 @@
-import {
-  deleteNoteVersionHistory,
-  deleteOwnedNote,
-  findNoteForTrash,
-  findOwnedNote,
-  setNoteDeletedAt,
-} from "@/modules/notes/repositories/notes";
+type NoteLifecycleRecord = {
+  id: string;
+  deletedAt: Date | null;
+};
 
 type NoteLifecycleErrors = {
   noteNotFound: () => Error;
+};
+
+export type NoteLifecycleDependencies = {
+  findNoteForTrash: (userId: string, noteId: string) => Promise<NoteLifecycleRecord | null>;
+  findOwnedNote: (userId: string, noteId: string) => Promise<NoteLifecycleRecord | null>;
+  setNoteDeletedAt: (noteId: string, deletedAt: Date | null, updatedAt?: Date) => Promise<unknown>;
+  deleteNoteVersionHistory: (userId: string, noteId: string) => Promise<unknown>;
+  deleteOwnedNote: (noteId: string) => Promise<unknown>;
 };
 
 /**
@@ -16,12 +21,13 @@ type NoteLifecycleErrors = {
 export async function trashNoteCommand(
   userId: string,
   noteId: string,
+  deps: NoteLifecycleDependencies,
   errors: NoteLifecycleErrors,
 ): Promise<{ ok: true }> {
-  const note = await findNoteForTrash(userId, noteId);
+  const note = await deps.findNoteForTrash(userId, noteId);
   if (!note) throw errors.noteNotFound();
 
-  await setNoteDeletedAt(note.id, new Date());
+  await deps.setNoteDeletedAt(note.id, new Date());
   return { ok: true };
 }
 
@@ -31,12 +37,13 @@ export async function trashNoteCommand(
 export async function restoreNoteCommand(
   userId: string,
   noteId: string,
+  deps: NoteLifecycleDependencies,
   errors: NoteLifecycleErrors,
 ): Promise<{ ok: true }> {
-  const note = await findOwnedNote(userId, noteId);
+  const note = await deps.findOwnedNote(userId, noteId);
   if (!note || note.deletedAt === null) throw errors.noteNotFound();
 
-  await setNoteDeletedAt(note.id, null, new Date());
+  await deps.setNoteDeletedAt(note.id, null, new Date());
   return { ok: true };
 }
 
@@ -46,12 +53,13 @@ export async function restoreNoteCommand(
 export async function purgeNoteCommand(
   userId: string,
   noteId: string,
+  deps: NoteLifecycleDependencies,
   errors: NoteLifecycleErrors,
 ): Promise<{ ok: true }> {
-  const note = await findOwnedNote(userId, noteId);
+  const note = await deps.findOwnedNote(userId, noteId);
   if (!note || note.deletedAt === null) throw errors.noteNotFound();
 
-  await deleteNoteVersionHistory(userId, note.id);
-  await deleteOwnedNote(note.id);
+  await deps.deleteNoteVersionHistory(userId, note.id);
+  await deps.deleteOwnedNote(note.id);
   return { ok: true };
 }
