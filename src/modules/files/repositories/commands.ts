@@ -1,4 +1,5 @@
 import { db } from "@/shared/database/client";
+import { assertStorageQuotaWithinTransaction } from "@/modules/files/repositories/storage-quota";
 
 type NewFileRecord = {
   id: string;
@@ -12,11 +13,14 @@ type NewFileRecord = {
 
 /** Persistence operations for file commands. */
 export async function createFileWithFirstVersion(data: NewFileRecord) {
-  return db.gaiaFile.create({
-    data: {
-      ...data,
-      versions: { create: { version: 1, storagePath: data.storagePath, size: data.size } },
-    },
+  return db.$transaction(async (tx) => {
+    await assertStorageQuotaWithinTransaction(tx, data.userId, data.size);
+    return tx.gaiaFile.create({
+      data: {
+        ...data,
+        versions: { create: { version: 1, storagePath: data.storagePath, size: data.size } },
+      },
+    });
   });
 }
 
