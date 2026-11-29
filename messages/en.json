@@ -203,7 +203,9 @@
       "addBlockLabel": "Add a block",
       "addBlockHint": "Click to add a block, press / for commands",
       "slashMenuLabel": "Block commands",
-      "formatToolbarLabel": "Formatting toolbar"
+      "formatToolbarLabel": "Formatting toolbar",
+      "discardDraftAndReload": "Discard draft and reload",
+      "discardDraftConfirm": "Discard your unsaved changes and reload the latest server version of this note?"
     },
     "slash": {
       "groups": {
