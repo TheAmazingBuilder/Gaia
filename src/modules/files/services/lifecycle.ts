@@ -1,27 +1,9 @@
 import { GAIA_MAX_FILE_BYTES } from "@/lib/gaia/files";
 import { fileToDTO } from "@/modules/files/mappers";
-import type { FileDTORecord, FileLifecycleRecord, GaiaFileDTO } from "@/modules/files/types";
+import type { FileLifecycleDependencies, GaiaFileDTO } from "@/modules/files/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type LifecycleFileRecord = FileLifecycleRecord;
-type LifecycleUpdatedFile = FileDTORecord;
-type FileLifecycleDependencies = {
-  findOwnedFileForLifecycle: (userId: string, fileId: string) => Promise<LifecycleFileRecord | null>;
-  createReplacementFileVersion: (input: {
-    userId: string; fileId: string; currentStoragePath: string; name: string;
-    mimeType: string; size: number; storagePath: string; version: number;
-  }) => Promise<{ file: LifecycleUpdatedFile; nextVersion: number } | null>;
-  createRestoredFileVersion: (input: {
-    userId: string; fileId: string; currentStoragePath: string; targetStoragePath: string;
-    targetSize: number; version: number;
-  }) => Promise<{ file: LifecycleUpdatedFile; nextVersion: number } | null>;
-  findFileVersion: (fileId: string, version: number) => Promise<{ storagePath: string; size: number } | null>;
-  deleteFileAndVersions: (
-    userId: string, fileId: string, removeStorage: (paths: string[]) => Promise<void>,
-  ) => Promise<boolean>;
-  findFolderForFile: (userId: string, folderId: string) => Promise<{ id: string; name: string } | null>;
-  countNotesAttachedToFile: (fileId: string) => Promise<number>;
-};
+
 
 type LifecycleStorage = {
   isConfigured: () => boolean;

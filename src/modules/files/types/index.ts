@@ -66,6 +66,25 @@ export type FileCommandDependencies = {
   deleteFileAnnotationRecord: (annotationId: string) => Promise<unknown>;
 };
 
+/** Server-injected persistence operations for file version lifecycle commands. */
+export type FileLifecycleDependencies = {
+  findOwnedFileForLifecycle: (userId: string, fileId: string) => Promise<FileLifecycleRecord | null>;
+  createReplacementFileVersion: (input: {
+    userId: string; fileId: string; currentStoragePath: string; name: string;
+    mimeType: string; size: number; storagePath: string; version: number;
+  }) => Promise<{ file: FileDTORecord; nextVersion: number } | null>;
+  createRestoredFileVersion: (input: {
+    userId: string; fileId: string; currentStoragePath: string; targetStoragePath: string;
+    targetSize: number; version: number;
+  }) => Promise<{ file: FileDTORecord; nextVersion: number } | null>;
+  findFileVersion: (fileId: string, version: number) => Promise<{ storagePath: string; size: number } | null>;
+  deleteFileAndVersions: (
+    userId: string, fileId: string, removeStorage: (paths: string[]) => Promise<void>,
+  ) => Promise<boolean>;
+  findFolderForFile: (userId: string, folderId: string) => Promise<{ id: string; name: string } | null>;
+  countNotesAttachedToFile: (fileId: string) => Promise<number>;
+};
+
 /** Shared filters accepted by the Files repository list query. */
 export type FileListFilters = {
   q: string;
