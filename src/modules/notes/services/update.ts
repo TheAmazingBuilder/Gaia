@@ -41,7 +41,8 @@ async function propagateSyncedBlocks(
   sourceNoteId: string,
   synced: Map<string, string>,
   parseStoredBlocks: UpdateNoteDependencies["parseStoredBlocks"],
-): Promise<void> {
+): Promise<string[]> {
+  const pendingNoteIds: string[] = [];
   const others = await loadOtherActiveNotesForSync(userId, sourceNoteId);
 
   for (const other of others) {
@@ -81,12 +82,15 @@ async function propagateSyncedBlocks(
     }
 
     if (!applied) {
+      pendingNoteIds.push(other.id);
       console.warn(
         "Gaia synced-block propagation skipped after concurrent edits.",
         { sourceNoteId, targetNoteId: other.id },
       );
     }
   }
+
+  return pendingNoteIds;
 }
 
 /**
@@ -197,12 +201,21 @@ export async function updateNoteCommand(
     });
   }
 
+  let syncPropagationPendingNoteIds: string[] = [];
   if (parsed.blocks !== undefined) {
     const synced = collectSyncedTexts(deps.normalizeBlocks(parsed.blocks));
     if (synced.size > 0) {
-      await propagateSyncedBlocks(userId, note.id, synced, deps.parseStoredBlocks);
+      syncPropagationPendingNoteIds = await propagateSyncedBlocks(
+        userId,
+        note.id,
+        synced,
+        deps.parseStoredBlocks,
+      );
     }
   }
 
-  return deps.noteResponse(userId, updated);
+  const response = await deps.noteResponse(userId, updated);
+  return syncPropagationPendingNoteIds.length > 0
+    ? { ...response, syncPropagationPendingNoteIds }
+    : response;
 }
