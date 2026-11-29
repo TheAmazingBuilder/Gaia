@@ -11,10 +11,9 @@ const buckets = new Map<string, { count: number; resetAt: number }>();
 const MAX_BUCKETS = 20_000;
 
 export function clientIpFromRequest(request: Pick<Request, "headers">): string | null {
-  const trustedIp = request.headers.get("x-real-ip")?.trim();
-  if (trustedIp) return trustedIp;
-  const forwardedIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwardedIp || null;
+  // Only trust the proxy-provided single IP header. X-Forwarded-For can be
+  // client-supplied unless the hosting proxy is explicitly configured to strip it.
+  return request.headers.get("x-real-ip")?.trim() || null;
 }
 
 /** Returns true when the request is allowed, false when the limit is exceeded. */
