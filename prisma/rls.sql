@@ -21,6 +21,7 @@
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS users_deny_direct_client_access ON users;
 CREATE POLICY users_deny_direct_client_access ON users
+  AS RESTRICTIVE
   FOR ALL
   USING (false)
   WITH CHECK (false);
@@ -28,6 +29,7 @@ CREATE POLICY users_deny_direct_client_access ON users
 ALTER TABLE auth_sessions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS auth_sessions_deny_direct_client_access ON auth_sessions;
 CREATE POLICY auth_sessions_deny_direct_client_access ON auth_sessions
+  AS RESTRICTIVE
   FOR ALL
   USING (false)
   WITH CHECK (false);
@@ -43,22 +45,26 @@ ALTER TABLE gaia_notes ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_notes_select ON gaia_notes;
 CREATE POLICY gaia_notes_select ON gaia_notes
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_notes_insert ON gaia_notes;
 CREATE POLICY gaia_notes_insert ON gaia_notes
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_notes_update ON gaia_notes;
 CREATE POLICY gaia_notes_update ON gaia_notes
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_notes_delete ON gaia_notes;
 CREATE POLICY gaia_notes_delete ON gaia_notes
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -67,22 +73,26 @@ ALTER TABLE gaia_folders ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_folders_select ON gaia_folders;
 CREATE POLICY gaia_folders_select ON gaia_folders
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_folders_insert ON gaia_folders;
 CREATE POLICY gaia_folders_insert ON gaia_folders
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_folders_update ON gaia_folders;
 CREATE POLICY gaia_folders_update ON gaia_folders
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_folders_delete ON gaia_folders;
 CREATE POLICY gaia_folders_delete ON gaia_folders
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -91,22 +101,26 @@ ALTER TABLE gaia_tags ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_tags_select ON gaia_tags;
 CREATE POLICY gaia_tags_select ON gaia_tags
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_tags_insert ON gaia_tags;
 CREATE POLICY gaia_tags_insert ON gaia_tags
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_tags_update ON gaia_tags;
 CREATE POLICY gaia_tags_update ON gaia_tags
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_tags_delete ON gaia_tags;
 CREATE POLICY gaia_tags_delete ON gaia_tags
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -115,22 +129,26 @@ ALTER TABLE gaia_templates ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_templates_select ON gaia_templates;
 CREATE POLICY gaia_templates_select ON gaia_templates
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_templates_insert ON gaia_templates;
 CREATE POLICY gaia_templates_insert ON gaia_templates
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_templates_update ON gaia_templates;
 CREATE POLICY gaia_templates_update ON gaia_templates
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_templates_delete ON gaia_templates;
 CREATE POLICY gaia_templates_delete ON gaia_templates
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -139,22 +157,26 @@ ALTER TABLE gaia_versions ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_versions_select ON gaia_versions;
 CREATE POLICY gaia_versions_select ON gaia_versions
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_versions_insert ON gaia_versions;
 CREATE POLICY gaia_versions_insert ON gaia_versions
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_versions_update ON gaia_versions;
 CREATE POLICY gaia_versions_update ON gaia_versions
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_versions_delete ON gaia_versions;
 CREATE POLICY gaia_versions_delete ON gaia_versions
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -168,22 +190,26 @@ ALTER TABLE gaia_note_relations ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_note_relations_select ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_select ON gaia_note_relations
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_note_relations_insert ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_insert ON gaia_note_relations
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_relations_update ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_update ON gaia_note_relations
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_relations_delete ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_delete ON gaia_note_relations
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -192,22 +218,26 @@ ALTER TABLE gaia_smart_collections ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_smart_collections_select ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_select ON gaia_smart_collections
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_smart_collections_insert ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_insert ON gaia_smart_collections
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_smart_collections_update ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_update ON gaia_smart_collections
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_smart_collections_delete ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_delete ON gaia_smart_collections
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -216,22 +246,26 @@ ALTER TABLE gaia_knowledge_canvases ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_knowledge_canvases_select ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_select ON gaia_knowledge_canvases
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_knowledge_canvases_insert ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_insert ON gaia_knowledge_canvases
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_knowledge_canvases_update ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_update ON gaia_knowledge_canvases
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_knowledge_canvases_delete ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_delete ON gaia_knowledge_canvases
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -240,22 +274,26 @@ ALTER TABLE gaia_inbox_items ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_inbox_items_select ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_select ON gaia_inbox_items
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_inbox_items_insert ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_insert ON gaia_inbox_items
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_inbox_items_update ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_update ON gaia_inbox_items
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_inbox_items_delete ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_delete ON gaia_inbox_items
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -265,22 +303,26 @@ ALTER TABLE gaia_files ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_files_select ON gaia_files;
 CREATE POLICY gaia_files_select ON gaia_files
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_files_insert ON gaia_files;
 CREATE POLICY gaia_files_insert ON gaia_files
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_files_update ON gaia_files;
 CREATE POLICY gaia_files_update ON gaia_files
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_files_delete ON gaia_files;
 CREATE POLICY gaia_files_delete ON gaia_files
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -289,22 +331,26 @@ ALTER TABLE gaia_file_versions ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_file_versions_select ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_select ON gaia_file_versions
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_file_versions_insert ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_insert ON gaia_file_versions
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_versions_update ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_update ON gaia_file_versions
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_versions_delete ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_delete ON gaia_file_versions
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -313,22 +359,26 @@ ALTER TABLE gaia_file_annotations ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_file_annotations_select ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_select ON gaia_file_annotations
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_file_annotations_insert ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_insert ON gaia_file_annotations
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_annotations_update ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_update ON gaia_file_annotations
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_annotations_delete ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_delete ON gaia_file_annotations
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -337,22 +387,26 @@ ALTER TABLE gaia_note_files ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_note_files_select ON gaia_note_files;
 CREATE POLICY gaia_note_files_select ON gaia_note_files
+  AS RESTRICTIVE
   FOR SELECT
   USING (false);
 
 DROP POLICY IF EXISTS gaia_note_files_insert ON gaia_note_files;
 CREATE POLICY gaia_note_files_insert ON gaia_note_files
+  AS RESTRICTIVE
   FOR INSERT
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_files_update ON gaia_note_files;
 CREATE POLICY gaia_note_files_update ON gaia_note_files
+  AS RESTRICTIVE
   FOR UPDATE
   USING (false)
   WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_files_delete ON gaia_note_files;
 CREATE POLICY gaia_note_files_delete ON gaia_note_files
+  AS RESTRICTIVE
   FOR DELETE
   USING (false);
 
@@ -361,6 +415,7 @@ CREATE POLICY gaia_note_files_delete ON gaia_note_files
 ALTER TABLE rate_limit_buckets ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS rate_limit_buckets_deny_direct_client_access ON rate_limit_buckets;
 CREATE POLICY rate_limit_buckets_deny_direct_client_access ON rate_limit_buckets
+  AS RESTRICTIVE
   FOR ALL
   USING (false)
   WITH CHECK (false);
