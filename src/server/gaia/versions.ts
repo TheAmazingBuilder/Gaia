@@ -28,7 +28,7 @@ export async function getVersion(
 }
 
 import { restoreVersionCommand } from "@/modules/notes/services/versions";
-import { createNoteSnapshotIfNeeded } from "@/modules/notes/services/snapshots";
+import { maybeSnapshotNoteVersion } from "@/server/gaia/notes-write";
 import { cloneBlocksWithNewIds } from "@/modules/notes/services/block-copy";
 import { loadFolders, loadTags } from "@/modules/notes/repositories/notes";
 import { noteResponse } from "@/modules/notes/mappers";
@@ -42,7 +42,7 @@ export async function restoreVersion(
   return restoreVersionCommand(userId, noteId, versionId, {
     noteNotFound: () => notFound("NOTE_NOT_FOUND", "Note not found."),
     versionNotFound: VERSION_NOT_FOUND,
-    maybeSnapshotVersion: createNoteSnapshotIfNeeded,
+    maybeSnapshotVersion: maybeSnapshotNoteVersion,
     cloneBlocksWithNewIds,
     noteResponse: async (ownerId, note) => {
       const [folders, tags] = await Promise.all([loadFolders(ownerId), loadTags(ownerId)]);
