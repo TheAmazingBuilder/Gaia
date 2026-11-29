@@ -242,10 +242,7 @@ export async function detachFileFromNote(
   noteId: string,
   fileId: string,
 ): Promise<{ ok: true }> {
-  return detachFileFromNoteCommand(userId, noteId, fileId, NOTE_NOT_FOUND, {
-    findOwnedFile,
-    loadFilesByIds,
-  });
+  return detachFileFromNoteCommand(userId, noteId, fileId, NOTE_NOT_FOUND);
 }
 
 /** F06 — fichiers attachés à une note. */

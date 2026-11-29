@@ -47,7 +47,6 @@ export async function detachFileFromNoteCommand(
   noteId: string,
   fileId: string,
   noteNotFound: () => Error,
-  deps: FileAssociationDependencies,
 ): Promise<{ ok: true }> {
   const note = await findNoteForFileAssociation(userId, noteId);
   if (!note) throw noteNotFound();
