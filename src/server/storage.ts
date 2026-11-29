@@ -3,10 +3,9 @@ import "server-only";
 /**
  * Gaïa — client Supabase Storage (Module 3), côté serveur uniquement.
  *
- * Le bucket `gaia-files` est privé : aucun accès direct navigateur.
- * Les routes API Next.js utilisent la service role key (jamais exposée)
- * et servent les fichiers en proxy, après vérification de la session
- * applicative (requireUser) et du userId en base.
+ * Le bucket `gaia-files` est privé. La service role key reste côté serveur ;
+ * le navigateur ne reçoit qu'une URL signée à usage limité, créée après
+ * vérification de la session et des droits par les routes applicatives.
  *
  * Variables requises (voir .env.example) :
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
@@ -38,6 +37,23 @@ export function getStorageClient(): SupabaseClient | null {
 /** Chemin Storage d'une version : `<userId>/<fileId>/v<version>/<nom>`. */
 export function storagePathFor(userId: string, fileId: string, version: number, name: string): string {
   return `${userId}/${fileId}/v${version}/${sanitizeFileName(name)}`;
+}
+
+/** Create a one-use (upsert=false) signed upload capability for a reserved path. */
+export async function createSignedUploadUrl(
+  client: SupabaseClient,
+  path: string,
+): Promise<{ ok: true; signedUrl: string } | { ok: false; error: string }> {
+  try {
+    const result = await client.storage.from(GAIA_FILE_BUCKET).createSignedUploadUrl(path, { upsert: false });
+    if (result.error || !result.data?.signedUrl) {
+      return { ok: false, error: result.error?.message ?? "Could not create a signed upload URL." };
+    }
+    return { ok: true, signedUrl: result.data.signedUrl };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown Storage signing error.";
+    return { ok: false, error: `Supabase Storage signing failed: ${message}` };
+  }
 }
 
 /**
