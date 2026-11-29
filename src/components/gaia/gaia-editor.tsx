@@ -1629,6 +1629,41 @@ export function GaiaEditor({
                   >
                     {t("common.retry")}
                   </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(t("gaia.editor.discardDraftConfirm"))) return;
+                      if (saveTimerRef.current !== null) {
+                        window.clearTimeout(saveTimerRef.current);
+                        saveTimerRef.current = null;
+                      }
+                      const result = await noteQuery.refetch();
+                      const latest = result.data?.note;
+                      if (!latest) return;
+                      dirtyRef.current = false;
+                      saveErrorRef.current = false;
+                      lastAdoptedUpdatedAtRef.current = latest.updatedAt;
+                      setDraftState({
+                        title: latest.title,
+                        icon: latest.icon,
+                        folderId: latest.folderId,
+                        tagIds: [...latest.tagIds],
+                        favorite: latest.favorite,
+                        blocks:
+                          latest.blocks.length > 0
+                            ? latest.blocks
+                            : [{ id: newBlockId(), type: "paragraph", text: "" }],
+                        cover: latest.cover ?? null,
+                        wordGoal: latest.wordGoal ?? null,
+                        properties: latest.properties ?? [],
+                      });
+                      setSavedAt(latest.updatedAt);
+                      setStatus("saved");
+                    }}
+                    className="font-medium text-foreground underline underline-offset-2"
+                  >
+                    {t("gaia.editor.discardDraftAndReload")}
+                  </button>
                 ) : null}
               </span>
               <span aria-hidden="true">·</span>
