@@ -69,6 +69,32 @@ export type FileListFilters = {
   sort?: "newest" | "name" | "size";
 };
 
+/** Server-injected persistence operations for Files read queries. */
+export type FileQueryDependencies = {
+  findOwnedFileForDownload: (userId: string, fileId: string) => Promise<{
+    storagePath: string; name: string; size: number;
+  } | null>;
+  loadFileListData: (userId: string, filters: FileListFilters) => Promise<{
+    rows: FileDTORecord[];
+    versionCounts: Map<string, number>;
+  }>;
+  listFoldersForFiles: (userId: string) => Promise<Array<{ id: string; name: string }>>;
+  countNotesAttachedToFiles: (fileIds: string[]) => Promise<Map<string, number>>;
+  findOwnedFileDetail: (userId: string, fileId: string) => Promise<(
+    FileDTORecord & {
+      ocrText: string | null;
+      versions: FileVersionDTORecord[];
+      annotations: FileAnnotationDTORecord[];
+    }
+  ) | null>;
+  listNotesAttachedToFile: (userId: string, fileId: string) => Promise<Array<{
+    id: string; title: string; updatedAt: Date;
+  }>>;
+  loadUserFileStorageRows: (userId: string) => Promise<Array<{
+    id: string; name: string; mimeType: string; size: number;
+  }>>;
+};
+
 export type GaiaFileDTO = {
   id: string;
   name: string;

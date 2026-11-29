@@ -2,6 +2,7 @@ import { fileKindOf, GAIA_STORAGE_QUOTA_BYTES, type GaiaFileKind } from "@/lib/g
 import { fileAnnotationToDTO, fileToDTO, fileVersionToDTO } from "@/modules/files/mappers";
 import type {
   FileListFilters,
+  FileQueryDependencies,
   FileAnnotationDTORecord,
   FileDTORecord,
   FileVersionDTORecord,
@@ -14,30 +15,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 type FileListRow = FileDTORecord;
 type FileVersionRow = FileVersionDTORecord;
 type FileAnnotationRow = FileAnnotationDTORecord;
-type FileQueryDependencies = {
-  findOwnedFileForDownload: (userId: string, fileId: string) => Promise<{
-    storagePath: string; name: string; size: number;
-  } | null>;
-  loadFileListData: (userId: string, filters: FileListFilters) => Promise<{
-    rows: FileListRow[];
-    versionCounts: Map<string, number>;
-  }>;
-  listFoldersForFiles: (userId: string) => Promise<Array<{ id: string; name: string }>>;
-  countNotesAttachedToFiles: (fileIds: string[]) => Promise<Map<string, number>>;
-  findOwnedFileDetail: (userId: string, fileId: string) => Promise<(
-    FileListRow & {
-      ocrText: string | null;
-      versions: FileVersionRow[];
-      annotations: FileAnnotationRow[];
-    }
-  ) | null>;
-  listNotesAttachedToFile: (userId: string, fileId: string) => Promise<Array<{
-    id: string; title: string; updatedAt: Date;
-  }>>;
-  loadUserFileStorageRows: (userId: string) => Promise<Array<{
-    id: string; name: string; mimeType: string; size: number;
-  }>>;
-};
+
 
 type DownloadStorage = {
   isConfigured: () => boolean;
