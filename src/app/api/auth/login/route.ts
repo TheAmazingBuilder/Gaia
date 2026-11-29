@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyPassword, hashPassword } from "@/lib/auth/password";
 import { loginSchema, zodFieldErrors } from "@/lib/auth/validators";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIpFromRequest, rateLimit } from "@/lib/rate-limit";
 import { createSession, toSessionPayload } from "@/server/session";
 
 /** Precomputed hash so a missing account costs the same as a wrong password. */
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
 
     const { email, password } = parsed.data;
 
-    if (!rateLimit(`login:${email}`, 10, 5 * 60 * 1000)) {
+    const clientIp = clientIpFromRequest(req);\n    const emailAllowed = rateLimit(`login:email:${email}`, 10, 5 * 60 * 1000);\n    const ipAllowed = !clientIp || rateLimit(`login:ip:${clientIp}`, 30, 15 * 60 * 1000);\n    if (!emailAllowed || !ipAllowed) {
       return NextResponse.json(
         {
           error: "RATE_LIMITED",
