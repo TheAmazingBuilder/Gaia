@@ -19,6 +19,7 @@ type LifecycleErrors = {
   validationError: (message: string) => Error;
   storageUploadFailed: (message: string) => Error;
   storageCleanupFailed: (message: string) => Error;
+  storageQuotaExceeded: () => Error;
   versionConflict: () => Error;
 };
 
@@ -64,6 +65,9 @@ export async function replaceFileCommand(
     } catch (cleanupError) {
       const message = cleanupError instanceof Error ? cleanupError.message : "Storage cleanup failed.";
       throw errors.storageCleanupFailed(message);
+    }
+    if (error instanceof Error && error.message === "STORAGE_QUOTA_EXCEEDED") {
+      throw errors.storageQuotaExceeded();
     }
     throw error;
   }
