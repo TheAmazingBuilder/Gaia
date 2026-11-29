@@ -14,6 +14,7 @@ type FileListLookup = {
 
 type NoteAssociationDependencies = {
   findNoteForFileAssociation: (userId: string, noteId: string, activeOnly?: boolean) => Promise<{ id: string } | null>;
+  findOwnedFile: (userId: string, fileId: string) => Promise<{ id: string } | null>;
   attachFileToNote: (fileId: string, noteId: string) => Promise<void>;
   detachFileFromNote: (fileId: string, noteId: string) => Promise<void>;
   listFileIdsAttachedToNote: (userId: string, noteId: string) => Promise<string[]>;
@@ -52,12 +53,14 @@ export async function detachFileFromNoteCommand(
   userId: string,
   noteId: string,
   fileId: string,
-  noteNotFound: () => Error,
-  deps: Pick<NoteAssociationDependencies, "findNoteForFileAssociation" | "detachFileFromNote">,
+  errors: AssociationErrors,
+  deps: Pick<NoteAssociationDependencies, "findNoteForFileAssociation" | "findOwnedFile" | "detachFileFromNote">,
 ): Promise<{ ok: true }> {
   const note = await deps.findNoteForFileAssociation(userId, noteId);
-  if (!note) throw noteNotFound();
-  await deps.detachFileFromNote(fileId, note.id);
+  if (!note) throw errors.noteNotFound();
+  const file = await deps.findOwnedFile(userId, fileId);
+  if (!file) throw errors.fileNotFound();
+  await deps.detachFileFromNote(file.id, note.id);
   return { ok: true };
 }
 
