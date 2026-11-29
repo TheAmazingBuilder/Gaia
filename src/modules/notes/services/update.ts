@@ -6,7 +6,7 @@ import {
   updateNoteLastViewed,
   updateNoteRecord,
   updateNoteRecordIfUnchanged,
-  updateNoteBlocks,
+  updateNoteBlocksIfUnchanged,
 } from "@/modules/notes/repositories/notes";
 import { noteUpdateInputSchema } from "@/modules/notes/schemas";
 import type { GaiaNoteResponse, GaiaNoteProperty } from "@/modules/notes/types";
@@ -29,7 +29,13 @@ type UpdateNoteDependencies = {
 };
 
 
-/** Propagate edits to matching synced blocks in the user's other active notes. */
+/**
+ * Propagate synced-block text without replacing a newer note revision.
+ *
+ * A target can change after it is initially loaded. Re-read and re-apply the
+ * source text on CAS conflicts; after a bounded number of attempts, leave the
+ * concurrently edited target untouched rather than overwrite the user's work.
+ */
 async function propagateSyncedBlocks(
   userId: string,
   sourceNoteId: string,
@@ -39,17 +45,46 @@ async function propagateSyncedBlocks(
   const others = await loadOtherActiveNotesForSync(userId, sourceNoteId);
 
   for (const other of others) {
-    let next = parseStoredBlocks(other.blocks);
-    let changed = false;
-    for (const [syncId, text] of synced) {
-      const updatedBlocks = syncTextAcross(next, syncId, text);
-      if (updatedBlocks !== next) {
-        changed = true;
-        next = updatedBlocks;
+    let current = other;
+    let applied = false;
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const originalBlocks = parseStoredBlocks(current.blocks);
+      let next = originalBlocks;
+
+      for (const [syncId, text] of synced) {
+        next = syncTextAcross(next, syncId, text);
       }
+
+      // syncTextAcross is immutable and returns new arrays even when no
+      // matching block exists, so compare the normalized structures.
+      if (JSON.stringify(next) === JSON.stringify(originalBlocks)) {
+        applied = true;
+        break;
+      }
+
+      const result = await updateNoteBlocksIfUnchanged(
+        userId,
+        current.id,
+        current.blocks,
+        current.updatedAt,
+        JSON.stringify(next),
+      );
+      if (result.count === 1) {
+        applied = true;
+        break;
+      }
+
+      const latest = await findActiveNote(userId, current.id);
+      if (!latest) break;
+      current = latest;
     }
-    if (changed) {
-      await updateNoteBlocks(other.id, JSON.stringify(next));
+
+    if (!applied) {
+      console.warn(
+        "Gaia synced-block propagation skipped after concurrent edits.",
+        { sourceNoteId, targetNoteId: other.id },
+      );
     }
   }
 }
