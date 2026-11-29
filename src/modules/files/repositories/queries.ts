@@ -1,13 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/shared/database/client";
-import type { GaiaFileKind } from "@/lib/gaia/files";
-
-type FileListFilters = {
-  q: string;
-  folderId?: string;
-  kind?: GaiaFileKind;
-  sort?: "newest" | "name" | "size";
-};
+import type { FileListFilters } from "@/modules/files/types";
 
 function kindWhere(kind: GaiaFileKind): Prisma.GaiaFileWhereInput {
   switch (kind) {

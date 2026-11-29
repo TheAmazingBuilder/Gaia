@@ -1,6 +1,7 @@
 import { fileKindOf, GAIA_STORAGE_QUOTA_BYTES, type GaiaFileKind } from "@/lib/gaia/files";
 import { fileAnnotationToDTO, fileToDTO, fileVersionToDTO } from "@/modules/files/mappers";
 import type {
+  FileListFilters,
   FileAnnotationDTORecord,
   FileDTORecord,
   FileVersionDTORecord,
@@ -17,9 +18,10 @@ type FileQueryDependencies = {
   findOwnedFileForDownload: (userId: string, fileId: string) => Promise<{
     storagePath: string; name: string; size: number;
   } | null>;
-  loadFileListData: (userId: string, filters: {
-    q: string; folderId?: string; kind?: GaiaFileKind; sort?: "newest" | "name" | "size";
-  }) => Promise<{ rows: FileListRow[]; versionCounts: Map<string, number> }>;
+  loadFileListData: (userId: string, filters: FileListFilters) => Promise<{
+    rows: FileListRow[];
+    versionCounts: Map<string, number>;
+  }>;
   listFoldersForFiles: (userId: string) => Promise<Array<{ id: string; name: string }>>;
   countNotesAttachedToFiles: (fileIds: string[]) => Promise<Map<string, number>>;
   findOwnedFileDetail: (userId: string, fileId: string) => Promise<(

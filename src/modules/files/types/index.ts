@@ -33,6 +33,14 @@ export type FileAnnotationDTORecord = {
   createdAt: Date;
 };
 
+/** Shared filters accepted by the Files repository list query. */
+export type FileListFilters = {
+  q: string;
+  folderId?: string;
+  kind?: GaiaFileKind;
+  sort?: "newest" | "name" | "size";
+};
+
 export type GaiaFileDTO = {
   id: string;
   name: string;
