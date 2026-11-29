@@ -1,6 +1,6 @@
 import type { GaiaNoteRow } from "@/modules/notes/types";
 import type { NoteFolder, NoteTag } from "@prisma/client";
-import type { GaiaBlock } from "@/lib/gaia/content";
+import type { GaiaBlock } from "@/lib/gaia/block-schema";
 import type { NoteRowInput } from "@/modules/notes/types/list";
 
 type SearchNotesDependencies = {
