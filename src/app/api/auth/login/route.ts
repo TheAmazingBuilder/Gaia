@@ -33,9 +33,11 @@ export async function POST(req: Request) {
 
     const { email, password } = parsed.data;
 
-    const clientIp = clientIpFromRequest(req);
-    const emailAllowed = rateLimit(`login:email:${email}`, 10, 5 * 60 * 1000);
-    const ipAllowed = !clientIp || rateLimit(`login:ip:${clientIp}`, 30, 15 * 60 * 1000);
+    const clientIp = clientIpFromRequest(req) ?? "unknown";
+    const [emailAllowed, ipAllowed] = await Promise.all([
+      rateLimit(`login:email:${email}`, 10, 5 * 60 * 1000),
+      rateLimit(`login:ip:${clientIp}`, 30, 15 * 60 * 1000),
+    ]);
     if (!emailAllowed || !ipAllowed) {
       return NextResponse.json(
         {
