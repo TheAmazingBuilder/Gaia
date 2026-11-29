@@ -5,13 +5,20 @@ import {
   reviewNoteCommand,
   scheduleNoteCommand,
 } from "@/modules/notes/services/review";
-import { loadFolders, loadTags } from "@/modules/notes/repositories/notes";
+import {
+  findActiveNote,
+  loadFolders,
+  loadTags,
+  updateNoteReviewMetadata,
+} from "@/modules/notes/repositories/notes";
 import { noteResponse } from "@/modules/notes/mappers";
 import { notFound, validationError } from "@/shared/errors/gaia-error";
 
 const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");
 
 const reviewDependencies = () => ({
+  findActiveNote,
+  updateReviewMetadata: updateNoteReviewMetadata,
   validationError,
   noteNotFound: NOTE_NOT_FOUND,
   noteResponse: async (ownerId: string, note: Parameters<typeof noteResponse>[1]) => {

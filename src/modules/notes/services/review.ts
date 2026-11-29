@@ -8,10 +8,6 @@ import {
   moveToMastery,
   moveToPeriod,
 } from "@/lib/gaia/spaced-repetition";
-import {
-  findActiveNote,
-  updateNoteReviewMetadata,
-} from "@/modules/notes/repositories/notes";
 import { z } from "zod";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
 
@@ -19,6 +15,19 @@ type ReviewDependencies = {
   validationError: (message: string, issues?: { path: string; message: string }[]) => Error;
   noteNotFound: () => Error;
   noteResponse: (userId: string, note: NoteDTORecord) => Promise<GaiaNoteResponse>;
+  findActiveNote: (userId: string, noteId: string) => Promise<NoteDTORecord | null>;
+  updateReviewMetadata: (
+    noteId: string,
+    data: {
+      mastery?: MasteryLevel;
+      intervalDays: number;
+      easeFactor?: number;
+      nextReviewAt: Date;
+      lastReviewedAt?: Date;
+      reviewCount?: number;
+      updatedAt: Date;
+    },
+  ) => Promise<NoteDTORecord>;
 };
 
 const reviewInputSchema = z.object({
@@ -45,7 +54,7 @@ export async function reviewNoteCommand(
   deps: ReviewDependencies,
 ): Promise<GaiaNoteResponse> {
   const parsed = parseOrThrow(reviewInputSchema, input, deps.validationError);
-  const note = await findActiveNote(userId, noteId);
+  const note = await deps.findActiveNote(userId, noteId);
   if (!note) throw deps.noteNotFound();
 
   const now = new Date();
@@ -54,7 +63,7 @@ export async function reviewNoteCommand(
     parsed.quality as ReviewQuality,
     now,
   );
-  const updated = await updateNoteReviewMetadata(note.id, {
+  const updated = await deps.updateReviewMetadata(note.id, {
     mastery: result.mastery,
     intervalDays: result.intervalDays,
     easeFactor: result.easeFactor,
