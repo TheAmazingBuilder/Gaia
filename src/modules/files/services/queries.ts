@@ -1,18 +1,34 @@
-import {
-  findOwnedFileDetail,
-  findOwnedFileForDownload,
-  loadFileListData,
-  loadUserFileStorageRows,
-} from "@/modules/files/repositories/queries";
-import {
-  countNotesAttachedToFiles,
-  listFoldersForFiles,
-  listNotesAttachedToFile,
-} from "@/modules/notes/contracts/files";
 import { fileKindOf, GAIA_STORAGE_QUOTA_BYTES, type GaiaFileKind } from "@/lib/gaia/files";
 import { fileAnnotationToDTO, fileToDTO, fileVersionToDTO } from "@/modules/files/mappers";
 import type { GaiaFileDTO, GaiaFileDetailDTO, GaiaStorageUsageDTO } from "@/modules/files/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+type FileListRow = Parameters<typeof fileToDTO>[0];
+type FileVersionRow = Parameters<typeof fileVersionToDTO>[0];
+type FileAnnotationRow = Parameters<typeof fileAnnotationToDTO>[0];
+type FileQueryDependencies = {
+  findOwnedFileForDownload: (userId: string, fileId: string) => Promise<{
+    storagePath: string; name: string; size: number;
+  } | null>;
+  loadFileListData: (userId: string, filters: {
+    q: string; folderId?: string; kind?: GaiaFileKind; sort?: "newest" | "name" | "size";
+  }) => Promise<{ rows: FileListRow[]; versionCounts: Map<string, number> }>;
+  listFoldersForFiles: (userId: string) => Promise<Array<{ id: string; name: string }>>;
+  countNotesAttachedToFiles: (fileIds: string[]) => Promise<Map<string, number>>;
+  findOwnedFileDetail: (userId: string, fileId: string) => Promise<(
+    FileListRow & {
+      ocrText: string | null;
+      versions: FileVersionRow[];
+      annotations: FileAnnotationRow[];
+    }
+  ) | null>;
+  listNotesAttachedToFile: (userId: string, fileId: string) => Promise<Array<{
+    id: string; title: string; updatedAt: Date;
+  }>>;
+  loadUserFileStorageRows: (userId: string) => Promise<Array<{
+    id: string; name: string; mimeType: string; size: number;
+  }>>;
+};
 
 type DownloadStorage = {
   isConfigured: () => boolean;
@@ -31,11 +47,12 @@ export async function downloadFileQuery(
   fileId: string,
   errors: DownloadErrors,
   storage: DownloadStorage,
+  deps: FileQueryDependencies,
 ): Promise<{ blob: Blob; contentType: string; name: string; size: number }> {
   if (!storage.isConfigured()) throw errors.storageNotConfigured();
   const client = storage.getClient();
   if (!client) throw errors.storageNotConfigured();
-  const row = await findOwnedFileForDownload(userId, fileId);
+  const row = await deps.findOwnedFileForDownload(userId, fileId);
   if (!row) throw errors.fileNotFound();
   const result = await storage.download(client, row.storagePath);
   if (!result.ok) throw errors.storageDownloadFailed(result.error);
@@ -48,13 +65,14 @@ export type ListFilesParams = { q?: string; folderId?: string; kind?: GaiaFileKi
 export async function listFilesQuery(
   userId: string,
   params: ListFilesParams = {},
+  deps: FileQueryDependencies,
 ): Promise<{ files: GaiaFileDTO[]; total: number }> {
   const q = (params.q ?? "").trim();
   const [{ rows, versionCounts }, folders] = await Promise.all([
-    loadFileListData(userId, { q, folderId: params.folderId, kind: params.kind, sort: params.sort }),
-    listFoldersForFiles(userId),
+    deps.loadFileListData(userId, { q, folderId: params.folderId, kind: params.kind, sort: params.sort }),
+    deps.listFoldersForFiles(userId),
   ]);
-  const noteCounts = await countNotesAttachedToFiles(rows.map((row) => row.id));
+  const noteCounts = await deps.countNotesAttachedToFiles(rows.map((row) => row.id));
   const folderNames = new Map(folders.map((folder) => [folder.id, folder.name]));
   return {
     files: rows.map((row) =>
@@ -74,12 +92,13 @@ export async function getFileQuery(
   userId: string,
   fileId: string,
   fileNotFound: () => Error,
+  deps: FileQueryDependencies,
 ): Promise<{ file: GaiaFileDetailDTO }> {
-  const row = await findOwnedFileDetail(userId, fileId);
+  const row = await deps.findOwnedFileDetail(userId, fileId);
   if (!row) throw fileNotFound();
   const [folders, notes] = await Promise.all([
-    listFoldersForFiles(userId),
-    listNotesAttachedToFile(userId, fileId),
+    deps.listFoldersForFiles(userId),
+    deps.listNotesAttachedToFile(userId, fileId),
   ]);
   const folderNames = new Map(folders.map((folder) => [folder.id, folder.name]));
   const dto = fileToDTO(row, row.folderId ? (folderNames.get(row.folderId) ?? null) : null, row.versions.length, notes.length);
@@ -97,8 +116,8 @@ export async function getFileQuery(
 }
 
 /** F14 — espace de stockage : total, quota, répartition par type, plus gros fichiers. */
-export async function getStorageUsageQuery(userId: string): Promise<{ usage: GaiaStorageUsageDTO }> {
-  const rows = await loadUserFileStorageRows(userId);
+export async function getStorageUsageQuery(userId: string, deps: FileQueryDependencies): Promise<{ usage: GaiaStorageUsageDTO }> {
+  const rows = await deps.loadUserFileStorageRows(userId);
   const byKind = new Map<GaiaFileKind, { count: number; bytes: number }>();
   let totalBytes = 0;
   for (const row of rows) {

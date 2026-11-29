@@ -42,6 +42,12 @@ import {
   restoreFileVersionCommand,
 } from "@/modules/files/services/lifecycle";
 import {
+  findOwnedFileDetail, findOwnedFileForDownload, loadFileListData, loadUserFileStorageRows,
+} from "@/modules/files/repositories/queries";
+import {
+  countNotesAttachedToFiles, listFoldersForFiles, listNotesAttachedToFile,
+} from "@/modules/notes/contracts/files";
+import {
   getFileQuery,
   downloadFileQuery,
   getStorageUsageQuery,
@@ -81,6 +87,11 @@ const FILE_LIFECYCLE_DEPENDENCIES = {
   createReplacementFileVersion, createRestoredFileVersion, deleteFileAndVersions,
   findOwnedFileForLifecycle, findFileVersion, findFolderForFile, countNotesAttachedToFile,
 };
+
+const FILE_QUERY_DEPENDENCIES = {
+  findOwnedFileDetail, findOwnedFileForDownload, loadFileListData, loadUserFileStorageRows,
+  countNotesAttachedToFiles, listFoldersForFiles, listNotesAttachedToFile,
+};
 const STORAGE_NOT_CONFIGURED = () =>
   new GaiaError(
     "ServiceUnavailable",
@@ -98,7 +109,7 @@ export async function listFiles(
   userId: string,
   params: ListFilesParams = {},
 ): Promise<{ files: GaiaFileDTO[]; total: number }> {
-  return listFilesQuery(userId, params);
+  return listFilesQuery(userId, params, FILE_QUERY_DEPENDENCIES);
 }
 
 /** F03 — détail d'un fichier : lecture déléguée au module Files. */
@@ -106,7 +117,7 @@ export async function getFile(
   userId: string,
   fileId: string,
 ): Promise<{ file: GaiaFileDetailDTO }> {
-  return getFileQuery(userId, fileId, FILE_NOT_FOUND);
+  return getFileQuery(userId, fileId, FILE_NOT_FOUND, FILE_QUERY_DEPENDENCIES);
 }
 
 /** F01/F02 — upload : binaire → Storage, métadonnées + version 1 en base. */
@@ -208,7 +219,7 @@ export async function downloadFile(
     isConfigured: isStorageConfigured,
     getClient: getStorageClient,
     download: downloadFromStorage,
-  });
+  }, FILE_QUERY_DEPENDENCIES);
 }
 
 /** F10/F12 — enregistrer le texte extrait (calque texte PDF ou OCR). */
@@ -291,5 +302,5 @@ export async function listFileNotes(
 
 /** F14 — espace de stockage : lecture déléguée au module Files. */
 export async function getStorageUsage(userId: string): Promise<{ usage: GaiaStorageUsageDTO }> {
-  return getStorageUsageQuery(userId);
+  return getStorageUsageQuery(userId, FILE_QUERY_DEPENDENCIES);
 }
