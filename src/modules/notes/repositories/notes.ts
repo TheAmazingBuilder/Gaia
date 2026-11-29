@@ -102,16 +102,19 @@ export function findOwnedNote(userId: string, noteId: string) {
   return db.note.findFirst({ where: { userId, id: noteId } });
 }
 
-/** Move an owned note into or out of trash after the service validates its state. */
-export function setNoteDeletedAt(
+/** Compare-and-swap an owner's note trash state to prevent stale lifecycle writes. */
+export async function transitionOwnedNoteTrashState(
+  userId: string,
   noteId: string,
+  expectedDeletedAt: Date | null,
   deletedAt: Date | null,
-  updatedAt?: Date,
-): Promise<Note> {
-  return db.note.update({
-    where: { id: noteId },
-    data: { deletedAt, ...(updatedAt ? { updatedAt } : {}) },
+  updatedAt: Date,
+): Promise<boolean> {
+  const result = await db.note.updateMany({
+    where: { id: noteId, userId, deletedAt: expectedDeletedAt },
+    data: { deletedAt, updatedAt },
   });
+  return result.count === 1;
 }
 
 /** Permanently remove the version history for an already owner-scoped note. */
