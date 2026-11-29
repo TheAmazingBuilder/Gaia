@@ -12,6 +12,7 @@ import { noteUpdateInputSchema } from "@/modules/notes/schemas";
 import type { GaiaNoteResponse, GaiaNoteProperty } from "@/modules/notes/types";
 import type { GaiaBlock, GaiaBlockInput } from "@/lib/gaia/block-schema";
 import { collectSyncedTexts, syncTextAcross } from "@/lib/gaia/tree";
+import { propagateSyncedBlocks } from "@/modules/notes/services/synced-block-propagation";
 import type { Note } from "@prisma/client";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
 
@@ -29,69 +30,6 @@ type UpdateNoteDependencies = {
 };
 
 
-/**
- * Propagate synced-block text without replacing a newer note revision.
- *
- * A target can change after it is initially loaded. Re-read and re-apply the
- * source text on CAS conflicts; after a bounded number of attempts, leave the
- * concurrently edited target untouched rather than overwrite the user's work.
- */
-async function propagateSyncedBlocks(
-  userId: string,
-  sourceNoteId: string,
-  synced: Map<string, string>,
-  parseStoredBlocks: UpdateNoteDependencies["parseStoredBlocks"],
-): Promise<string[]> {
-  const pendingNoteIds: string[] = [];
-  const others = await loadOtherActiveNotesForSync(userId, sourceNoteId);
-
-  for (const other of others) {
-    let current = other;
-    let applied = false;
-
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const originalBlocks = parseStoredBlocks(current.blocks);
-      let next = originalBlocks;
-
-      for (const [syncId, text] of synced) {
-        next = syncTextAcross(next, syncId, text);
-      }
-
-      // syncTextAcross is immutable and returns new arrays even when no
-      // matching block exists, so compare the normalized structures.
-      if (JSON.stringify(next) === JSON.stringify(originalBlocks)) {
-        applied = true;
-        break;
-      }
-
-      const result = await updateNoteBlocksIfUnchanged(
-        userId,
-        current.id,
-        current.blocks,
-        current.updatedAt,
-        JSON.stringify(next),
-      );
-      if (result.count === 1) {
-        applied = true;
-        break;
-      }
-
-      const latest = await findActiveNote(userId, current.id);
-      if (!latest) break;
-      current = latest;
-    }
-
-    if (!applied) {
-      pendingNoteIds.push(other.id);
-      console.warn(
-        "Gaia synced-block propagation skipped after concurrent edits.",
-        { sourceNoteId, targetNoteId: other.id },
-      );
-    }
-  }
-
-  return pendingNoteIds;
-}
 
 /**
  * Update a note while preserving the legacy API semantics, version snapshots,
@@ -211,7 +149,13 @@ export async function updateNoteCommand(
           userId,
           note.id,
           synced,
-          deps.parseStoredBlocks,
+          {
+            loadTargets: loadOtherActiveNotesForSync,
+            findActiveTarget: findActiveNote,
+            updateTargetIfUnchanged: updateNoteBlocksIfUnchanged,
+            parseStoredBlocks: deps.parseStoredBlocks,
+            syncTextAcross,
+          },
         );
       } catch (error) {
         // The source note is already persisted. A propagation outage must not
