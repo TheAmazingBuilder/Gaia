@@ -14,7 +14,7 @@ export async function assertStorageQuotaWithinTransaction(
   userId: string,
   additionalBytes: number,
 ): Promise<void> {
-  if (!Number.isSafeInteger(additionalBytes) || additionalBytes <= 0) {
+  if (!Number.isSafeInteger(additionalBytes) || additionalBytes < 0) {
     throw new Error("INVALID_STORAGE_QUOTA_INCREMENT");
   }
 
