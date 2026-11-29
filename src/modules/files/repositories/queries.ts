@@ -113,8 +113,30 @@ export async function loadOwnedFilesByIds(userId: string, fileIds: string[]) {
 }
 
 export async function loadUserFileStorageRows(userId: string) {
-  return db.gaiaFile.findMany({
-    where: { userId },
-    select: { id: true, name: true, mimeType: true, size: true },
-  });
+  // Storage usage is physical, not logical: every retained version consumes
+  // bytes, while a restored version can reference the same object more than
+  // once. Count each distinct Storage path exactly once.
+  return db.$queryRaw<Array<{ id: string; name: string; mimeType: string; size: number }>>`
+    SELECT versioned.id, versioned.name, versioned."mimeType", versioned.size
+    FROM (
+      SELECT DISTINCT ON (version.storage_path)
+        file.id,
+        file.name,
+        file.mime_type AS "mimeType",
+        MAX(version.size) OVER (PARTITION BY version.storage_path)::int AS size
+      FROM gaia_file_versions AS version
+      INNER JOIN gaia_files AS file ON file.id = version.file_id
+      WHERE file.user_id = ${userId}
+      ORDER BY version.storage_path, file.updated_at DESC
+    ) AS versioned
+    UNION ALL
+    SELECT file.id, file.name, file.mime_type AS "mimeType", file.size
+    FROM gaia_files AS file
+    WHERE file.user_id = ${userId}
+      AND NOT EXISTS (
+        SELECT 1
+        FROM gaia_file_versions AS version
+        WHERE version.file_id = file.id
+      )
+  `;
 }
