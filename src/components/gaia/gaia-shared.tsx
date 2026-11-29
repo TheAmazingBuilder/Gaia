@@ -854,7 +854,12 @@ export function useUpdateGaiaNote() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
     mutationFn: ({ noteId, patch }: { noteId: string; patch: GaiaNoteUpdateInput }) =>
-      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[] }>(
+      apiFetch<{
+        note: GaiaNote;
+        folderName: string | null;
+        tagNames: string[];
+        syncPropagationPendingNoteIds?: string[];
+      }>(
         `${GAIA_BASE}/notes/${noteId}`,
         { method: "PATCH", body: JSON.stringify(patch) },
       ),
