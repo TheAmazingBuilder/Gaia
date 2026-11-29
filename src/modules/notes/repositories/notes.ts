@@ -336,6 +336,34 @@ export function deleteNoteFolder(folderId: string) {
   return db.noteFolder.delete({ where: { id: folderId } });
 }
 
+/** Delete a folder and preserve its children/notes in one transaction. */
+export async function deleteNoteFolderAndRehomeContents(
+  userId: string,
+  folderId: string,
+  parentId: string | null,
+): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    const folder = await tx.noteFolder.findFirst({
+      where: { id: folderId, userId },
+      select: { id: true },
+    });
+    if (!folder) return false;
+
+    await tx.noteFolder.updateMany({
+      where: { userId, parentId: folderId },
+      data: { parentId },
+    });
+    await tx.note.updateMany({
+      where: { userId, folderId },
+      data: { folderId: null },
+    });
+    const deleted = await tx.noteFolder.deleteMany({
+      where: { id: folderId, userId },
+    });
+    return deleted.count === 1;
+  });
+}
+
 /** Load every tag owned by a user. */
 export function loadUserTags(userId: string): Promise<NoteTag[]> {
   return db.noteTag.findMany({ where: { userId } });
