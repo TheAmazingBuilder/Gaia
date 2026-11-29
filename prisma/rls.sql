@@ -2,7 +2,7 @@
 -- and CUID User.id values. It does NOT authenticate browser requests with
 -- Supabase Auth, whose auth.uid() is a UUID. Comparing those identities cannot
 -- establish an owner, so direct anon/authenticated access is deliberately
--- denied below (fail closed). Do not replace NULL::text with NULL::text
+-- denied below (fail closed). Do not replace false with auth.uid()::text
 -- until a verified Supabase-Auth-to-Gaïa-user mapping and migration exist.
 --
 -- The trusted Next.js server uses Prisma + the private Storage service role.
@@ -13,7 +13,7 @@
 
 -- Gaïa — workspace de notes
 -- ═════════════════════════════════════════════════════════════════════════════
--- Modèle trades : une policy par opération, scoping par user_id = NULL::text.
+-- Modèle trades : une policy par opération, scoping par false.
 -- Les lignes en corbeille (deleted_at non nul) restent scopées au propriétaire ;
 -- le filtre deleted_at est appliqué par le code serveur (src/server/gaia.ts).
 
@@ -23,23 +23,23 @@ ALTER TABLE gaia_notes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_notes_select ON gaia_notes;
 CREATE POLICY gaia_notes_select ON gaia_notes
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_notes_insert ON gaia_notes;
 CREATE POLICY gaia_notes_insert ON gaia_notes
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_notes_update ON gaia_notes;
 CREATE POLICY gaia_notes_update ON gaia_notes
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_notes_delete ON gaia_notes;
 CREATE POLICY gaia_notes_delete ON gaia_notes
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_folders
 ALTER TABLE gaia_folders ENABLE ROW LEVEL SECURITY;
@@ -47,23 +47,23 @@ ALTER TABLE gaia_folders ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_folders_select ON gaia_folders;
 CREATE POLICY gaia_folders_select ON gaia_folders
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_folders_insert ON gaia_folders;
 CREATE POLICY gaia_folders_insert ON gaia_folders
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_folders_update ON gaia_folders;
 CREATE POLICY gaia_folders_update ON gaia_folders
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_folders_delete ON gaia_folders;
 CREATE POLICY gaia_folders_delete ON gaia_folders
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_tags
 ALTER TABLE gaia_tags ENABLE ROW LEVEL SECURITY;
@@ -71,23 +71,23 @@ ALTER TABLE gaia_tags ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_tags_select ON gaia_tags;
 CREATE POLICY gaia_tags_select ON gaia_tags
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_tags_insert ON gaia_tags;
 CREATE POLICY gaia_tags_insert ON gaia_tags
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_tags_update ON gaia_tags;
 CREATE POLICY gaia_tags_update ON gaia_tags
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_tags_delete ON gaia_tags;
 CREATE POLICY gaia_tags_delete ON gaia_tags
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_templates
 ALTER TABLE gaia_templates ENABLE ROW LEVEL SECURITY;
@@ -95,23 +95,23 @@ ALTER TABLE gaia_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_templates_select ON gaia_templates;
 CREATE POLICY gaia_templates_select ON gaia_templates
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_templates_insert ON gaia_templates;
 CREATE POLICY gaia_templates_insert ON gaia_templates
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_templates_update ON gaia_templates;
 CREATE POLICY gaia_templates_update ON gaia_templates
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_templates_delete ON gaia_templates;
 CREATE POLICY gaia_templates_delete ON gaia_templates
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_versions
 ALTER TABLE gaia_versions ENABLE ROW LEVEL SECURITY;
@@ -119,28 +119,28 @@ ALTER TABLE gaia_versions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_versions_select ON gaia_versions;
 CREATE POLICY gaia_versions_select ON gaia_versions
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_versions_insert ON gaia_versions;
 CREATE POLICY gaia_versions_insert ON gaia_versions
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_versions_update ON gaia_versions;
 CREATE POLICY gaia_versions_update ON gaia_versions
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_versions_delete ON gaia_versions;
 CREATE POLICY gaia_versions_delete ON gaia_versions
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- Module 2 — Knowledge Management System (K06, K08, K09, K12)
 -- ═════════════════════════════════════════════════════════════════════════════
 -- Mêmes 4 policies par table (SELECT / INSERT / UPDATE / DELETE),
--- scoping user_id = NULL::text. Appliquer après `prisma db push`.
+-- scoping false. Appliquer après `prisma db push`.
 
 -- gaia_note_relations
 ALTER TABLE gaia_note_relations ENABLE ROW LEVEL SECURITY;
@@ -148,23 +148,23 @@ ALTER TABLE gaia_note_relations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_note_relations_select ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_select ON gaia_note_relations
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_note_relations_insert ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_insert ON gaia_note_relations
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_relations_update ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_update ON gaia_note_relations
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_note_relations_delete ON gaia_note_relations;
 CREATE POLICY gaia_note_relations_delete ON gaia_note_relations
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_smart_collections
 ALTER TABLE gaia_smart_collections ENABLE ROW LEVEL SECURITY;
@@ -172,23 +172,23 @@ ALTER TABLE gaia_smart_collections ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_smart_collections_select ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_select ON gaia_smart_collections
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_smart_collections_insert ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_insert ON gaia_smart_collections
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_smart_collections_update ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_update ON gaia_smart_collections
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_smart_collections_delete ON gaia_smart_collections;
 CREATE POLICY gaia_smart_collections_delete ON gaia_smart_collections
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_knowledge_canvases
 ALTER TABLE gaia_knowledge_canvases ENABLE ROW LEVEL SECURITY;
@@ -196,23 +196,23 @@ ALTER TABLE gaia_knowledge_canvases ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_knowledge_canvases_select ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_select ON gaia_knowledge_canvases
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_knowledge_canvases_insert ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_insert ON gaia_knowledge_canvases
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_knowledge_canvases_update ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_update ON gaia_knowledge_canvases
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_knowledge_canvases_delete ON gaia_knowledge_canvases;
 CREATE POLICY gaia_knowledge_canvases_delete ON gaia_knowledge_canvases
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_inbox_items
 ALTER TABLE gaia_inbox_items ENABLE ROW LEVEL SECURITY;
@@ -220,23 +220,23 @@ ALTER TABLE gaia_inbox_items ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_inbox_items_select ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_select ON gaia_inbox_items
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_inbox_items_insert ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_insert ON gaia_inbox_items
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_inbox_items_update ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_update ON gaia_inbox_items
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_inbox_items_delete ON gaia_inbox_items;
 CREATE POLICY gaia_inbox_items_delete ON gaia_inbox_items
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- ── Module 3 — File & Document Management (F01–F15) ─────────────────────
 -- gaia_files
@@ -245,23 +245,23 @@ ALTER TABLE gaia_files ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_files_select ON gaia_files;
 CREATE POLICY gaia_files_select ON gaia_files
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_files_insert ON gaia_files;
 CREATE POLICY gaia_files_insert ON gaia_files
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_files_update ON gaia_files;
 CREATE POLICY gaia_files_update ON gaia_files
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_files_delete ON gaia_files;
 CREATE POLICY gaia_files_delete ON gaia_files
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_file_versions
 ALTER TABLE gaia_file_versions ENABLE ROW LEVEL SECURITY;
@@ -269,23 +269,23 @@ ALTER TABLE gaia_file_versions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_file_versions_select ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_select ON gaia_file_versions
   FOR SELECT
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.user_id = NULL::text));
+  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
 
 DROP POLICY IF EXISTS gaia_file_versions_insert ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_insert ON gaia_file_versions
   FOR INSERT
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.user_id = NULL::text));
+  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
 
 DROP POLICY IF EXISTS gaia_file_versions_update ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_update ON gaia_file_versions
   FOR UPDATE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.user_id = NULL::text))
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.user_id = NULL::text));
+  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false))
+  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
 
 DROP POLICY IF EXISTS gaia_file_versions_delete ON gaia_file_versions;
 CREATE POLICY gaia_file_versions_delete ON gaia_file_versions
   FOR DELETE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.user_id = NULL::text));
+  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_file_versions.file_id AND f.false));
 
 -- gaia_file_annotations
 ALTER TABLE gaia_file_annotations ENABLE ROW LEVEL SECURITY;
@@ -293,23 +293,23 @@ ALTER TABLE gaia_file_annotations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_file_annotations_select ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_select ON gaia_file_annotations
   FOR SELECT
-  USING (user_id = NULL::text);
+  USING (false);
 
 DROP POLICY IF EXISTS gaia_file_annotations_insert ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_insert ON gaia_file_annotations
   FOR INSERT
-  WITH CHECK (user_id = NULL::text);
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_annotations_update ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_update ON gaia_file_annotations
   FOR UPDATE
-  USING (user_id = NULL::text)
-  WITH CHECK (user_id = NULL::text);
+  USING (false)
+  WITH CHECK (false);
 
 DROP POLICY IF EXISTS gaia_file_annotations_delete ON gaia_file_annotations;
 CREATE POLICY gaia_file_annotations_delete ON gaia_file_annotations
   FOR DELETE
-  USING (user_id = NULL::text);
+  USING (false);
 
 -- gaia_note_files (lien fichier ↔ note : scoping via le fichier ou la note)
 ALTER TABLE gaia_note_files ENABLE ROW LEVEL SECURITY;
@@ -317,20 +317,20 @@ ALTER TABLE gaia_note_files ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gaia_note_files_select ON gaia_note_files;
 CREATE POLICY gaia_note_files_select ON gaia_note_files
   FOR SELECT
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.user_id = NULL::text));
+  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
 
 DROP POLICY IF EXISTS gaia_note_files_insert ON gaia_note_files;
 CREATE POLICY gaia_note_files_insert ON gaia_note_files
   FOR INSERT
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.user_id = NULL::text));
+  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
 
 DROP POLICY IF EXISTS gaia_note_files_update ON gaia_note_files;
 CREATE POLICY gaia_note_files_update ON gaia_note_files
   FOR UPDATE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.user_id = NULL::text))
-  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.user_id = NULL::text));
+  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false))
+  WITH CHECK (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
 
 DROP POLICY IF EXISTS gaia_note_files_delete ON gaia_note_files;
 CREATE POLICY gaia_note_files_delete ON gaia_note_files
   FOR DELETE
-  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.user_id = NULL::text));
+  USING (EXISTS (SELECT 1 FROM gaia_files f WHERE f.id = gaia_note_files.file_id AND f.false));
