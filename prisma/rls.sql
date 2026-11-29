@@ -419,3 +419,31 @@ CREATE POLICY rate_limit_buckets_deny_direct_client_access ON rate_limit_buckets
   FOR ALL
   USING (false)
   WITH CHECK (false);
+
+-- Temporary direct-upload reservations are server-only, just like file metadata.
+ALTER TABLE gaia_file_upload_intents ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS gaia_file_upload_intents_select ON gaia_file_upload_intents;
+CREATE POLICY gaia_file_upload_intents_select ON gaia_file_upload_intents
+  AS RESTRICTIVE
+  FOR SELECT
+  USING (false);
+
+DROP POLICY IF EXISTS gaia_file_upload_intents_insert ON gaia_file_upload_intents;
+CREATE POLICY gaia_file_upload_intents_insert ON gaia_file_upload_intents
+  AS RESTRICTIVE
+  FOR INSERT
+  WITH CHECK (false);
+
+DROP POLICY IF EXISTS gaia_file_upload_intents_update ON gaia_file_upload_intents;
+CREATE POLICY gaia_file_upload_intents_update ON gaia_file_upload_intents
+  AS RESTRICTIVE
+  FOR UPDATE
+  USING (false)
+  WITH CHECK (false);
+
+DROP POLICY IF EXISTS gaia_file_upload_intents_delete ON gaia_file_upload_intents;
+CREATE POLICY gaia_file_upload_intents_delete ON gaia_file_upload_intents
+  AS RESTRICTIVE
+  FOR DELETE
+  USING (false);
