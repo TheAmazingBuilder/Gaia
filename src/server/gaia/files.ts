@@ -30,10 +30,10 @@ import {
   findOwnedFileForLifecycle, findFileVersion,
 } from "@/modules/files/repositories/lifecycle";
 import {
-  attachFileToNote,
+  attachFileToNote as attachFileToNoteRecord,
   countNotesAttachedToFile,
   countNotesAttachedToFiles,
-  detachFileFromNote,
+  detachFileFromNote as detachFileFromNoteRecord,
   findFolderForFile,
   findNoteForFileAssociation,
   listFileIdsAttachedToNote,
@@ -104,7 +104,9 @@ const FILE_QUERY_DEPENDENCIES = {
 };
 
 const FILE_ASSOCIATION_DEPENDENCIES = {
-  findOwnedFile, loadFilesByIds: loadOwnedFilesByIds, attachFileToNote, detachFileFromNote,
+  findOwnedFile, loadFilesByIds: loadOwnedFilesByIds,
+  attachFileToNote: attachFileToNoteRecord,
+  detachFileFromNote: detachFileFromNoteRecord,
   findNoteForFileAssociation, listFileIdsAttachedToNote, listFoldersForFiles,
   countNotesAttachedToFiles, listNotesAttachedToFile,
 };
