@@ -3,6 +3,7 @@ import { fileAnnotationToDTO, fileToDTO } from "@/modules/files/mappers";
 import type { fileAnnotationInputSchema, fileTextInputSchema } from "@/modules/files/schemas";
 import type {
   FileAnnotationDTORecord,
+  FileCommandDependencies,
   FileDTORecord,
   GaiaFileAnnotationDTO,
   GaiaFileDTO,
@@ -16,25 +17,7 @@ type FileAnnotationInput = z.infer<typeof fileAnnotationInputSchema>;
 type FileRecord = FileDTORecord;
 type FileAnnotationRecord = FileAnnotationDTORecord;
 
-type FileCommandDependencies = {
-  findFolderForFile: (userId: string, folderId: string) => Promise<{ id: string; name: string } | null>;
-  countNotesAttachedToFile: (fileId: string) => Promise<number>;
-  createFileWithFirstVersion: (data: {
-    id: string; userId: string; name: string; mimeType: string; size: number;
-    storagePath: string; folderId: string | null;
-  }) => Promise<FileRecord>;
-  findOwnedFileRecord: (userId: string, fileId: string) => Promise<FileRecord | null>;
-  updateFileRecord: (fileId: string, data: { name?: string; folderId: string | null }) => Promise<FileRecord>;
-  saveFileOcrText: (fileId: string, text: string) => Promise<FileRecord>;
-  countFileVersions: (fileId: string) => Promise<number>;
-  createFileAnnotationRecord: (data: {
-    fileId: string; userId: string; page: number; x: number; y: number;
-    width: number | null; height: number | null; type: "note" | "highlight";
-    text: string; color: string;
-  }) => Promise<FileAnnotationRecord>;
-  findOwnedFileAnnotation: (userId: string, fileId: string, annotationId: string) => Promise<{ id: string } | null>;
-  deleteFileAnnotationRecord: (annotationId: string) => Promise<unknown>;
-};
+
 
 type CreateFileInput = {
   name: string;

@@ -40,6 +40,27 @@ export type FileAnnotationDTORecord = {
   createdAt: Date;
 };
 
+/** Server-injected persistence and cross-module operations for file commands. */
+export type FileCommandDependencies = {
+  findFolderForFile: (userId: string, folderId: string) => Promise<{ id: string; name: string } | null>;
+  countNotesAttachedToFile: (fileId: string) => Promise<number>;
+  createFileWithFirstVersion: (data: {
+    id: string; userId: string; name: string; mimeType: string; size: number;
+    storagePath: string; folderId: string | null;
+  }) => Promise<FileDTORecord>;
+  findOwnedFileRecord: (userId: string, fileId: string) => Promise<FileDTORecord | null>;
+  updateFileRecord: (fileId: string, data: { name?: string; folderId: string | null }) => Promise<FileDTORecord>;
+  saveFileOcrText: (fileId: string, text: string) => Promise<FileDTORecord>;
+  countFileVersions: (fileId: string) => Promise<number>;
+  createFileAnnotationRecord: (data: {
+    fileId: string; userId: string; page: number; x: number; y: number;
+    width: number | null; height: number | null; type: "note" | "highlight";
+    text: string; color: string;
+  }) => Promise<FileAnnotationDTORecord>;
+  findOwnedFileAnnotation: (userId: string, fileId: string, annotationId: string) => Promise<{ id: string } | null>;
+  deleteFileAnnotationRecord: (annotationId: string) => Promise<unknown>;
+};
+
 /** Shared filters accepted by the Files repository list query. */
 export type FileListFilters = {
   q: string;
