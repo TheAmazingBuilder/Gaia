@@ -64,8 +64,8 @@ export type ListFilesParams = { q?: string; folderId?: string; kind?: GaiaFileKi
 /** F03/F12 — liste des fichiers : recherche (nom + texte extrait), dossier, type, tri. */
 export async function listFilesQuery(
   userId: string,
-  params: ListFilesParams = {},
   deps: FileQueryDependencies,
+  params: ListFilesParams = {},
 ): Promise<{ files: GaiaFileDTO[]; total: number }> {
   const q = (params.q ?? "").trim();
   const [{ rows, versionCounts }, folders] = await Promise.all([

@@ -109,7 +109,7 @@ export async function listFiles(
   userId: string,
   params: ListFilesParams = {},
 ): Promise<{ files: GaiaFileDTO[]; total: number }> {
-  return listFilesQuery(userId, params, FILE_QUERY_DEPENDENCIES);
+  return listFilesQuery(userId, FILE_QUERY_DEPENDENCIES, params);
 }
 
 /** F03 — détail d'un fichier : lecture déléguée au module Files. */
