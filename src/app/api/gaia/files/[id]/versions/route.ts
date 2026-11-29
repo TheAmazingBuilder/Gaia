@@ -6,6 +6,7 @@ import {
   replaceFile,
 } from "@/server/gaia";
 import { fileUploadError } from "@/lib/gaia/files";
+import { fileContentMatchesMime } from "@/server/file-validation";
 
 /** POST /api/gaia/files/[id]/versions : remplacer le contenu (nouvelle version). */
 export async function POST(
@@ -30,11 +31,15 @@ export async function POST(
             : "This file type is not allowed.";
       return NextResponse.json({ error: "VALIDATION", message }, { status: 422 });
     }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (!fileContentMatchesMime(file.type || "application/octet-stream", buffer)) {
+      return NextResponse.json({ error: "VALIDATION", message: "The file content does not match its declared type." }, { status: 422 });
+    }
     const result = await replaceFile(session.user.id, id, {
       name: file.name,
       mimeType: file.type || "application/octet-stream",
       size: file.size,
-      buffer: Buffer.from(await file.arrayBuffer()),
+      buffer,
     });
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
