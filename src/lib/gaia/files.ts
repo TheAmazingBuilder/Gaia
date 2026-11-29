@@ -46,20 +46,29 @@ export function fileKindOf(mimeType: string, name = ""): GaiaFileKind {
 
 /** Extensions / MIME refusés à l'upload (exécutables, scripts). */
 const BLOCKED_EXTENSIONS = new Set([
-  "exe", "msi", "bat", "cmd", "sh", "ps1", "vbs", "js", "mjs", "cjs", "jar", "apk", "dmg", "app", "com", "scr", "pif",
+  "exe", "msi", "bat", "cmd", "sh", "ps1", "vbs", "js", "mjs", "cjs", "jar", "apk", "dmg", "app", "com", "scr", "pif", "html", "htm", "xhtml", "svg", "xml", "wasm",
 ]);
 
 const BLOCKED_MIME_PREFIXES = [
   "application/x-msdownload",
   "application/x-sh",
   "application/x-executable",
+  "text/html",
+  "application/xhtml+xml",
+  "image/svg+xml",
+  "application/xml",
+  "text/xml",
+  "application/javascript",
+  "text/javascript",
+  "application/wasm",
 ];
 
 /** Fichier accepté à l'upload ? (type + taille). Retourne la raison du refus, ou null. */
 export function fileUploadError(file: { name: string; type: string; size: number }): string | null {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (BLOCKED_EXTENSIONS.has(ext)) return "blocked-type";
-  if (BLOCKED_MIME_PREFIXES.some((p) => file.type.toLowerCase().startsWith(p))) return "blocked-type";
+  const mimeType = file.type.toLowerCase().split(";")[0]?.trim() ?? "";
+  if (BLOCKED_MIME_PREFIXES.some((p) => mimeType === p || mimeType.startsWith(`${p};`))) return "blocked-type";
   if (file.size <= 0) return "empty";
   if (file.size > GAIA_MAX_FILE_BYTES) return "too-large";
   return null;
