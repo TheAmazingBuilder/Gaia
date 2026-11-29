@@ -40,29 +40,51 @@ export function storagePathFor(userId: string, fileId: string, version: number, 
   return `${userId}/${fileId}/v${version}/${sanitizeFileName(name)}`;
 }
 
-/** Upload d'un binaire ; crée le bucket à la volée s'il manque (1 retry). */
+/**
+ * Upload d'un binaire.
+ *
+ * Le bucket doit normalement exister via prisma/storage.sql. Le fallback
+ * conserve la compatibilité des environnements locaux : si le bucket est
+ * absent, on tente de le créer puis on réessaie une seule fois. Une course
+ * où une autre instance crée le bucket est traitée comme un succès de
+ * provisioning, mais les autres erreurs sont remontées sans être masquées.
+ */
 export async function uploadToStorage(
   client: SupabaseClient,
   path: string,
   buffer: Buffer,
   mimeType: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  const attempt = await client.storage.from(GAIA_FILE_BUCKET).upload(path, buffer, {
-    contentType: mimeType,
-    upsert: false,
-  });
-  if (!attempt.error) return { ok: true };
-  const message = attempt.error.message ?? "";
-  if (/bucket not found/i.test(message)) {
-    await client.storage.createBucket(GAIA_FILE_BUCKET, { public: false });
-    const retry = await client.storage.from(GAIA_FILE_BUCKET).upload(path, buffer, {
+  try {
+    const bucket = client.storage.from(GAIA_FILE_BUCKET);
+    const attempt = await bucket.upload(path, buffer, {
+      contentType: mimeType,
+      upsert: false,
+    });
+    if (!attempt.error) return { ok: true };
+
+    const message = attempt.error.message ?? "Upload failed.";
+    if (!/bucket not found/i.test(message)) {
+      return { ok: false, error: message };
+    }
+
+    const created = await client.storage.createBucket(GAIA_FILE_BUCKET, { public: false });
+    const creationMessage = created.error?.message ?? "";
+    const bucketAlreadyExists = /already exists|duplicate/i.test(creationMessage);
+    if (created.error && !bucketAlreadyExists) {
+      return { ok: false, error: `Storage bucket provisioning failed: ${creationMessage}` };
+    }
+
+    const retry = await bucket.upload(path, buffer, {
       contentType: mimeType,
       upsert: false,
     });
     if (!retry.error) return { ok: true };
-    return { ok: false, error: retry.error.message };
+    return { ok: false, error: retry.error.message ?? "Upload retry failed." };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown Storage upload error.";
+    return { ok: false, error: `Supabase Storage upload failed: ${message}` };
   }
-  return { ok: false, error: message };
 }
 
 /** Téléchargement d'un binaire (Blob + type). */
