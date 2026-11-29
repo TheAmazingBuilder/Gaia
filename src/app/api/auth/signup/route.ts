@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
 import { signupSchema, zodFieldErrors } from "@/lib/auth/validators";
-import { clientIpFromRequest, rateLimit, sweepRateLimits } from "@/lib/rate-limit";
+import { clientIpFromRequest, rateLimit } from "@/lib/rate-limit";
 import { createSession, toSessionPayload } from "@/server/session";
 
 /**
@@ -36,9 +36,11 @@ export async function POST(req: Request) {
       "Trader";
     const timezone = parsed.data.timezone || "UTC";
 
-    const clientIp = clientIpFromRequest(req);
-    const emailAllowed = rateLimit(`signup:email:${email}`, 5, 15 * 60 * 1000);
-    const ipAllowed = !clientIp || rateLimit(`signup:ip:${clientIp}`, 10, 15 * 60 * 1000);
+    const clientIp = clientIpFromRequest(req) ?? "unknown";
+    const [emailAllowed, ipAllowed] = await Promise.all([
+      rateLimit(`signup:email:${email}`, 5, 15 * 60 * 1000),
+      rateLimit(`signup:ip:${clientIp}`, 10, 15 * 60 * 1000),
+    ]);
     if (!emailAllowed || !ipAllowed) {
       return NextResponse.json(
         {
@@ -69,7 +71,6 @@ export async function POST(req: Request) {
       },
     });
     await createSession(user.id);
-    sweepRateLimits();
 
     return NextResponse.json(toSessionPayload(user), { status: 201 });
   } catch (error) {
