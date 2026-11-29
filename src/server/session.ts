@@ -105,11 +105,17 @@ export async function getSession(): Promise<SessionPayload | null> {
       include: { user: true },
     });
     if (!legacySession) return null;
-    session = await db.authSession.update({
+    // updateMany makes this migration safe when two requests use the same
+    // legacy cookie concurrently; only one request wins the compare-and-swap.
+    await db.authSession.updateMany({
       where: { id: token },
       data: { id: tokenHash },
+    });
+    session = await db.authSession.findUnique({
+      where: { id: tokenHash },
       include: { user: true },
     });
+    if (!session) return null;
   }
 
   if (session.expiresAt.getTime() <= Date.now()) {
