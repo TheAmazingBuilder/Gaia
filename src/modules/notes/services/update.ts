@@ -134,8 +134,6 @@ export async function updateNoteCommand(
     return deps.noteResponse(userId, note);
   }
 
-  await deps.maybeSnapshotVersion(userId, note);
-
   const data: {
     title?: string;
     icon?: string | null;
@@ -184,6 +182,19 @@ export async function updateNoteCommand(
       "NOTE_EDIT_CONFLICT",
       "This note was changed in another session. Reload it before saving again.",
     );
+  }
+
+  // Snapshot the pre-edit content only after the update wins its CAS. This
+  // prevents failed concurrent edits from creating misleading history entries.
+  // A snapshot failure must not turn an already-persisted edit into an apparent
+  // save failure that could cause the client to retry with a stale revision.
+  try {
+    await deps.maybeSnapshotVersion(userId, note);
+  } catch (error) {
+    console.error("Gaia note saved, but its pre-edit snapshot could not be created.", {
+      noteId: note.id,
+      error,
+    });
   }
 
   if (parsed.blocks !== undefined) {
