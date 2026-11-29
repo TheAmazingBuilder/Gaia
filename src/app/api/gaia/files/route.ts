@@ -7,6 +7,7 @@ import {
   listFiles,
 } from "@/server/gaia";
 import { fileUploadError } from "@/lib/gaia/files";
+import { fileContentMatchesMime } from "@/server/file-validation";
 
 /** GET /api/gaia/files : liste (q, folderId, kind, sort). */
 export async function GET(req: Request) {
@@ -46,13 +47,17 @@ export async function POST(req: Request) {
             : "This file type is not allowed.";
       return NextResponse.json({ error: "VALIDATION", message }, { status: 422 });
     }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (!fileContentMatchesMime(file.type || "application/octet-stream", buffer)) {
+      return NextResponse.json({ error: "VALIDATION", message: "The file content does not match its declared type." }, { status: 422 });
+    }
     const folderId = form.get("folderId");
     const result = await createFileRecord(session.user.id, {
       name: file.name,
       mimeType: file.type || "application/octet-stream",
       size: file.size,
       folderId: typeof folderId === "string" && folderId !== "" ? folderId : null,
-      buffer: Buffer.from(await file.arrayBuffer()),
+      buffer,
     });
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
