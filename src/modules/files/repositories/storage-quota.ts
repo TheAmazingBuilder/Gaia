@@ -42,7 +42,7 @@ export async function assertStorageQuotaWithinTransaction(
         )
     ) AS stored
   `;
-  const storedBytes = storedRows[0]?.bytes ?? 0n;
+  const storedBytes = storedRows[0]?.bytes ?? BigInt(0);
 
   // Keep legacy uploads operational before the optional direct-upload SQL
   // patch is applied. Once the table exists, pending intents participate in
@@ -50,7 +50,7 @@ export async function assertStorageQuotaWithinTransaction(
   const intentTable = await tx.$queryRaw<Array<{ table_exists: boolean }>>`
     SELECT to_regclass('public.gaia_file_upload_intents') IS NOT NULL AS table_exists
   `;
-  let pendingBytes = 0n;
+  let pendingBytes = BigInt(0);
   if (intentTable[0]?.table_exists) {
     const pendingRows = await tx.$queryRaw<Array<{ bytes: bigint }>>`
       SELECT COALESCE(SUM(size), 0)::bigint AS bytes
@@ -59,7 +59,7 @@ export async function assertStorageQuotaWithinTransaction(
         AND status = 'pending'
         AND expires_at > CURRENT_TIMESTAMP
     `;
-    pendingBytes = pendingRows[0]?.bytes ?? 0n;
+    pendingBytes = pendingRows[0]?.bytes ?? BigInt(0);
   }
 
   const total = storedBytes + pendingBytes + BigInt(additionalBytes);
