@@ -181,6 +181,7 @@
       "statusError": "Save failed",
       "syncPendingTitle": "Some linked blocks need attention",
       "syncPendingDescription": "{count} linked note(s) changed at the same time and were not overwritten. Review those notes to resolve the synchronization conflict.",
+      "syncFailureDescription": "Your note was saved, but linked-block synchronization could not be completed. Review linked notes and retry the synchronization.",
       "titleLabel": "Note title",
       "folderLabel": "Note folder",
       "favoriteTitle": "Favorite",
