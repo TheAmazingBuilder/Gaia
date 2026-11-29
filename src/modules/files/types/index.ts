@@ -96,7 +96,7 @@ export type FileListFilters = {
 /** Server-injected persistence operations for Files read queries. */
 export type FileQueryDependencies = {
   findOwnedFileForDownload: (userId: string, fileId: string) => Promise<{
-    storagePath: string; name: string; size: number;
+    storagePath: string; name: string; mimeType: string; size: number;
   } | null>;
   loadFileListData: (userId: string, filters: FileListFilters) => Promise<{
     rows: FileDTORecord[];
@@ -108,6 +108,7 @@ export type FileQueryDependencies = {
   findOwnedFileDetail: (userId: string, fileId: string) => Promise<(
     FileDTORecord & {
       ocrText: string | null;
+      storagePath: string;
       versions: FileVersionDTORecord[];
       annotations: FileAnnotationDTORecord[];
     }
