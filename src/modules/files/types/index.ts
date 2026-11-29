@@ -100,6 +100,7 @@ export type FileQueryDependencies = {
   } | null>;
   loadFileListData: (userId: string, filters: FileListFilters) => Promise<{
     rows: FileDTORecord[];
+    total: number;
     versionCounts: Map<string, number>;
   }>;
   listFoldersForFiles: (userId: string) => Promise<Array<{ id: string; name: string }>>;

@@ -67,11 +67,11 @@ export async function loadFileListData(userId: string, filters: FileListFilters)
         ? { size: "desc" }
         : { createdAt: "desc" };
 
-  const [rows, found] = await Promise.all([
+  const [rows, total] = await Promise.all([
     db.gaiaFile.findMany({ where, orderBy, take: 500 }),
-    db.gaiaFile.findMany({ where, select: { id: true } }),
+    db.gaiaFile.count({ where }),
   ]);
-  const ids = found.map((file) => file.id);
+  const ids = rows.map((file) => file.id);
   const versions = ids.length
     ? await db.fileVersion.groupBy({
         by: ["fileId"],
@@ -82,6 +82,7 @@ export async function loadFileListData(userId: string, filters: FileListFilters)
 
   return {
     rows,
+    total,
     versionCounts: new Map(versions.map((item) => [item.fileId, item._count._all])),
   };
 }

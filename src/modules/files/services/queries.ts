@@ -55,7 +55,7 @@ export async function listFilesQuery(
   params: ListFilesParams = {},
 ): Promise<{ files: GaiaFileDTO[]; total: number }> {
   const q = (params.q ?? "").trim();
-  const [{ rows, versionCounts }, folders] = await Promise.all([
+  const [{ rows, total, versionCounts }, folders] = await Promise.all([
     deps.loadFileListData(userId, { q, folderId: params.folderId, kind: params.kind, sort: params.sort }),
     deps.listFoldersForFiles(userId),
   ]);
@@ -70,7 +70,7 @@ export async function listFilesQuery(
         noteCounts.get(row.id) ?? 0,
       ),
     ),
-    total: rows.length,
+    total,
   };
 }
 
