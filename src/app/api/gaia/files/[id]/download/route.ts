@@ -38,7 +38,7 @@ export async function GET(
         "Content-Length": String(result.size),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; sandbox",
+        ...(canRenderInline ? {} : { "Content-Security-Policy": "default-src 'none'; sandbox" }),
         "Referrer-Policy": "no-referrer",
       },
     });
