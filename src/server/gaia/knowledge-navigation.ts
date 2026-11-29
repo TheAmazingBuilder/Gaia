@@ -79,7 +79,7 @@ type NoteLinksDeps = {
   findActiveNote: (userId: string, noteId: string) => Promise<NoteRowInput | null>;
   loadFolders: (userId: string) => Promise<NoteFolderMappingRecord[]>;
   loadTags: (userId: string) => Promise<NoteTagMappingRecord[]>;
-  loadRelations: (userId: string) => Promise<NoteRelationRecord[]>;
+  loadRelations: (userId: string, noteId: string) => Promise<NoteRelationRecord[]>;
   loadNoteTitles: (userId: string, ids: string[]) => Promise<Map<string, string>>;
   toRow: (
     note: NoteRowInput,
