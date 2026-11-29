@@ -291,6 +291,39 @@ export function createNoteFolder(data: Prisma.NoteFolderUncheckedCreateInput) {
   return db.noteFolder.create({ data });
 }
 
+/** Create a folder while serializing hierarchy and name validation per owner. */
+export async function createOwnedNoteFolderWithTreeLock(
+  userId: string,
+  name: string,
+  parentId: string | null,
+) {
+  return db.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM users WHERE id = ${userId} FOR UPDATE
+    `;
+    if (locked.length !== 1) return { status: "not-found" } as const;
+
+    const folders = await tx.noteFolder.findMany({
+      where: { userId },
+      select: { id: true, name: true },
+    });
+    const normalizedName = name.trim().toLocaleLowerCase();
+    if (folders.some((folder) => folder.name.trim().toLocaleLowerCase() === normalizedName)) {
+      return { status: "duplicate" } as const;
+    }
+
+    if (parentId !== null) {
+      const parent = folders.find((folder) => folder.id === parentId);
+      if (!parent) return { status: "parent-not-found" } as const;
+    }
+
+    const folder = await tx.noteFolder.create({
+      data: { userId, name, parentId },
+    });
+    return { status: "created", folder } as const;
+  });
+}
+
 /** Resolve a folder within its owner's scope. */
 export function findOwnedFolder(userId: string, folderId: string) {
   return db.noteFolder.findFirst({ where: { userId, id: folderId } });
