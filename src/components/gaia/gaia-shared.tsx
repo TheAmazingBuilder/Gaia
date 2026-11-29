@@ -834,6 +834,8 @@ export interface GaiaNoteUpdateInput {
   wordGoal?: number | null;
   /** Module 2 (K13) : propriétés personnalisées (remplace la liste). */
   properties?: GaiaNoteProperty[];
+  /** Server revision token used to prevent cross-session lost updates. */
+  expectedUpdatedAt?: string;
 }
 
 export function useCreateGaiaNote() {
