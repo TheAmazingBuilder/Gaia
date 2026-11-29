@@ -177,7 +177,7 @@ export async function restoreFileVersion(
     validationError,
     versionConflict: () =>
       conflictError("FILE_VERSION_CONFLICT", "The file changed during this operation. Refresh and retry."),
-  });
+  }, FILE_LIFECYCLE_DEPENDENCIES);
 }
 
 /** F01 — supprimer un fichier : base + toutes les versions dans Storage. */
