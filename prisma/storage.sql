@@ -11,27 +11,27 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('gaia-files', 'gaia-files', false)
 ON CONFLICT (id) DO NOTHING;
 
--- storage.objects : lecture/écriture réservées au propriétaire du chemin
--- (<userId>/...). NULL::text = id applicatif (cuid), comme rls.sql.
+-- storage.objects : direct anon/authenticated access is denied until an
+-- explicit Supabase Auth identity mapping exists.
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS gaia_files_select ON storage.objects;
 CREATE POLICY gaia_files_select ON storage.objects
   FOR SELECT
-  USING (bucket_id = 'gaia-files' AND (storage.foldername(name))[1] = NULL::text);
+  USING (bucket_id = 'gaia-files' AND false);
 
 DROP POLICY IF EXISTS gaia_files_insert ON storage.objects;
 CREATE POLICY gaia_files_insert ON storage.objects
   FOR INSERT
-  WITH CHECK (bucket_id = 'gaia-files' AND (storage.foldername(name))[1] = NULL::text);
+  WITH CHECK (bucket_id = 'gaia-files' AND false);
 
 DROP POLICY IF EXISTS gaia_files_update ON storage.objects;
 CREATE POLICY gaia_files_update ON storage.objects
   FOR UPDATE
-  USING (bucket_id = 'gaia-files' AND (storage.foldername(name))[1] = NULL::text)
-  WITH CHECK (bucket_id = 'gaia-files' AND (storage.foldername(name))[1] = NULL::text);
+  USING (bucket_id = 'gaia-files' AND false)
+  WITH CHECK (bucket_id = 'gaia-files' AND false);
 
 DROP POLICY IF EXISTS gaia_files_delete ON storage.objects;
 CREATE POLICY gaia_files_delete ON storage.objects
   FOR DELETE
-  USING (bucket_id = 'gaia-files' AND (storage.foldername(name))[1] = NULL::text);
+  USING (bucket_id = 'gaia-files' AND false);
