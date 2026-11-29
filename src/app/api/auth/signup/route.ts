@@ -36,7 +36,10 @@ export async function POST(req: Request) {
       "Trader";
     const timezone = parsed.data.timezone || "UTC";
 
-    const clientIp = clientIpFromRequest(req);\n    const emailAllowed = rateLimit(`signup:email:${email}`, 5, 15 * 60 * 1000);\n    const ipAllowed = !clientIp || rateLimit(`signup:ip:${clientIp}`, 10, 15 * 60 * 1000);\n    if (!emailAllowed || !ipAllowed) {
+    const clientIp = clientIpFromRequest(req);
+    const emailAllowed = rateLimit(`signup:email:${email}`, 5, 15 * 60 * 1000);
+    const ipAllowed = !clientIp || rateLimit(`signup:ip:${clientIp}`, 10, 15 * 60 * 1000);
+    if (!emailAllowed || !ipAllowed) {
       return NextResponse.json(
         {
           error: "RATE_LIMITED",
