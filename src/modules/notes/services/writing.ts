@@ -4,7 +4,8 @@ import {
   loadUserTimezone,
   saveDailyWordGoal,
 } from "@/modules/notes/repositories/notes";
-import { countWords, parseJsonBlocks } from "@/lib/gaia/content";
+import { parseJsonBlocks } from "@/lib/gaia/block-serialization";
+import { countWords } from "@/lib/gaia/text";
 import { writingSettingsInputSchema } from "@/modules/notes/schemas";
 
 export type GaiaWritingSettings = { dailyWordGoal: number };
