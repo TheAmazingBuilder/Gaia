@@ -1,4 +1,5 @@
 import type { GaiaNoteResponse } from "@/modules/notes/types";
+import type { NoteDTORecord } from "@/modules/notes/types/list";
 import type { MasteryLevel, ReviewQuality, TimePeriod } from "@/lib/gaia/spaced-repetition";
 import {
   applyReview,
@@ -7,7 +8,6 @@ import {
   moveToMastery,
   moveToPeriod,
 } from "@/lib/gaia/spaced-repetition";
-import type { Note } from "@prisma/client";
 import {
   findActiveNote,
   updateNoteReviewMetadata,
@@ -18,7 +18,7 @@ import { parseOrThrow } from "@/shared/validation/parse-or-throw";
 type ReviewDependencies = {
   validationError: (message: string, issues?: { path: string; message: string }[]) => Error;
   noteNotFound: () => Error;
-  noteResponse: (userId: string, note: Note) => Promise<GaiaNoteResponse>;
+  noteResponse: (userId: string, note: NoteDTORecord) => Promise<GaiaNoteResponse>;
 };
 
 const reviewInputSchema = z.object({
