@@ -66,13 +66,18 @@ export async function listNoteRelationsQuery(
   );
   const titles = await loadActiveNoteTitles(userId, otherIds);
 
+  // Relations have no database FK to Note endpoints. Hide stale edges whenever
+  // either endpoint is trashed or permanently removed.
+  const activeRelations = mine.filter((relation) =>
+    titles.has(relation.fromNoteId === noteId ? relation.toNoteId : relation.fromNoteId),
+  );
+
   return {
-    relations: mine.map((relation) =>
+    relations: activeRelations.map((relation) =>
       relationToDTO(
         relation,
         relation.fromNoteId === noteId ? "outgoing" : "incoming",
-        titles.get(relation.fromNoteId === noteId ? relation.toNoteId : relation.fromNoteId) ??
-          "Untitled note",
+        titles.get(relation.fromNoteId === noteId ? relation.toNoteId : relation.fromNoteId)!,
       ),
     ),
   };
