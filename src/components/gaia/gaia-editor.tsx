@@ -434,6 +434,9 @@ export function GaiaEditor({
 
   const draftRef = React.useRef<DraftState | null>(null);
   const dirtyRef = React.useRef(false);
+  const draftRevisionRef = React.useRef(0);
+  const saveInFlightRef = React.useRef<Promise<void> | null>(null);
+  const saveErrorRef = React.useRef(false);
   const saveTimerRef = React.useRef<number | null>(null);
   const textAreasRef = React.useRef(new Map<string, HTMLTextAreaElement>());
   const pendingFocusRef = React.useRef<{ id: string; at: "start" | "end" } | null>(null);
@@ -452,32 +455,68 @@ export function GaiaEditor({
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
+
+    // Serialize autosaves. A timer or unmount flush that fires while a request
+    // is active waits for it, then persists the latest draft if it changed.
+    const pending = saveInFlightRef.current;
+    if (pending) {
+      await pending;
+      if (dirtyRef.current && !saveErrorRef.current) {
+        await flushSaveRef.current();
+      }
+      return;
+    }
+
     const current = draftRef.current;
     if (!current || !dirtyRef.current) return;
+
+    const revision = draftRevisionRef.current;
     setStatus("saving");
-    try {
-      const res = await updateNote.mutateAsync({
-        noteId,
-        patch: {
-          title: current.title,
-          icon: current.icon,
-          folderId: current.folderId,
-          tagIds: current.tagIds,
-          favorite: current.favorite,
-          blocks: current.blocks,
-          cover: current.cover,
-          wordGoal: current.wordGoal,
-          properties: current.properties,
-        },
-      });
-      dirtyRef.current = false;
-      lastAdoptedUpdatedAtRef.current = res.note.updatedAt;
-      setSavedAt(res.note.updatedAt);
-      setStatus("saved");
-    } catch (err) {
-      dirtyRef.current = true;
-      setStatus("error");
-      toast({ variant: "destructive", title: gaiaErrorMessage(err) });
+    let savePromise!: Promise<void>;
+    savePromise = (async () => {
+      try {
+        const res = await updateNote.mutateAsync({
+          noteId,
+          patch: {
+            title: current.title,
+            icon: current.icon,
+            folderId: current.folderId,
+            tagIds: current.tagIds,
+            favorite: current.favorite,
+            blocks: current.blocks,
+            cover: current.cover,
+            wordGoal: current.wordGoal,
+            properties: current.properties,
+          },
+        });
+        lastAdoptedUpdatedAtRef.current = res.note.updatedAt;
+        setSavedAt(res.note.updatedAt);
+        if (draftRevisionRef.current === revision) {
+          dirtyRef.current = false;
+          saveErrorRef.current = false;
+          setStatus("saved");
+        } else {
+          // The server accepted an older snapshot while the user kept typing.
+          // Keep the newer local revision dirty so it is never discarded.
+          dirtyRef.current = true;
+          setStatus("dirty");
+        }
+      } catch (err) {
+        dirtyRef.current = true;
+        saveErrorRef.current = true;
+        setStatus("error");
+        toast({ variant: "destructive", title: gaiaErrorMessage(err) });
+      } finally {
+        if (saveInFlightRef.current === savePromise) {
+          saveInFlightRef.current = null;
+        }
+      }
+    })();
+    saveInFlightRef.current = savePromise;
+    await savePromise;
+
+    if (dirtyRef.current && !saveErrorRef.current) {
+      await flushSaveRef.current();
     }
   }, [noteId, toast, updateNote]);
 
@@ -497,7 +536,9 @@ export function GaiaEditor({
       if (!current) return;
       const next = updater(current);
       setDraftState(next);
+      draftRevisionRef.current += 1;
       dirtyRef.current = true;
+      saveErrorRef.current = false;
       setStatus((s) => (s === "saving" ? s : "dirty"));
       scheduleSave();
     },
