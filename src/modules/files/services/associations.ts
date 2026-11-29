@@ -10,8 +10,11 @@ import {
 import { fileToDTO } from "@/modules/files/mappers";
 import type { GaiaFileDTO } from "@/modules/files/types";
 
-type FileAssociationDependencies = {
+type OwnedFileLookup = {
   findOwnedFile: (userId: string, fileId: string) => Promise<{ id: string } | null>;
+};
+
+type FileListLookup = {
   loadFilesByIds: (
     userId: string,
     fileIds: string[],
@@ -59,7 +62,7 @@ export async function listNoteFilesQuery(
   userId: string,
   noteId: string,
   noteNotFound: () => Error,
-  deps: FileAssociationDependencies,
+  deps: FileListLookup,
 ): Promise<{ files: GaiaFileDTO[] }> {
   const note = await findNoteForFileAssociation(userId, noteId);
   if (!note) throw noteNotFound();
@@ -90,7 +93,7 @@ export async function listFileNotesQuery(
   userId: string,
   fileId: string,
   fileNotFound: () => Error,
-  deps: FileAssociationDependencies,
+  deps: OwnedFileLookup,
 ): Promise<{ notes: Array<{ id: string; title: string; updatedAt: string }> }> {
   const file = await deps.findOwnedFile(userId, fileId);
   if (!file) throw fileNotFound();
