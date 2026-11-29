@@ -403,13 +403,35 @@ export function loadOtherActiveNotesForSync(
 ) {
   return db.note.findMany({
     where: { userId, deletedAt: null, id: { not: sourceNoteId } },
-    select: { id: true, blocks: true },
+    select: { id: true, blocks: true, updatedAt: true },
   });
 }
 
-/** Persist updated serialized blocks for a previously owner-scoped note. */
-export function updateNoteBlocks(noteId: string, blocks: string): Promise<Note> {
-  return db.note.update({ where: { id: noteId }, data: { blocks } });
+/**
+ * Compare-and-swap a synced-block propagation. Both the content and revision
+ * timestamp must still match the values read by the caller, so an edit from
+ * another session cannot be overwritten by a stale propagation.
+ */
+export function updateNoteBlocksIfUnchanged(
+  userId: string,
+  noteId: string,
+  expectedBlocks: string,
+  expectedUpdatedAt: Date,
+  blocks: string,
+): Promise<{ count: number }> {
+  return db.note.updateMany({
+    where: {
+      id: noteId,
+      userId,
+      deletedAt: null,
+      blocks: expectedBlocks,
+      updatedAt: expectedUpdatedAt,
+    },
+    data: {
+      blocks,
+      updatedAt: new Date(Math.max(Date.now(), expectedUpdatedAt.getTime() + 1)),
+    },
+  });
 }
 
 /** Persist a validated update for a previously owner-scoped active note. */
