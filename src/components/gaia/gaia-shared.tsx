@@ -1543,11 +1543,53 @@ export function useGaiaStorageUsage() {
 export function useUploadGaiaFile() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
-    mutationFn: ({ file, folderId }: { file: File; folderId?: string | null }) => {
-      const form = new FormData();
-      form.append("file", file);
-      if (folderId) form.append("folderId", folderId);
-      return uploadForm<{ file: GaiaFileDTO }>(`${GAIA_BASE}/files`, form);
+    mutationFn: async ({ file, folderId }: { file: File; folderId?: string | null }) => {
+      let intent: { uploadId: string; signedUrl: string };
+      try {
+        intent = await apiFetch<{ uploadId: string; signedUrl: string }>(`${GAIA_BASE}/files/upload-intent`, {
+          method: "POST",
+          body: JSON.stringify({
+            name: file.name,
+            mimeType: file.type || "application/octet-stream",
+            size: file.size,
+            folderId: folderId ?? null,
+          }),
+        });
+      } catch (error) {
+        // Preserve existing uploads in environments where the SQL reservation
+        // migration has not yet been applied. Direct upload activates itself
+        // once the server confirms that its schema is ready.
+        if (error instanceof ApiClientError && error.code === "DIRECT_UPLOAD_NOT_READY") {
+          const form = new FormData();
+          form.append("file", file);
+          if (folderId) form.append("folderId", folderId);
+          return uploadForm<{ file: GaiaFileDTO }>(`${GAIA_BASE}/files`, form);
+        }
+        throw error;
+      }
+
+      try {
+        const uploaded = await fetch(intent.signedUrl, {
+          method: "PUT",
+          body: file,
+          headers: { "Content-Type": file.type || "application/octet-stream" },
+        });
+        if (!uploaded.ok) {
+          throw new Error(`Direct file upload failed (HTTP ${uploaded.status}).`);
+        }
+        return await apiFetch<{ file: GaiaFileDetailDTO }>(`${GAIA_BASE}/files/upload-intent/finalize`, {
+          method: "POST",
+          body: JSON.stringify({ uploadId: intent.uploadId }),
+        });
+      } catch (error) {
+        // Cancellation is serialized against finalization on the server. If
+        // finalization already committed, the endpoint leaves the file intact.
+        await apiFetch(`${GAIA_BASE}/files/upload-intent/cancel`, {
+          method: "POST",
+          body: JSON.stringify({ uploadId: intent.uploadId }),
+        }).catch(() => undefined);
+        throw error;
+      }
     },
     onSuccess: () => invalidate(),
   });
