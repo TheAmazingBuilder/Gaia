@@ -1,7 +1,3 @@
-import {
-  countNotesAttachedToFile,
-  findFolderForFile,
-} from "@/modules/notes/contracts/files";
 import { GAIA_MAX_FILE_BYTES } from "@/lib/gaia/files";
 import { fileToDTO } from "@/modules/files/mappers";
 import type { GaiaFileDTO } from "@/modules/files/types";
@@ -26,8 +22,8 @@ type FileLifecycleDependencies = {
   deleteFileAndVersions: (
     userId: string, fileId: string, removeStorage: (paths: string[]) => Promise<void>,
   ) => Promise<boolean>;
-  findFolderForFile: typeof findFolderForFile;
-  countNotesAttachedToFile: typeof countNotesAttachedToFile;
+  findFolderForFile: (userId: string, folderId: string) => Promise<{ id: string; name: string } | null>;
+  countNotesAttachedToFile: (fileId: string) => Promise<number>;
 };
 
 type LifecycleStorage = {
