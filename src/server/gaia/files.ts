@@ -29,7 +29,7 @@ import {
   createReplacementFileVersion, createRestoredFileVersion, deleteFileAndVersions,
   findOwnedFileForLifecycle, findFileVersion,
 } from "@/modules/files/repositories/lifecycle";
-import { findOwnedFile, loadFilesByIds } from "@/modules/files/repositories/associations";
+import { findOwnedFile } from "@/modules/files/repositories/associations";
 import {
   attachFileToNote, countNotesAttachedToFiles, detachFileFromNote,
   findNoteForFileAssociation, listFileIdsAttachedToNote, listFoldersForFiles,
@@ -47,7 +47,7 @@ import {
   restoreFileVersionCommand,
 } from "@/modules/files/services/lifecycle";
 import {
-  findOwnedFileDetail, findOwnedFileForDownload, loadFileListData, loadUserFileStorageRows,
+  findOwnedFileDetail, findOwnedFileForDownload, loadFileListData, loadOwnedFilesByIds, loadUserFileStorageRows,
 } from "@/modules/files/repositories/queries";
 import {
   countNotesAttachedToFiles, listFoldersForFiles, listNotesAttachedToFile,
@@ -99,7 +99,7 @@ const FILE_QUERY_DEPENDENCIES = {
 };
 
 const FILE_ASSOCIATION_DEPENDENCIES = {
-  findOwnedFile, loadFilesByIds, attachFileToNote, detachFileFromNote,
+  findOwnedFile, loadFilesByIds: loadOwnedFilesByIds, attachFileToNote, detachFileFromNote,
   findNoteForFileAssociation, listFileIdsAttachedToNote, listFoldersForFiles,
   countNotesAttachedToFiles, listNotesAttachedToFile,
 };
