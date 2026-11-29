@@ -22,7 +22,7 @@ type NoteLinksDependencies = {
   findActiveNote: (userId: string, noteId: string) => Promise<NoteRowInput | null>;
   loadFolders: (userId: string) => Promise<NoteFolderMappingRecord[]>;
   loadTags: (userId: string) => Promise<NoteTagMappingRecord[]>;
-  loadRelations: (userId: string) => Promise<NoteRelationRecord[]>;
+  loadRelations: (userId: string, noteId: string) => Promise<NoteRelationRecord[]>;
   loadNoteTitles: (userId: string, ids: string[]) => Promise<Map<string, string>>;
   toRow: (
     note: NoteRowInput,
@@ -61,7 +61,7 @@ export async function getNoteLinksQuery(
   const [folders, tags, relations, allNotes] = await Promise.all([
     deps.loadFolders(userId),
     deps.loadTags(userId),
-    deps.loadRelations(userId),
+    deps.loadRelations(userId, noteId),
     loadNoteLinkCandidates(userId),
   ]);
 
