@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { GAIA_MAX_FILE_BYTES } from "@/lib/gaia/files";
 import { fileToDTO } from "@/modules/files/mappers";
 import type { FileLifecycleDependencies, GaiaFileDTO } from "@/modules/files/types";
@@ -48,7 +49,10 @@ export async function replaceFileCommand(
 
   const name = input.name.trim().slice(0, 200) || row.name;
   const nextVersion = (row.versions[0]?.version ?? 0) + 1;
-  const path = storage.pathFor(userId, row.id, nextVersion, name);
+  // The version number alone is not a unique operation identifier: two concurrent
+  // replacements can upload to the same path before either wins the DB CAS.
+  // A per-attempt suffix prevents one request from overwriting another binary.
+  const path = storage.pathFor(userId, row.id, nextVersion, `${randomUUID()}-${name}`);
   const uploaded = await storage.upload(client, path, input.buffer, input.mimeType);
   if (!uploaded.ok) throw errors.storageUploadFailed(uploaded.error ?? "Upload failed.");
 
