@@ -81,8 +81,9 @@ test("trashNoteCommand soft-deletes an owned active note", async () => {
       calls.push(["findNoteForTrash", userId, noteId]);
       return { id: "note-1", deletedAt: null };
     },
-    setNoteDeletedAt: async (noteId, deletedAt) => {
-      calls.push(["setNoteDeletedAt", noteId, deletedAt]);
+    transitionOwnedNoteTrashState: async (...args) => {
+      calls.push(["transitionOwnedNoteTrashState", ...args]);
+      return true;
     },
   };
 
@@ -91,9 +92,10 @@ test("trashNoteCommand soft-deletes an owned active note", async () => {
   ), { ok: true });
   assert.equal(calls.length, 2);
   assert.deepEqual(calls[0], ["findNoteForTrash", "user-1", "note-1"]);
-  assert.equal(calls[1][0], "setNoteDeletedAt");
-  assert.equal(calls[1][1], "note-1");
-  assert.ok(calls[1][2] instanceof Date);
+  assert.equal(calls[1][0], "transitionOwnedNoteTrashState");
+  assert.deepEqual(calls[1].slice(1, 4), ["user-1", "note-1", null]);
+  assert.ok(calls[1][4] instanceof Date);
+  assert.ok(calls[1][5] instanceof Date);
 });
 
 test("trashNoteCommand rejects a note outside the owner's scope", async () => {
@@ -101,7 +103,7 @@ test("trashNoteCommand rejects a note outside the owner's scope", async () => {
   const deps = {
     ...dependencies(null),
     findNoteForTrash: async () => null,
-    setNoteDeletedAt: async (...args) => calls.push(args),
+    transitionOwnedNoteTrashState: async (...args) => { calls.push(args); return true; },
   };
 
   const { trashNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
@@ -122,9 +124,11 @@ test("restoreNoteCommand restores a trashed note", async () => {
   const { restoreNoteCommand } = await import("../src/modules/notes/services/lifecycle.ts");
   assert.deepEqual(await restoreNoteCommand("user-1", "note-1", deps, errors), { ok: true });
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], "note-1");
-  assert.equal(calls[0][1], null);
+  assert.equal(calls[0][0], "user-1");
+  assert.equal(calls[0][1], "note-1");
   assert.ok(calls[0][2] instanceof Date);
+  assert.equal(calls[0][3], null);
+  assert.ok(calls[0][4] instanceof Date);
 });
 
 test("restoreNoteCommand rejects a note that is already active", async () => {
