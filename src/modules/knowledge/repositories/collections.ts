@@ -51,3 +51,75 @@ export function updateUserSmartCollection(
 export function deleteUserSmartCollection(collectionId: string) {
   return db.smartCollection.delete({ where: { id: collectionId } });
 }
+
+
+/**
+ * Create a collection while serializing folder-reference validation with folder
+ * moves/deletions. Folder mutations use the same owner-row lock.
+ */
+export async function createUserSmartCollectionWithFolderLock(
+  userId: string,
+  name: string,
+  icon: string,
+  criteria: string,
+  folderId: string | null,
+) {
+  return db.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM users WHERE id = ${userId} FOR UPDATE
+    `;
+    if (locked.length !== 1) return { status: "folder-not-found" } as const;
+
+    if (folderId !== null) {
+      const folder = await tx.noteFolder.findFirst({
+        where: { id: folderId, userId },
+        select: { id: true },
+      });
+      if (!folder) return { status: "folder-not-found" } as const;
+    }
+
+    const collection = await tx.smartCollection.create({
+      data: { userId, name, icon, criteria },
+    });
+    return { status: "created", collection } as const;
+  });
+}
+
+/**
+ * Update a collection and validate its folder criterion under the same lock
+ * used by folder deletion, preventing a dangling folderId race.
+ */
+export async function updateUserSmartCollectionWithFolderLock(
+  userId: string,
+  collectionId: string,
+  name: string,
+  icon: string,
+  criteria: string,
+  folderId: string | null,
+) {
+  return db.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM users WHERE id = ${userId} FOR UPDATE
+    `;
+    if (locked.length !== 1) return { status: "collection-not-found" } as const;
+
+    const current = await tx.smartCollection.findFirst({
+      where: { id: collectionId, userId },
+    });
+    if (!current) return { status: "collection-not-found" } as const;
+
+    if (folderId !== null) {
+      const folder = await tx.noteFolder.findFirst({
+        where: { id: folderId, userId },
+        select: { id: true },
+      });
+      if (!folder) return { status: "folder-not-found" } as const;
+    }
+
+    const collection = await tx.smartCollection.update({
+      where: { id: current.id },
+      data: { name, icon, criteria },
+    });
+    return { status: "updated", collection } as const;
+  });
+}
