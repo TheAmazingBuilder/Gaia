@@ -40,11 +40,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "VALIDATION", message: "Invalid upload metadata." }, { status: 422 });
     }
 
+    const size = body.size;
     const name = body.name.trim().slice(0, 200);
     const mimeType = body.mimeType.trim().toLowerCase().slice(0, 200) || "application/octet-stream";
     const folderId = typeof body.folderId === "string" && body.folderId.trim() ? body.folderId.trim() : null;
-    const rejected = fileUploadError({ name, type: mimeType, size: body.size });
-    if (!name || rejected || body.size > GAIA_MAX_FILE_BYTES) {
+    const rejected = fileUploadError({ name, type: mimeType, size: size });
+    if (!name || rejected || size > GAIA_MAX_FILE_BYTES) {
       const message = rejected === "too-large" ? "File is too large (max 25 MB)." :
         rejected === "empty" ? "File is empty." : "Invalid file name, type or size.";
       return NextResponse.json({ error: "VALIDATION", message }, { status: 422 });
@@ -64,12 +65,12 @@ export async function POST(req: Request) {
       }
 
       // Share the same serialized quota calculation as legacy uploads/replacements.
-      await assertStorageQuotaWithinTransaction(tx, session.user.id, body.size);
+      await assertStorageQuotaWithinTransaction(tx, session.user.id, size);
 
       return tx.fileUploadIntent.create({
         data: {
           id, userId: session.user.id, storagePath: path, name, mimeType,
-          size: body.size, folderId, expiresAt,
+          size: size, folderId, expiresAt,
         },
       });
     });
