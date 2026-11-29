@@ -179,6 +179,8 @@
       "statusSaving": "Saving…",
       "statusDirty": "Unsaved changes",
       "statusError": "Save failed",
+      "syncPendingTitle": "Some linked blocks need attention",
+      "syncPendingDescription": "{count} linked note(s) changed at the same time and were not overwritten. Review those notes to resolve the synchronization conflict.",
       "titleLabel": "Note title",
       "folderLabel": "Note folder",
       "favoriteTitle": "Favorite",
