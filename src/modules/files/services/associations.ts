@@ -32,7 +32,7 @@ export async function attachFileToNoteCommand(
   noteId: string,
   fileId: string,
   errors: AssociationErrors,
-  deps: FileAssociationDependencies,
+  deps: OwnedFileLookup & FileListLookup,
 ): Promise<{ ok: true }> {
   const [note, file] = await Promise.all([
     findNoteForFileAssociation(userId, noteId, true),
