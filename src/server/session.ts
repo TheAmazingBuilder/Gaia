@@ -9,14 +9,14 @@
  * Gaïa has no Profile table — User carries displayName + timezone directly
  * (see prisma/schema.prisma) and the payload is synthesised here.
  */
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { db } from "@/shared/database/client";
 import type { SessionPayload } from "@/lib/auth/types";
 
 export const SESSION_COOKIE = "gaia_session";
 const SESSION_TTL_S = 30 * 24 * 60 * 60; // 30 days
-const SESSION_TTL_MS = SESSION_TTL_S * 1000;
+const SESSION_TTL_MS = SESSION_TTL_S * 1000;\n\n/** Store only a one-way digest; the raw bearer token stays in the httpOnly cookie. */\nfunction sessionTokenHash(token: string): string {\n  return createHash("sha256").update(token, "utf8").digest("hex");\n}
 
 export class UnauthorizedError extends Error {
   constructor() {
