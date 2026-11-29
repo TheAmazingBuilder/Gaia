@@ -43,7 +43,7 @@ export async function downloadFileQuery(
   if (!row) throw errors.fileNotFound();
   const result = await storage.download(client, row.storagePath);
   if (!result.ok) throw errors.storageDownloadFailed(result.error);
-  return { blob: result.blob, contentType: result.contentType, name: row.name, size: row.size };
+  return { blob: result.blob, contentType: row.mimeType, name: row.name, size: row.size };
 }
 
 export type ListFilesParams = { q?: string; folderId?: string; kind?: GaiaFileKind; sort?: "newest" | "name" | "size" };
