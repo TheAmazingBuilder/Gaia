@@ -1,42 +1,14 @@
 import { randomUUID } from "node:crypto";
-import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { GAIA_MAX_FILE_BYTES, GAIA_STORAGE_QUOTA_BYTES, fileUploadError } from "@/lib/gaia/files";
+import { GAIA_MAX_FILE_BYTES, fileUploadError } from "@/lib/gaia/files";
 import { apiError } from "@/server/api";
 import { createSignedUploadUrl, getStorageClient, isStorageConfigured, storagePathFor } from "@/server/storage";
 import { requireUser } from "@/server/session";
 import { rateLimit } from "@/lib/rate-limit";
 import { db } from "@/shared/database/client";
+import { assertStorageQuotaWithinTransaction } from "@/modules/files/repositories/storage-quota";
 
 const UPLOAD_URL_TTL_MS = 2 * 60 * 60 * 1000;
-
-/**
- * Count physical objects, not logical version rows:
- * restoring a version creates another history row pointing to the same object.
- * Legacy files without a FileVersion row are included through the fallback.
- */
-async function getStoredBytesForUser(tx: Prisma.TransactionClient, userId: string) {
-  const rows = await tx.$queryRaw<Array<{ bytes: bigint }>>`
-    SELECT COALESCE(SUM(stored.size), 0)::bigint AS bytes
-    FROM (
-      SELECT version.storage_path, MAX(version.size) AS size
-      FROM gaia_file_versions AS version
-      INNER JOIN gaia_files AS file ON file.id = version.file_id
-      WHERE file.user_id = ${userId}
-      GROUP BY version.storage_path
-      UNION ALL
-      SELECT file.storage_path, file.size
-      FROM gaia_files AS file
-      WHERE file.user_id = ${userId}
-        AND NOT EXISTS (
-          SELECT 1
-          FROM gaia_file_versions AS version
-          WHERE version.file_id = file.id
-        )
-    ) AS stored
-  `;
-  return Number(rows[0]?.bytes ?? 0n);
-}
 
 /** POST /api/gaia/files/upload-intent — reserve quota and issue a private signed upload URL. */
 export async function POST(req: Request) {
@@ -81,20 +53,8 @@ export async function POST(req: Request) {
         if (!folder) throw new Error("UPLOAD_FOLDER_NOT_FOUND");
       }
 
-      // Every direct-upload reservation for this user takes the same parent lock.
-      await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM users WHERE id = ${session.user.id} FOR UPDATE`;
-
-      const [storedBytes, pending] = await Promise.all([
-        getStoredBytesForUser(tx, session.user.id),
-        tx.fileUploadIntent.aggregate({
-          where: { userId: session.user.id, status: "pending", expiresAt: { gt: new Date() } },
-          _sum: { size: true },
-        }),
-      ]);
-      const reservedBytes = pending._sum.size ?? 0;
-      if (storedBytes + reservedBytes + body.size > GAIA_STORAGE_QUOTA_BYTES) {
-        throw new Error("UPLOAD_QUOTA_EXCEEDED");
-      }
+      // Share the same serialized quota calculation as legacy uploads/replacements.
+      await assertStorageQuotaWithinTransaction(tx, session.user.id, body.size);
 
       return tx.fileUploadIntent.create({
         data: {
