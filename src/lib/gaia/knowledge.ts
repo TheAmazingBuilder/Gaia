@@ -33,7 +33,7 @@ export type KnowledgeTreeNode<T> = T & {
   depth: number;
 };
 
-/** Builds a forest from a flat list (orphans → root). Stable order: name asc. */
+/** Builds a stable forest; orphans and malformed cycles are promoted to roots. */
 export function buildTree<T extends { id: string; parentId: string | null; name: string }>(
   items: T[],
 ): KnowledgeTreeNode<T>[] {
@@ -41,22 +41,49 @@ export function buildTree<T extends { id: string; parentId: string | null; name:
   for (const item of items) {
     byId.set(item.id, { ...item, children: [], depth: 0 });
   }
+
+  // Break each parent cycle deterministically so no folder/tag disappears
+  // from the rendered tree when legacy or corrupted data contains a cycle.
+  const cycleBreaks = new Set<string>();
+  for (const startId of byId.keys()) {
+    const path: string[] = [];
+    const positions = new Map<string, number>();
+    let currentId: string | null = startId;
+
+    while (currentId && byId.has(currentId)) {
+      const position = positions.get(currentId);
+      if (position !== undefined) {
+        const cycle = path.slice(position);
+        const rootId = [...cycle].sort((a, b) => a.localeCompare(b))[0];
+        if (rootId) cycleBreaks.add(rootId);
+        break;
+      }
+      positions.set(currentId, path.length);
+      path.push(currentId);
+      currentId = byId.get(currentId)?.parentId ?? null;
+    }
+  }
+
+  for (const rootId of cycleBreaks) {
+    const root = byId.get(rootId);
+    if (root) root.parentId = null;
+  }
+
   const roots: KnowledgeTreeNode<T>[] = [];
   for (const node of byId.values()) {
     const parent = node.parentId ? byId.get(node.parentId) : undefined;
-    if (parent && parent.id !== node.id) {
-      node.depth = parent.depth + 1;
-      parent.children.push(node);
-    } else {
-      node.depth = 0;
-      roots.push(node);
-    }
+    if (parent && parent.id !== node.id) parent.children.push(node);
+    else roots.push(node);
   }
-  const sortNodes = (list: KnowledgeTreeNode<T>[]): void => {
+
+  const sortAndSetDepth = (list: KnowledgeTreeNode<T>[], depth: number): void => {
     list.sort((a, b) => a.name.localeCompare(b.name));
-    for (const n of list) sortNodes(n.children);
+    for (const node of list) {
+      node.depth = depth;
+      sortAndSetDepth(node.children, depth + 1);
+    }
   };
-  sortNodes(roots);
+  sortAndSetDepth(roots, 0);
   return roots;
 }
 
@@ -99,7 +126,9 @@ export function isDescendantOf(
   const seen = new Set<string>([childId]);
   while (current) {
     if (current === ancestorId) return true;
-    if (seen.has(current)) return false;
+    // Treat an already-corrupt cycle conservatively: a move must not
+    // attach another folder to an uncertain hierarchy.
+    if (seen.has(current)) return true;
     seen.add(current);
     current = byId.get(current);
   }
