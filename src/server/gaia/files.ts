@@ -24,17 +24,24 @@ import {
   deleteFileAnnotationRecord, findOwnedFileAnnotation, findOwnedFileRecord,
   saveFileOcrText, updateFileRecord,
 } from "@/modules/files/repositories/commands";
-import { findFolderForFile, countNotesAttachedToFile } from "@/modules/notes/contracts/files";
+
 import {
   createReplacementFileVersion, createRestoredFileVersion, deleteFileAndVersions,
   findOwnedFileForLifecycle, findFileVersion,
 } from "@/modules/files/repositories/lifecycle";
-import { findOwnedFile } from "@/modules/files/repositories/associations";
 import {
-  attachFileToNote, countNotesAttachedToFiles, detachFileFromNote,
-  findNoteForFileAssociation, listFileIdsAttachedToNote, listFoldersForFiles,
+  attachFileToNote,
+  countNotesAttachedToFile,
+  countNotesAttachedToFiles,
+  detachFileFromNote,
+  findFolderForFile,
+  findNoteForFileAssociation,
+  listFileIdsAttachedToNote,
+  listFoldersForFiles,
   listNotesAttachedToFile,
 } from "@/modules/notes/contracts/files";
+import { findOwnedFile } from "@/modules/files/repositories/associations";
+
 import {
   attachFileToNoteCommand,
   detachFileFromNoteCommand,
@@ -49,9 +56,7 @@ import {
 import {
   findOwnedFileDetail, findOwnedFileForDownload, loadFileListData, loadOwnedFilesByIds, loadUserFileStorageRows,
 } from "@/modules/files/repositories/queries";
-import {
-  countNotesAttachedToFiles, listFoldersForFiles, listNotesAttachedToFile,
-} from "@/modules/notes/contracts/files";
+
 import {
   getFileQuery,
   downloadFileQuery,
