@@ -20,7 +20,7 @@ import { assertSafeImageSources } from "@/modules/notes/content-validation";
 import { createEmptyParagraphBlock, cloneBlocksWithNewIds } from "@/modules/notes/services/block-copy";
 import { normalizeBlocks, parseJsonBlocks } from "@/lib/gaia/content";
 import { noteResponse } from "@/modules/notes/mappers";
-import { notFound, validationError } from "@/shared/errors/gaia-error";
+import { conflictError, notFound, validationError } from "@/shared/errors/gaia-error";
 import type { GaiaNoteResponse } from "@/modules/notes/types";
 
 const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");
@@ -67,6 +67,7 @@ export async function updateNote(
     validationError,
     noteNotFound: NOTE_NOT_FOUND,
     folderNotFound: FOLDER_NOT_FOUND,
+    conflictError,
     normalizeBlocks,
     parseStoredBlocks: parseJsonBlocks,
     assertSafeImageSources: (blocks) => assertSafeImageSources(blocks, validationError),
