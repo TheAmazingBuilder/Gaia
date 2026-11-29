@@ -492,6 +492,14 @@ export function GaiaEditor({
         });
         lastAdoptedUpdatedAtRef.current = res.note.updatedAt;
         setSavedAt(res.note.updatedAt);
+        if (res.syncPropagationPendingNoteIds?.length) {
+          toast({
+            title: t("gaia.editor.syncPendingTitle"),
+            description: t("gaia.editor.syncPendingDescription", {
+              count: res.syncPropagationPendingNoteIds.length,
+            }),
+          });
+        }
         if (draftRevisionRef.current === revision) {
           dirtyRef.current = false;
           saveErrorRef.current = false;
