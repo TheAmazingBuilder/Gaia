@@ -4,21 +4,22 @@ import {
   loadNoteVersions,
   restoreNoteVersion,
 } from "@/modules/notes/repositories/notes";
-import { countWords, parseJsonBlocks } from "@/lib/gaia/content";
+import { parseJsonBlocks } from "@/lib/gaia/block-serialization";
+import { countWords } from "@/lib/gaia/text";
 import { sortVersionsNewestFirst } from "@/lib/gaia/versioning";
 import type {
   GaiaNoteResponse,
   GaiaVersionDetail,
   GaiaVersionSummary,
 } from "@/modules/notes/types";
-import type { Note } from "@prisma/client";
+import type { NoteDTORecord } from "@/modules/notes/types/list";
 
 type VersionDependencies = {
   noteNotFound: () => Error;
   versionNotFound: () => Error;
-  maybeSnapshotVersion: (userId: string, note: Note) => Promise<void>;
+  maybeSnapshotVersion: (userId: string, note: NoteDTORecord) => Promise<void>;
   cloneBlocksWithNewIds: (blocks: ReturnType<typeof parseJsonBlocks>) => ReturnType<typeof parseJsonBlocks>;
-  noteResponse: (userId: string, note: Note) => Promise<GaiaNoteResponse>;
+  noteResponse: (userId: string, note: NoteDTORecord) => Promise<GaiaNoteResponse>;
 };
 
 /** Read a user's note versions, newest first, preserving the legacy ordering. */
