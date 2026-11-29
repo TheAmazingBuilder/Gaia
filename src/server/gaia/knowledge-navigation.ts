@@ -16,6 +16,7 @@ import {
 import { toRow } from "@/modules/notes/mappers";
 import {
   listUserRelations as loadRelations,
+  loadAllUserRelations,
   loadActiveNoteTitles as loadNoteTitles,
 } from "@/modules/knowledge/repositories/relations";
 import {
@@ -122,7 +123,7 @@ export async function getOrphanNotes(
   return getOrphanNotesQuery(userId, {
     loadFolders,
     loadTags,
-    loadRelations,
+    loadRelations: loadAllUserRelations,
     toRow,
   });
 }
