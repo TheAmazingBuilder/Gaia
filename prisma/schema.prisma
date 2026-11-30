@@ -53,6 +53,8 @@ model User {
   activityLogs       ActivityLog[]
   /// SEC15 — réglages de confidentialité (JSON).
   privacySettings    String @default("{}") @map("privacy_settings")
+  /// Module 10 — UX13/UX07 : préférences d'interface (JSON).
+  uiPreferences      String @default("{}") @map("ui_preferences")
   /// Module 8 — intégrations.
   apiKeys      ApiKey[]
   webhooks     Webhook[]

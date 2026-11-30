@@ -1126,6 +1126,42 @@
       "allowPublicPages": "Allow public pages",
       "showEmailToCollaborators": "Show my email to collaborators",
       "showActivity": "Show my activity to collaborators"
+    },
+    "appearance": {
+      "title": "Appearance & workspace",
+      "hint": "Theme, colors and layout preferences. Saved to your account and applied instantly.",
+      "themeToggle": "Switch theme",
+      "themeLabel": "Theme",
+      "theme": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      },
+      "accentLabel": "Accent color",
+      "accent": {
+        "cyan": "Cyan",
+        "coral": "Coral",
+        "violet": "Violet",
+        "emerald": "Emerald",
+        "amber": "Amber"
+      },
+      "paletteLabel": "Color palette",
+      "palette": {
+        "default": "Default",
+        "colorblind": "Colorblind-safe",
+        "deuteranopia": "Deuteranopia",
+        "protanopia": "Protanopia",
+        "monochrome": "Monochrome",
+        "high-contrast": "High contrast"
+      },
+      "densityLabel": "Density",
+      "density": {
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "defaultTabLabel": "Default tab",
+      "visibleTabsLabel": "Visible tabs",
+      "visibleTabsHint": "Hidden tabs disappear from the tab bar. Settings always stays visible."
     }
   },
   "common": {

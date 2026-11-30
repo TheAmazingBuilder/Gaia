@@ -62,6 +62,8 @@ import { InboxPanel } from "@/modules/notes/components/gaia-inbox";
 import { FilesPanel } from "@/modules/files/components/gaia-files";
 import { ProductivityPanel } from "@/modules/productivity/components/gaia-productivity";
 import { SecurityPanel } from "@/modules/security/components/gaia-security";
+import { AppearancePanel } from "@/components/app/gaia-appearance";
+import { useUiPreferences } from "@/components/app/use-ui-preferences";
 import { GaiaEditor } from "@/modules/editor/components/gaia-editor";
 
 const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
@@ -92,7 +94,8 @@ export function GaiaView() {
   const route = useRoute();
   const query = route.query ?? {};
 
-  const rawTab = query.tab ?? "overview";
+  const { preferences: uiPrefs } = useUiPreferences();
+  const rawTab = query.tab ?? uiPrefs.defaultTab;
   const activeTab: GaiaTab = (VALID_TABS as string[]).includes(rawTab)
     ? (rawTab as GaiaTab)
     : "overview";
@@ -308,7 +311,7 @@ export function GaiaView() {
       ) : (
         <Tabs value={activeTab} onValueChange={setTab}>
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1 sm:w-fit">
-            {TABS.map((tab) => (
+            {TABS.filter((tab) => !uiPrefs.hiddenTabs.includes(tab.id)).map((tab) => (
               <TabsTrigger
                 key={tab.id}
                 value={tab.id}
@@ -363,7 +366,7 @@ export function GaiaView() {
             {activeTab === "canvas" ? <CanvasPanel onOpenNote={openNote} /> : null}
             {activeTab === "inbox" ? <InboxPanel onOpenNote={openNote} /> : null}
             {activeTab === "productivity" ? <ProductivityPanel onOpenNote={openNote} /> : null}
-            {activeTab === "settings" ? <SecurityPanel /> : null}
+            {activeTab === "settings" ? (<><AppearancePanel /><SecurityPanel /></>) : null}
             {activeTab === "files" ? <FilesPanel onOpenNote={openNote} /> : null}
             {activeTab === "folders" ? (
               <div className="space-y-4">

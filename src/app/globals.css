@@ -633,6 +633,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Module 10 — UX07 : densité compacte (réduit l'unité d'espacement Tailwind). */
+[data-density="compact"] {
+  --spacing: 0.21rem;
+}
+
 /* Gaïa print — only active while body carries .printing-gaia (set by the
  * print dialog). A print started anywhere else is never hijacked. */
 @media print {

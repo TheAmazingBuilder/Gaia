@@ -25,9 +25,19 @@ const STORAGE_KEY = "theme";
 
 type Theme = "light" | "dark";
 
-/** Blocking script: runs before first paint, no flash of the wrong theme. */
+/** Blocking script: runs before first paint, no flash of the wrong theme.
+ * Module 10 (UX13) : applique aussi palette, accent et densité depuis
+ * la clé "gaia-ui-prefs" (voir use-ui-preferences.ts). */
+const ACCENT_SCRIPT_VALUES: Record<string, string> = {
+  cyan: "oklch(0.797 0.134 211.5)",
+  coral: "oklch(0.71 0.19 25)",
+  violet: "oklch(0.68 0.19 293)",
+  emerald: "oklch(0.72 0.16 160)",
+  amber: "oklch(0.79 0.16 75)",
+};
+
 function themeScript(defaultTheme: string, enableSystem: boolean): string {
-  return `(function(){try{var s=localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||${JSON.stringify(defaultTheme)};var t=s==="system"&&${enableSystem ? "true" : "false"}?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):s;document.documentElement.classList.remove("light","dark");document.documentElement.classList.add(t);document.documentElement.style.colorScheme=t;}catch(e){}})();`;
+  return `(function(){try{var s=localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||${JSON.stringify(defaultTheme)};var t=s==="system"&&${enableSystem ? "true" : "false"}?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):s;var r=document.documentElement;r.classList.remove("light","dark");r.classList.add(t);r.style.colorScheme=t;var p={};try{p=JSON.parse(localStorage.getItem("gaia-ui-prefs")||"{}")}catch(e){}if(p.palette&&p.palette!=="default")r.setAttribute("data-palette",p.palette);if(p.density)r.setAttribute("data-density",p.density);var a=${JSON.stringify(ACCENT_SCRIPT_VALUES)}[p.accent];if(a){r.style.setProperty("--primary",a);r.style.setProperty("--ring",a);}}catch(e){}})();`;
 }
 
 function resolveTheme(theme: string): Theme {

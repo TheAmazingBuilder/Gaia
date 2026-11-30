@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
 import { GaiaView } from "@/components/app/gaia-view";
 import { GaiaBrand } from "@/components/app/gaia-logo";
+import { ThemeToggleButton } from "@/components/app/gaia-appearance";
 
 /**
  * Minimal shell: a slim top bar (brand + signed-in user + sign out) above
@@ -47,6 +48,7 @@ export function GaiaShell({
             <span className="hidden max-w-56 truncate text-xs text-muted-foreground sm:inline">
               {displayName !== "" ? displayName : email}
             </span>
+            <ThemeToggleButton />
             <Button
               type="button"
               variant="ghost"

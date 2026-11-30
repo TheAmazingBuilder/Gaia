@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { RouterSync } from "./router-sync";
+import { UiPreferencesProvider } from "./use-ui-preferences";
 
 /**
  * Client providers for the whole app (replaces Promethe's AppRoot shell,
@@ -24,9 +25,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
           enableSystem
           disableTransitionOnChange
         >
-          <RouterSync />
-          {children}
-          <Toaster />
+          <UiPreferencesProvider>
+            <RouterSync />
+            {children}
+            <Toaster />
+          </UiPreferencesProvider>
         </ThemeProvider>
       </I18nProvider>
     </QueryClientProvider>
