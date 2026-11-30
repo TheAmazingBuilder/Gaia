@@ -26,7 +26,8 @@
       "noteActions": "Note actions",
       "duplicate": "Duplicate",
       "filterBy": "Filter by",
-      "createdFromLesson": "Created from the Academy lesson"
+      "createdFromLesson": "Created from the Academy lesson",
+      "cancel": "Cancel"
     },
     "time": {
       "justNow": "just now",
@@ -354,7 +355,21 @@
       "slashMenuLabel": "Block commands",
       "formatToolbarLabel": "Formatting toolbar",
       "discardDraftAndReload": "Discard draft and reload",
-      "discardDraftConfirm": "Discard your unsaved changes and reload the latest server version of this note?"
+      "discardDraftConfirm": "Discard your unsaved changes and reload the latest server version of this note?",
+      "conflictCompare": "Compare & merge",
+      "conflictCompareTitle": "Resolve conflict block by block",
+      "conflictCompareHint": "Pick which version to keep for each differing block, then apply the merge.",
+      "conflictNoDiff": "No block differences found.",
+      "conflictMine": "Mine:",
+      "conflictTheirs": "Theirs:",
+      "conflictDrop": "Drop my block",
+      "conflictKeepServer": "Keep the server block",
+      "conflictApplyMerge": "Apply merge",
+      "conflictKind": {
+        "changed": "Modified block",
+        "only-local": "Only in my version",
+        "only-server": "Only in the server version"
+      }
     },
     "slash": {
       "groups": {
@@ -542,7 +557,8 @@
       "fileEmpty": "No file attached yet.",
       "chooseFile": "Choose a file",
       "changeFile": "Change",
-      "removeFile": "Remove file"
+      "removeFile": "Remove file",
+      "replyComment": "Reply"
     },
     "refKinds": {
       "trade": "Trade",
@@ -1041,6 +1057,63 @@
       "empty": "No articles yet. Follow a feed to get started.",
       "markRead": "Read",
       "markUnread": "Unread"
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share this note",
+      "hint": "Private by default. Share with specific people, by link, or publish a public page.",
+      "visibility": "Visibility",
+      "private": "Private",
+      "link": "Anyone with link",
+      "public": "Public page",
+      "people": "People with access",
+      "emailPlaceholder": "person@example.com",
+      "permission": "Permission",
+      "perm": {
+        "view": "Can view",
+        "comment": "Can comment",
+        "edit": "Can edit"
+      },
+      "add": "Share",
+      "links": "Share links",
+      "createLink": "Create link",
+      "userNotFound": "No Gaïa account with this email.",
+      "publicDisabled": "Public pages are disabled in your privacy settings.",
+      "accessBanner": {
+        "view": "Shared with you — view only.",
+        "comment": "Shared with you — you can comment.",
+        "edit": "Shared with you — you can edit."
+      },
+      "sharedWithMe": "Shared with me",
+      "sharedEmpty": "Nothing shared with you yet."
+    },
+    "collab": {
+      "notifications": "Notifications",
+      "markAllRead": "Mark all read",
+      "activity": "Collaborator activity",
+      "sharedNote": "shared a note with you:",
+      "mentionedYou": "mentioned you in",
+      "commented": "commented on",
+      "invitedWorkspace": "You were invited to the workspace",
+      "sharedCollection": "A collection was shared with you:",
+      "action": {
+        "note.shared": "shared",
+        "note.edited": "edited",
+        "comment.added": "commented on",
+        "workspace.note_added": "added to a workspace:"
+      },
+      "workspacesTitle": "Workspaces",
+      "workspacesHint": "Shared spaces: members can read and edit every note added to the workspace.",
+      "workspaceNamePlaceholder": "Workspace name",
+      "workspaceCreate": "Create workspace",
+      "workspaceInvite": "Invite",
+      "workspaceMembers": "members",
+      "workspaceNotes": "notes",
+      "privacyTitle": "Privacy settings",
+      "privacyHint": "Control what sharing features are available on your account.",
+      "allowPublicPages": "Allow public pages",
+      "showEmailToCollaborators": "Show my email to collaborators",
+      "showActivity": "Show my activity to collaborators"
     }
   },
   "common": {

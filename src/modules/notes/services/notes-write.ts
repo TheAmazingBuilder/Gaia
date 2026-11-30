@@ -1,5 +1,9 @@
 import "server-only";
 
+import { notifyNewComments, prepareNoteUpdate } from "@/modules/sharing/services/comments";
+import { getNoteAccess, noteOwnerId } from "@/modules/sharing/services/access";
+import { blocksEqualExceptComments } from "@/modules/sharing/domain/access";
+import { recordActivity } from "@/modules/sharing/services/activity";
 import { emitWebhookEvent } from "@/modules/integrations/services/webhooks";
 import { createNoteCommand, duplicateNoteCommand } from "@/modules/notes/services/commands";
 import { updateNoteCommand } from "@/modules/notes/services/update";
@@ -72,7 +76,10 @@ export async function updateNote(
   noteId: string,
   input: unknown,
 ): Promise<GaiaNoteResponse> {
-  const result = await updateNoteCommand(userId, noteId, input, {
+  const prepared = await prepareNoteUpdate(userId, noteId, input);
+  let result: GaiaNoteResponse;
+  try {
+    result = await updateNoteCommand(userId, noteId, prepared.input, {
     validationError,
     noteNotFound: NOTE_NOT_FOUND,
     folderNotFound: FOLDER_NOT_FOUND,
@@ -85,7 +92,39 @@ export async function updateNote(
       createNoteSnapshotIfNeeded(ownerId, note, noteSnapshotDependencies),
     noteResponse: noteResponseForOwner,
   });
+  } catch (error) {
+    // Module 7 : édition via un partage (edit) ou commentaires seuls (comment).
+    const access = await getNoteAccess(userId, noteId);
+    const ownerId = await noteOwnerId(noteId);
+    if (!access || access === "owner" || !ownerId) throw error;
+    if (access === "view") throw error;
+    if (access === "comment") {
+      const existing = await findActiveNote(ownerId, noteId);
+      const incoming = (input as { blocks?: unknown })?.blocks;
+      if (!existing || !Array.isArray(incoming)) throw error;
+      const before = parseJsonBlocks(existing.blocks) as unknown as Array<Record<string, unknown>>;
+      if (!blocksEqualExceptComments(before, incoming as Array<Record<string, unknown>>)) {
+        throw error;
+      }
+    }
+    result = await updateNoteCommand(ownerId, noteId, prepared.input, {
+      validationError,
+      noteNotFound: NOTE_NOT_FOUND,
+      folderNotFound: FOLDER_NOT_FOUND,
+      conflictError,
+      normalizeBlocks,
+      parseStoredBlocks: parseJsonBlocks,
+      assertSafeImageSources: (blocks) => assertSafeImageSources(blocks, validationError),
+      normalizeProperties,
+      maybeSnapshotVersion: (owner, note) =>
+        createNoteSnapshotIfNeeded(owner, note, noteSnapshotDependencies),
+      noteResponse: noteResponseForOwner,
+    });
+    result = { ...result, access };
+    void recordActivity(userId, noteId, "note.edited", result.note.title);
+  }
   void emitWebhookEvent(userId, "note.updated", { noteId: result.note.id, title: result.note.title });
+  void notifyNewComments(userId, noteId, prepared);
   return result;
 }
 

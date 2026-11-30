@@ -6,7 +6,7 @@
  * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
  */
 import * as React from "react";
-import { Download, KeyRound, MonitorSmartphone, Plug, Scissors, ScrollText, Server, ShieldCheck, Trash2, TriangleAlert, Webhook } from "lucide-react";
+import { Download, KeyRound, Lock, MonitorSmartphone, Plug, Scissors, ScrollText, Server, ShieldCheck, Trash2, TriangleAlert, Users, Webhook } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,11 @@ import {
 } from "@/components/ui/dialog";
 import {
   useCallGaiaMcpTool,
+  useCreateGaiaWorkspace,
+  useGaiaPrivacySettings,
+  useGaiaWorkspaces,
+  useInviteGaiaWorkspaceMember,
+  useUpdateGaiaPrivacySettings,
   useClipGaiaPage,
   useCreateGaiaApiKey,
   useCreateGaiaMcpServer,
@@ -100,6 +105,14 @@ export function SecurityPanel() {
   const clipPage = useClipGaiaPage();
   const [clipUrl, setClipUrl] = React.useState("");
   const [clipStatus, setClipStatus] = React.useState<string | null>(null);
+  const workspacesQuery = useGaiaWorkspaces();
+  const createWorkspace = useCreateGaiaWorkspace();
+  const inviteMember = useInviteGaiaWorkspaceMember();
+  const [workspaceName, setWorkspaceName] = React.useState("");
+  const [inviteEmails, setInviteEmails] = React.useState<Record<string, string>>({});
+  const privacyQuery = useGaiaPrivacySettings();
+  const updatePrivacy = useUpdateGaiaPrivacySettings();
+  const privacy = privacyQuery.data?.settings;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6">
@@ -503,6 +516,96 @@ export function SecurityPanel() {
           </Button>
         </div>
         {clipStatus ? <p className="mt-2 text-sm">{clipStatus}</p> : null}
+      </section>
+
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Users className="h-4 w-4" /> {tr("gaia.collab.workspacesTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.collab.workspacesHint")}</p>
+        <ul className="mb-3 space-y-2">
+          {(workspacesQuery.data?.workspaces ?? []).map((workspace) => (
+            <li key={workspace.id} className="rounded-lg border px-3 py-2">
+              <p className="text-sm font-medium">
+                {workspace.name}{" "}
+                <span className="text-xs text-muted-foreground">
+                  ({workspace.members.length} {tr("gaia.collab.workspaceMembers")} · {workspace.notes.length} {tr("gaia.collab.workspaceNotes")})
+                </span>
+              </p>
+              <p className="mb-2 text-xs text-muted-foreground">
+                {workspace.members.map((m) => m.displayName || m.email).join(", ")}
+              </p>
+              <div className="flex gap-2">
+                <Input
+                  value={inviteEmails[workspace.id] ?? ""}
+                  onChange={(e) => setInviteEmails((prev) => ({ ...prev, [workspace.id]: e.target.value }))}
+                  placeholder="person@example.com"
+                  className="max-w-56"
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={inviteMember.isPending || !(inviteEmails[workspace.id] ?? "").trim()}
+                  onClick={async () => {
+                    await inviteMember.mutateAsync({
+                      workspaceId: workspace.id,
+                      email: (inviteEmails[workspace.id] ?? "").trim(),
+                    });
+                    setInviteEmails((prev) => ({ ...prev, [workspace.id]: "" }));
+                  }}
+                >
+                  {tr("gaia.collab.workspaceInvite")}
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="flex gap-2">
+          <Input
+            value={workspaceName}
+            onChange={(e) => setWorkspaceName(e.target.value)}
+            placeholder={tr("gaia.collab.workspaceNamePlaceholder")}
+            className="max-w-56"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={createWorkspace.isPending || workspaceName.trim() === ""}
+            onClick={async () => {
+              await createWorkspace.mutateAsync(workspaceName.trim());
+              setWorkspaceName("");
+            }}
+          >
+            {tr("gaia.collab.workspaceCreate")}
+          </Button>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Lock className="h-4 w-4" /> {tr("gaia.collab.privacyTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.collab.privacyHint")}</p>
+        <div className="space-y-2">
+          {(
+            [
+              ["allowPublicPages", tr("gaia.collab.allowPublicPages")],
+              ["showEmailToCollaborators", tr("gaia.collab.showEmailToCollaborators")],
+              ["showActivity", tr("gaia.collab.showActivity")],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={privacy?.[key] ?? true}
+                disabled={updatePrivacy.isPending || !privacy}
+                onChange={(e) => updatePrivacy.mutate({ [key]: e.target.checked })}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
       </section>
 
       <section>

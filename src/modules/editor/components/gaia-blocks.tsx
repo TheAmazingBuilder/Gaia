@@ -112,7 +112,7 @@ export interface GaiaBlockOps {
   removeColumn: (id: string, colIndex: number) => void;
   addBlockToList: (listId: BlockListId) => void;
   /** Module 1 — comments. */
-  addComment: (blockId: string, text: string, author: string) => void;
+  addComment: (blockId: string, text: string, author: string, parentId?: string) => void;
   toggleCommentResolved: (blockId: string, commentId: string) => void;
   deleteComment: (blockId: string, commentId: string) => void;
   /** Module 1 — navigation / moves. */

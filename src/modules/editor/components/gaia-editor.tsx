@@ -1,4 +1,6 @@
 "use client";
+import { ShareNoteButton } from "@/modules/sharing/components/gaia-share";
+import { ConflictDiffDialog } from "@/modules/editor/components/gaia-conflict-diff";
 
 /**
  * Gaïa — block editor.
@@ -173,6 +175,8 @@ export function GaiaEditor({
   const [draft, setDraft] = React.useState<DraftState | null>(null);
   const [status, setStatus] = React.useState<SaveStatus>("saved");
   const [conflict, setConflict] = React.useState(false);
+  const [conflictDiffOpen, setConflictDiffOpen] = React.useState(false);
+  const [conflictServerBlocks, setConflictServerBlocks] = React.useState<GaiaBlock[]>([]);
   const [savedAt, setSavedAt] = React.useState<string | null>(null);
   const [versionsOpen, setVersionsOpen] = React.useState(false);
   const [printOpen, setPrintOpen] = React.useState(false);
@@ -220,6 +224,7 @@ export function GaiaEditor({
   const slashAnchorRef = React.useRef<HTMLElement | null>(null);
 
   const serverNote = noteQuery.data?.note ?? null;
+  const noteAccess = noteQuery.data?.access ?? "owner";
 
   const setDraftState = React.useCallback((next: DraftState) => {
     draftRef.current = next;
@@ -237,6 +242,7 @@ export function GaiaEditor({
     saveTimerRef,
     lastAdoptedUpdatedAtRef,
   } = useNoteAutosave({
+    enabled: noteAccess !== "view",
     noteId,
     draftRef,
     updateNote,
@@ -705,7 +711,7 @@ export function GaiaEditor({
           ),
         }));
       },
-      addComment: (blockId, text, author) => {
+      addComment: (blockId, text, author, parentId) => {
         const d = draftRef.current;
         if (!d) return;
         const block = findBlock(d.blocks, blockId);
@@ -716,6 +722,7 @@ export function GaiaEditor({
           text,
           createdAt: new Date().toISOString(),
           resolved: false,
+          ...(parentId ? { parentId } : {}),
         };
         applyDraft((p) => ({
           ...p,
@@ -1455,6 +1462,11 @@ export function GaiaEditor({
                 {t("gaia.shared.edited")} {gaiaRelativeTime(serverNote.updatedAt, tr)}
               </span>
             </p>
+            {noteAccess !== "owner" ? (
+              <p data-testid="gaia-shared-access" className="mt-2 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+                {t(`gaia.share.accessBanner.${noteAccess}`)}
+              </p>
+            ) : null}
             {conflict ? (
               <div
                 data-testid="gaia-edit-conflict"
@@ -1470,11 +1482,39 @@ export function GaiaEditor({
                   <Button type="button" size="sm" onClick={() => void resolveConflictKeepMine()}>
                     {t("gaia.editor.conflictKeepMine")}
                   </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      const fresh = await noteQuery.refetch();
+                      setConflictServerBlocks(fresh.data?.note?.blocks ?? []);
+                      setConflictDiffOpen(true);
+                    }}
+                  >
+                    {t("gaia.editor.conflictCompare")}
+                  </Button>
                 </div>
               </div>
             ) : null}
+            <ConflictDiffDialog
+              open={conflictDiffOpen}
+              onOpenChange={setConflictDiffOpen}
+              localBlocks={draft.blocks}
+              serverBlocks={conflictServerBlocks}
+              onApply={async (merged) => {
+                const fresh = await noteQuery.refetch();
+                const freshNote = fresh.data?.note ?? null;
+                if (freshNote) lastAdoptedUpdatedAtRef.current = freshNote.updatedAt;
+                saveErrorRef.current = false;
+                setConflict(false);
+                applyDraft((d) => ({ ...d, blocks: merged }));
+                await flushSaveRef.current();
+              }}
+            />
           </div>
           <div className="flex shrink-0 items-center gap-1">
+            {noteAccess === "owner" ? <ShareNoteButton noteId={noteId} /> : null}
             <button
               type="button"
               data-testid="gaia-outline-toggle"

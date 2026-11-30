@@ -27,6 +27,8 @@ export interface UseNoteAutosaveParams {
   setStatus: (status: SaveStatus) => void;
   setSavedAt: (savedAt: string | null) => void;
   onConflict: () => void;
+  /** Module 7 : false = accès lecture seule, aucune sauvegarde. */
+  enabled?: boolean;
 }
 
 export function useNoteAutosave({
@@ -38,6 +40,7 @@ export function useNoteAutosave({
   setStatus,
   setSavedAt,
   onConflict,
+  enabled = true,
 }: UseNoteAutosaveParams) {
   const dirtyRef = React.useRef(false);
   const draftRevisionRef = React.useRef(0);
@@ -47,6 +50,7 @@ export function useNoteAutosave({
   const lastAdoptedUpdatedAtRef = React.useRef<string | null>(null);
 
   const flushSave = React.useCallback(async () => {
+    if (!enabled) return;
     if (saveTimerRef.current !== null) {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
@@ -142,6 +146,7 @@ export function useNoteAutosave({
   });
 
   const scheduleSave = React.useCallback(() => {
+    if (!enabled) return;
     if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => void flushSaveRef.current(), 900);
   }, []);

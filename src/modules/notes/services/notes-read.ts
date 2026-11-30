@@ -11,6 +11,7 @@ import { excerptOf, searchSnippet, textOfBlocks } from "@/modules/editor/domain/
 import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
 import { parseJsonStringArray } from "@/modules/editor/domain/json";
 import { notFound, validationError } from "@/shared/errors/gaia-error";
+import { getNoteAccess, noteOwnerId } from "@/modules/sharing/services/access";
 
 const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");
 const COLLECTION_NOT_FOUND = () => notFound("COLLECTION_NOT_FOUND", "Collection not found.");
@@ -62,7 +63,27 @@ export async function getNote(
   userId: string,
   noteId: string,
 ): Promise<GaiaNoteResponse> {
-  return getNoteQuery(userId, noteId, getDependencies);
+  try {
+    const result = await getNoteQuery(userId, noteId, getDependencies);
+    return { ...result, access: "owner" };
+  } catch (error) {
+    // Module 7 : note partagée avec cet utilisateur ?
+    const access = await getNoteAccess(userId, noteId);
+    if (!access || access === "owner") throw error;
+    const ownerId = await noteOwnerId(noteId);
+    if (!ownerId) throw error;
+    const sharedDeps: GetNoteDependencies = {
+      ...getDependencies,
+      // Ne pas toucher le lastViewed du propriétaire pour une lecture partagée.
+      updateLastViewed: async (id) => {
+        const note = await findActiveNote(ownerId, id);
+        if (!note) throw NOTE_NOT_FOUND();
+        return note;
+      },
+    };
+    const result = await getNoteQuery(ownerId, noteId, sharedDeps);
+    return { ...result, access };
+  }
 }
 
 export async function searchNotes(

@@ -163,7 +163,7 @@ export function useReviewGaiaNote() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
     mutationFn: ({ noteId, quality }: { noteId: string; quality: ReviewQuality }) =>
-      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[] }>(
+      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[]; access?: "owner" | "edit" | "comment" | "view" }>(
         `${GAIA_BASE}/notes/${noteId}/review`,
         { method: "POST", body: JSON.stringify({ quality }) },
       ),
@@ -175,7 +175,7 @@ export function useMoveGaiaNoteToMastery() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
     mutationFn: ({ noteId, mastery }: { noteId: string; mastery: MasteryLevel }) =>
-      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[] }>(
+      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[]; access?: "owner" | "edit" | "comment" | "view" }>(
         `${GAIA_BASE}/notes/${noteId}/mastery`,
         { method: "POST", body: JSON.stringify({ mastery }) },
       ),
@@ -189,7 +189,7 @@ export function useScheduleGaiaNote() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
     mutationFn: ({ noteId, period }: { noteId: string; period: TimePeriod }) =>
-      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[] }>(
+      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[]; access?: "owner" | "edit" | "comment" | "view" }>(
         `${GAIA_BASE}/notes/${noteId}/schedule`,
         { method: "POST", body: JSON.stringify({ period }) },
       ),
@@ -234,7 +234,7 @@ export function useGaiaNote(noteId: string | null) {
   return useQuery({
     queryKey: ["gaia", "note", noteId],
     queryFn: () =>
-      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[] }>(
+      apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[]; access?: "owner" | "edit" | "comment" | "view" }>(
         `${GAIA_BASE}/notes/${noteId}`,
       ),
     enabled: noteId !== null && noteId !== "",
@@ -1854,5 +1854,232 @@ export function useClipGaiaPage() {
         body: JSON.stringify(input),
       }),
     onSuccess: () => invalidate(),
+  });
+}
+
+// ── Module 7 — partage (C01–C04) ────────────────────────────────────────────
+
+export interface GaiaNoteShareInfo {
+  id: string;
+  permission: string;
+  user: { id: string; email: string; displayName: string };
+  createdAt: string;
+}
+
+export interface GaiaShareLinkInfo {
+  id: string;
+  prefix: string;
+  permission: string;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface GaiaNoteSharesData {
+  visibility: string;
+  publicSlug: string | null;
+  shares: GaiaNoteShareInfo[];
+  links: GaiaShareLinkInfo[];
+}
+
+export function useGaiaNoteShares(noteId: string | null) {
+  return useQuery({
+    queryKey: ["gaia", "notes", noteId, "shares"],
+    queryFn: () => apiFetch<GaiaNoteSharesData>(`${GAIA_BASE}/notes/${noteId}/shares`),
+    enabled: noteId !== null,
+  });
+}
+
+export function useShareGaiaNote(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { email: string; permission: string }) =>
+      apiFetch(`${GAIA_BASE}/notes/${noteId}/shares`, { method: "POST", body: JSON.stringify(input) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notes", noteId, "shares"] }),
+  });
+}
+
+export function useRevokeGaiaNoteShare(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (shareId: string) =>
+      apiFetch(`${GAIA_BASE}/notes/${noteId}/shares/${shareId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notes", noteId, "shares"] }),
+  });
+}
+
+export function useCreateGaiaShareLink(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { permission: string }) =>
+      apiFetch<{ id: string; token: string; path: string }>(`${GAIA_BASE}/notes/${noteId}/share-links`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notes", noteId, "shares"] }),
+  });
+}
+
+export function useRevokeGaiaShareLink(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (linkId: string) =>
+      apiFetch(`${GAIA_BASE}/notes/${noteId}/share-links/${linkId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notes", noteId, "shares"] }),
+  });
+}
+
+export function useSetGaiaNoteVisibility(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (visibility: string) =>
+      apiFetch<{ visibility: string; publicSlug: string | null }>(
+        `${GAIA_BASE}/notes/${noteId}/visibility`,
+        { method: "PATCH", body: JSON.stringify({ visibility }) },
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notes", noteId, "shares"] }),
+  });
+}
+
+export interface GaiaSharedNoteInfo {
+  noteId: string;
+  title: string;
+  updatedAt: string;
+  permission: string;
+  ownerName: string;
+  via: "share" | "workspace";
+  workspaceName?: string;
+}
+
+export function useGaiaSharedWithMe() {
+  return useQuery({
+    queryKey: ["gaia", "shared-with-me"],
+    queryFn: () =>
+      apiFetch<{ shared: GaiaSharedNoteInfo[]; workspace: GaiaSharedNoteInfo[] }>(
+        `${GAIA_BASE}/shared-with-me`,
+      ),
+  });
+}
+
+// ── Module 7 — notifications, activité, workspaces, confidentialité ─────────
+
+export interface GaiaNotificationInfo {
+  id: string;
+  kind: string;
+  payload: { noteId?: string; noteTitle?: string; actorName?: string; text?: string; workspaceName?: string; collectionName?: string };
+  readAt: string | null;
+  createdAt: string;
+}
+
+export function useGaiaNotifications() {
+  return useQuery({
+    queryKey: ["gaia", "notifications"],
+    queryFn: () => apiFetch<{ unread: number; notifications: GaiaNotificationInfo[] }>(`${GAIA_BASE}/notifications`),
+  });
+}
+
+export function useMarkGaiaNotificationsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiFetch(`${GAIA_BASE}/notifications/read`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notifications"] }),
+  });
+}
+
+export interface GaiaActivityInfo {
+  id: string;
+  action: string;
+  detail: string;
+  noteId: string | null;
+  actorName: string;
+  createdAt: string;
+}
+
+export function useGaiaActivity() {
+  return useQuery({
+    queryKey: ["gaia", "activity"],
+    queryFn: () => apiFetch<{ activity: GaiaActivityInfo[] }>(`${GAIA_BASE}/activity`),
+  });
+}
+
+export interface GaiaWorkspaceInfo {
+  id: string;
+  name: string;
+  role: string;
+  members: Array<{ userId: string; role: string; email: string; displayName: string }>;
+  notes: Array<{ noteId: string; title: string; updatedAt: string }>;
+}
+
+export function useGaiaWorkspaces() {
+  return useQuery({
+    queryKey: ["gaia", "workspaces"],
+    queryFn: () => apiFetch<{ workspaces: GaiaWorkspaceInfo[] }>(`${GAIA_BASE}/workspaces`),
+  });
+}
+
+export function useCreateGaiaWorkspace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) =>
+      apiFetch(`${GAIA_BASE}/workspaces`, { method: "POST", body: JSON.stringify({ name }) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "workspaces"] }),
+  });
+}
+
+export function useInviteGaiaWorkspaceMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ workspaceId, email }: { workspaceId: string; email: string }) =>
+      apiFetch(`${GAIA_BASE}/workspaces/${workspaceId}/members`, {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "workspaces"] }),
+  });
+}
+
+export function useAddGaiaNoteToWorkspace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ workspaceId, noteId }: { workspaceId: string; noteId: string }) =>
+      apiFetch(`${GAIA_BASE}/workspaces/${workspaceId}/notes`, {
+        method: "POST",
+        body: JSON.stringify({ noteId }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["gaia", "workspaces"] });
+      queryClient.invalidateQueries({ queryKey: ["gaia", "shared-with-me"] });
+    },
+  });
+}
+
+export interface GaiaPrivacySettings {
+  allowPublicPages: boolean;
+  showEmailToCollaborators: boolean;
+  showActivity: boolean;
+}
+
+export function useGaiaPrivacySettings() {
+  return useQuery({
+    queryKey: ["gaia", "privacy"],
+    queryFn: () => apiFetch<{ settings: GaiaPrivacySettings }>(`${GAIA_BASE}/privacy`),
+  });
+}
+
+export function useUpdateGaiaPrivacySettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (settings: Partial<GaiaPrivacySettings>) =>
+      apiFetch(`${GAIA_BASE}/privacy`, { method: "PATCH", body: JSON.stringify(settings) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "privacy"] }),
+  });
+}
+
+export function useShareGaiaCollection() {
+  return useMutation({
+    mutationFn: ({ collectionId, email }: { collectionId: string; email: string }) =>
+      apiFetch(`${GAIA_BASE}/collections/${collectionId}/share`, {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }),
   });
 }

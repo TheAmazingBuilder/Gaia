@@ -1,5 +1,7 @@
 "use client";
 import { ImportButton } from "@/modules/notes/components/gaia-import";
+import { SharedWithMeSection } from "@/modules/sharing/components/gaia-shared-with-me";
+import { ActivitySection, NotificationsSection } from "@/modules/sharing/components/gaia-collab-sections";
 
 /**
  * Gaïa — tab panels: Overview, Folders, Templates, Trash, plus the compact
@@ -197,6 +199,10 @@ export function OverviewPanel({
           {t("gaia.overview.fromTemplate")}
         </Button>
       </div>
+
+      <SharedWithMeSection onOpenNote={onOpenNote} />
+      <NotificationsSection onOpenNote={onOpenNote} />
+      <ActivitySection onOpenNote={onOpenNote} />
 
       <div className="grid gap-4 xl:grid-cols-3">
         <section data-testid="gaia-recent-edited" className="rounded-xl border bg-card p-4 xl:col-span-2">

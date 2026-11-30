@@ -36,6 +36,7 @@ import {
   Trash2,
   Waypoints,
   X,
+  Share2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ import {
   useCreateGaiaCollection,
   useDeleteGaiaCollection,
   useGaiaCollections,
+  useShareGaiaCollection,
   useGaiaFolders,
   useGaiaKnowledgeTimeline,
   useGaiaMemoryGraph,
@@ -744,6 +746,7 @@ export function KnowledgePanel({
                 >
                   <Link2 className="size-3.5" aria-hidden="true" />
                 </button>
+                <ShareCollectionButton collectionId={collection.id} />
                 <button
                   type="button"
                   aria-label={t("gaia.collections.delete")}
@@ -909,5 +912,48 @@ export function KnowledgePanel({
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/** C10 : partage une collection avec un utilisateur (lecture). */
+function ShareCollectionButton({ collectionId }: { collectionId: string }) {
+  const t = useTranslations();
+  const share = useShareGaiaCollection();
+  const [open, setOpen] = React.useState(false);
+  const [email, setEmail] = React.useState("");
+  const [done, setDone] = React.useState(false);
+  if (!open) {
+    return (
+      <button
+        type="button"
+        aria-label={t("gaia.share.button")}
+        onClick={() => setOpen(true)}
+        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
+      >
+        <Share2 className="size-3.5" aria-hidden="true" />
+      </button>
+    );
+  }
+  return (
+    <span className="flex items-center gap-1">
+      <Input
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="person@example.com"
+        className="h-7 w-40 text-xs"
+      />
+      <Button
+        size="sm"
+        className="h-7 text-xs"
+        disabled={share.isPending || email.trim() === ""}
+        onClick={async () => {
+          await share.mutateAsync({ collectionId, email: email.trim() });
+          setDone(true);
+          setEmail("");
+        }}
+      >
+        {done ? "✓" : t("gaia.share.add")}
+      </Button>
+    </span>
   );
 }

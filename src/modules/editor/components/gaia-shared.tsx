@@ -72,6 +72,8 @@ export interface GaiaBlockComment {
   /** Optionnels côté serveur (schéma Zod) : aligné avec content.ts. */
   createdAt?: string;
   resolved?: boolean;
+  userId?: string;
+  parentId?: string;
 }
 
 export type GaiaCalloutTone = "info" | "tip" | "warn" | "risk";

@@ -566,13 +566,15 @@ export function CommentsPanel({
   t: GaiaT;
 }) {
   const [draft, setDraft] = React.useState("");
+  const [replyTo, setReplyTo] = React.useState<string | null>(null);
   const comments = block.comments ?? [];
   const openCount = comments.filter((c) => !c.resolved).length;
   const submit = () => {
     const text = draft.trim();
     if (text === "") return;
-    ops.addComment(block.id, text, authorName);
+    ops.addComment(block.id, text, authorName, replyTo ?? undefined);
     setDraft("");
+    setReplyTo(null);
   };
   return (
     <div data-testid="gaia-comments" className="mt-1.5 rounded-md border bg-muted/30 px-3 py-2">
@@ -588,7 +590,7 @@ export function CommentsPanel({
       {comments.length > 0 ? (
         <ul className="mt-2 space-y-2">
           {comments.map((c) => (
-            <li key={c.id} className={c.resolved ? "opacity-55" : ""}>
+            <li key={c.id} className={`${c.resolved ? "opacity-55" : ""} ${c.parentId ? "ml-6" : ""}`}>
               <div className="flex items-start gap-2">
                 <button
                   type="button"
@@ -611,6 +613,13 @@ export function CommentsPanel({
                     </span>
                   </p>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px]">{c.text}</p>
+                  <button
+                    type="button"
+                    onClick={() => setReplyTo(c.id)}
+                    className="mt-0.5 text-[11px] text-muted-foreground underline hover:text-foreground"
+                  >
+                    {t("gaia.blocks.replyComment")}
+                  </button>
                 </div>
                 <button
                   type="button"

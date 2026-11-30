@@ -531,3 +531,45 @@ ALTER TABLE mcp_server_configs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS mcp_server_configs_deny_direct_client_access ON mcp_server_configs;
 CREATE POLICY mcp_server_configs_deny_direct_client_access ON mcp_server_configs
   AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+
+-- Module 7 — collaboration & partage.
+ALTER TABLE note_shares ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS note_shares_deny_direct_client_access ON note_shares;
+CREATE POLICY note_shares_deny_direct_client_access ON note_shares
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE note_share_links ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS note_share_links_deny_direct_client_access ON note_share_links;
+CREATE POLICY note_share_links_deny_direct_client_access ON note_share_links
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE gaia_workspaces ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gaia_workspaces_deny_direct_client_access ON gaia_workspaces;
+CREATE POLICY gaia_workspaces_deny_direct_client_access ON gaia_workspaces
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE workspace_members ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS workspace_members_deny_direct_client_access ON workspace_members;
+CREATE POLICY workspace_members_deny_direct_client_access ON workspace_members
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE workspace_notes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS workspace_notes_deny_direct_client_access ON workspace_notes;
+CREATE POLICY workspace_notes_deny_direct_client_access ON workspace_notes
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE collection_shares ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS collection_shares_deny_direct_client_access ON collection_shares;
+CREATE POLICY collection_shares_deny_direct_client_access ON collection_shares
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS notifications_deny_direct_client_access ON notifications;
+CREATE POLICY notifications_deny_direct_client_access ON notifications
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE activity_logs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS activity_logs_deny_direct_client_access ON activity_logs;
+CREATE POLICY activity_logs_deny_direct_client_access ON activity_logs
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);

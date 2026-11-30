@@ -79,6 +79,10 @@ export const gaiaBlockCommentInputSchema = z.object({
   text: z.string().min(1).max(2_000),
   createdAt: z.string().max(40).optional(),
   resolved: z.boolean().optional(),
+  /** Module 7 : identité de l'auteur (estampillée côté serveur). */
+  userId: z.string().max(64).optional(),
+  /** Module 7 : fil de discussion (réponse à un commentaire). */
+  parentId: z.string().max(64).optional(),
 });
 
 export type GaiaBlockComment = z.infer<typeof gaiaBlockCommentInputSchema>;
