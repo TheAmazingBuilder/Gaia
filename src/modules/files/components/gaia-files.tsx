@@ -12,6 +12,7 @@
 import * as React from "react";
 import {
   ChevronLeft,
+  ChevronRight,
   Download,
   File as FileIcon,
   FileAudio,
@@ -20,6 +21,7 @@ import {
   FileVideo,
   Folder,
   History,
+  Image as ImageIcon,
   LayoutGrid,
   Link2,
   List,
@@ -703,6 +705,99 @@ function FileDetail({
 
 // ── Gestionnaire de fichiers (F03) ─────────────────────────────────────────
 
+/**
+ * Visionneuse plein écran de la galerie (F07) : image centrée, navigation
+ * précédent/suivant (boutons + flèches clavier), Échap pour fermer, accès
+ * direct au détail du fichier.
+ */
+function ImageLightbox({
+  images,
+  index,
+  onIndexChange,
+  onClose,
+  onOpenDetails,
+  t,
+}: {
+  images: GaiaFileDTO[];
+  index: number;
+  onIndexChange: (index: number) => void;
+  onClose: () => void;
+  onOpenDetails: (id: string) => void;
+  t: GaiaT;
+}) {
+  const file = images[index];
+
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft" && index > 0) onIndexChange(index - 1);
+      if (e.key === "ArrowRight" && index < images.length - 1) onIndexChange(index + 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [index, images.length, onClose, onIndexChange]);
+
+  if (!file) return null;
+
+  const navButton =
+    "flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30";
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={file.name}
+      className="fixed inset-0 z-50 flex flex-col bg-black/90"
+      onClick={onClose}
+    >
+      <div className="flex items-center gap-3 px-4 py-3" onClick={(e) => e.stopPropagation()}>
+        <p className="min-w-0 flex-1 truncate text-sm font-medium text-white">{file.name}</p>
+        <span className="shrink-0 text-xs text-white/70">
+          {t("gaia.files.imageCounter").replace("{index}", String(index + 1)).replace("{total}", String(images.length))}
+        </span>
+        <button
+          type="button"
+          onClick={() => onOpenDetails(file.id)}
+          className="shrink-0 rounded-md bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/20"
+        >
+          {t("gaia.files.details")}
+        </button>
+        <button type="button" aria-label={t("common.close")} title={t("common.close")} onClick={onClose} className={navButton}>
+          <X className="size-5" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="flex min-h-0 flex-1 items-center gap-3 px-4 pb-6" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          aria-label={t("gaia.files.prevImage")}
+          title={t("gaia.files.prevImage")}
+          disabled={index === 0}
+          onClick={() => onIndexChange(index - 1)}
+          className={navButton}
+        >
+          <ChevronLeft className="size-5" aria-hidden="true" />
+        </button>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={gaiaFileDownloadUrl(file.id)}
+          alt={file.name}
+          className="mx-auto max-h-full min-w-0 flex-1 rounded-md object-contain"
+        />
+        <button
+          type="button"
+          aria-label={t("gaia.files.nextImage")}
+          title={t("gaia.files.nextImage")}
+          disabled={index === images.length - 1}
+          onClick={() => onIndexChange(index + 1)}
+          className={navButton}
+        >
+          <ChevronRight className="size-5" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void }) {
   const { toast } = useToast();
   const t = useTranslations();
@@ -712,8 +807,9 @@ export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void })
   const [kind, setKind] = React.useState<GaiaFileKind | "">("");
   const [folderId, setFolderId] = React.useState("");
   const [sort, setSort] = React.useState<"newest" | "name" | "size">("newest");
-  const [view, setView] = React.useState<"grid" | "list">("grid");
+  const [view, setView] = React.useState<"grid" | "list" | "gallery">("grid");
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
   const [dragOver, setDragOver] = React.useState(false);
   const [uploadingCount, setUploadingCount] = React.useState(0);
   const fileRef = React.useRef<HTMLInputElement>(null);
@@ -734,6 +830,7 @@ export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void })
     sort,
   });
   const files = filesQuery.data?.files ?? [];
+  const galleryImages = files.filter((f) => f.kind === "image");
 
   const handleUpload = async (picked: FileList | File[]) => {
     const list = Array.from(picked);
@@ -859,6 +956,15 @@ export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void })
             >
               <List className="size-4" aria-hidden="true" />
             </button>
+            <button
+              type="button"
+              aria-label={tr("gaia.files.galleryView")}
+              title={tr("gaia.files.galleryView")}
+              onClick={() => setView("gallery")}
+              className={`p-2 ${view === "gallery" ? "bg-muted text-foreground" : "text-muted-foreground"}`}
+            >
+              <ImageIcon className="size-4" aria-hidden="true" />
+            </button>
           </span>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -876,6 +982,36 @@ export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void })
           <p className="text-sm font-medium">{tr("gaia.files.empty")}</p>
           <p className="max-w-sm text-xs text-muted-foreground">{tr("gaia.files.emptyBody")}</p>
         </div>
+      ) : view === "gallery" ? (
+        galleryImages.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
+            <ImageIcon className="size-8 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm font-medium">{tr("gaia.files.galleryEmpty")}</p>
+            <p className="max-w-sm text-xs text-muted-foreground">{tr("gaia.files.galleryEmptyBody")}</p>
+          </div>
+        ) : (
+          <div className="columns-2 gap-3 sm:columns-3 xl:columns-4">
+            {galleryImages.map((f, i) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setLightboxIndex(i)}
+                className="group mb-3 block w-full break-inside-avoid overflow-hidden rounded-lg border bg-card text-left hover:border-brand-cyan/50"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={gaiaFileDownloadUrl(f.id)} alt={f.name} className="w-full object-cover" loading="lazy" />
+                <div className="p-2.5">
+                  <p className="truncate text-sm font-medium">{f.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatFileSize(f.size)}
+                    {f.folderName ? ` · ${f.folderName}` : ""}
+                    {f.noteCount > 0 ? ` · ${f.noteCount} ${tr("gaia.files.notesShort")}` : ""}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )
       ) : view === "grid" ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {files.map((f) => (
@@ -929,6 +1065,19 @@ export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void })
           ))}
         </ul>
       )}
+      {lightboxIndex !== null ? (
+        <ImageLightbox
+          images={galleryImages}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onOpenDetails={(id) => {
+            setLightboxIndex(null);
+            setSelectedId(id);
+          }}
+          t={tr}
+        />
+      ) : null}
     </div>
   );
 }
