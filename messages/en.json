@@ -1125,7 +1125,9 @@
       "privacyHint": "Control what sharing features are available on your account.",
       "allowPublicPages": "Allow public pages",
       "showEmailToCollaborators": "Show my email to collaborators",
-      "showActivity": "Show my activity to collaborators"
+      "showActivity": "Show my activity to collaborators",
+      "loadMore": "Load more",
+      "noNotifications": "No notifications yet."
     },
     "appearance": {
       "title": "Appearance & workspace",

@@ -1969,7 +1969,20 @@ export interface GaiaNotificationInfo {
 export function useGaiaNotifications() {
   return useQuery({
     queryKey: ["gaia", "notifications"],
-    queryFn: () => apiFetch<{ unread: number; notifications: GaiaNotificationInfo[] }>(`${GAIA_BASE}/notifications`),
+    queryFn: () =>
+      apiFetch<{ unread: number; nextBefore: string | null; notifications: GaiaNotificationInfo[] }>(
+        `${GAIA_BASE}/notifications`,
+      ),
+    // UX11 : le compteur non-lus se rafraîchit périodiquement.
+    refetchInterval: 60_000,
+  });
+}
+
+export function useMarkGaiaNotificationRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch(`${GAIA_BASE}/notifications/${id}/read`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notifications"] }),
   });
 }
 

@@ -16,6 +16,22 @@ import {
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 
+/** Libellé humain d'une notification (partagé section Overview + cloche UX11). */
+export function notificationLabel(
+  item: { kind: string; payload: Record<string, string | undefined> },
+  tr: GaiaT,
+): string {
+  return item.kind === "note.shared"
+    ? `${item.payload.actorName ?? ""} ${tr("gaia.collab.sharedNote")} « ${item.payload.noteTitle ?? ""} »`
+    : item.kind === "mention"
+      ? `${item.payload.actorName ?? ""} ${tr("gaia.collab.mentionedYou")} « ${item.payload.noteTitle ?? ""} »`
+      : item.kind === "workspace.invited"
+        ? `${tr("gaia.collab.invitedWorkspace")} « ${item.payload.workspaceName ?? ""} »`
+        : item.kind === "collection.shared"
+          ? `${tr("gaia.collab.sharedCollection")} « ${item.payload.collectionName ?? ""} »`
+          : `${item.payload.actorName ?? ""} ${tr("gaia.collab.commented")} « ${item.payload.noteTitle ?? ""} »`;
+}
+
 export function NotificationsSection({ onOpenNote }: { onOpenNote: (noteId: string) => void }) {
   const t = useTranslations();
   const tr: GaiaT = (key) => t(key);
@@ -43,16 +59,7 @@ export function NotificationsSection({ onOpenNote }: { onOpenNote: (noteId: stri
       </div>
       <ul className="space-y-1">
         {items.slice(0, 10).map((item) => {
-          const label =
-            item.kind === "note.shared"
-              ? `${item.payload.actorName ?? ""} ${tr("gaia.collab.sharedNote")} « ${item.payload.noteTitle ?? ""} »`
-              : item.kind === "mention"
-                ? `${item.payload.actorName ?? ""} ${tr("gaia.collab.mentionedYou")} « ${item.payload.noteTitle ?? ""} »`
-                : item.kind === "workspace.invited"
-                  ? `${tr("gaia.collab.invitedWorkspace")} « ${item.payload.workspaceName ?? ""} »`
-                  : item.kind === "collection.shared"
-                    ? `${tr("gaia.collab.sharedCollection")} « ${item.payload.collectionName ?? ""} »`
-                    : `${item.payload.actorName ?? ""} ${tr("gaia.collab.commented")} « ${item.payload.noteTitle ?? ""} »`;
+          const label = notificationLabel(item, tr);
           return (
             <li key={item.id}>
               <button
