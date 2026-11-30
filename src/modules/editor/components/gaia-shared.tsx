@@ -303,6 +303,7 @@ export type GaiaTab =
   | "knowledge"
   | "canvas"
   | "inbox"
+  | "productivity"
   | "files";
 
 export interface GaiaNotesParams {

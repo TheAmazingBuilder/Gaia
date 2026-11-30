@@ -18,6 +18,7 @@ import {
   Inbox,
   LayoutDashboard,
   LayoutGrid,
+  ListTodo,
   NotebookText,
   Search,
   Share2,
@@ -58,6 +59,7 @@ import { KnowledgePanel } from "@/modules/knowledge/components/gaia-knowledge";
 import { CanvasPanel } from "@/modules/editor/components/gaia-canvas";
 import { InboxPanel } from "@/modules/notes/components/gaia-inbox";
 import { FilesPanel } from "@/modules/files/components/gaia-files";
+import { ProductivityPanel } from "@/modules/productivity/components/gaia-productivity";
 import { GaiaEditor } from "@/modules/editor/components/gaia-editor";
 
 const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
@@ -69,6 +71,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "knowledge", icon: Waypoints },
   { id: "canvas", icon: LayoutGrid },
   { id: "inbox", icon: Inbox },
+  { id: "productivity", icon: ListTodo },
   { id: "files", icon: Files },
   { id: "folders", icon: Folder },
   { id: "favorites", icon: Star },
@@ -76,7 +79,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "trash", icon: Trash2 },
 ];
 
-const VALID_TABS: GaiaTab[] = ["overview", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "files", "folders", "favorites", "templates", "trash"];
+const VALID_TABS: GaiaTab[] = ["overview", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash"];
 const VALID_VIEWS: GaiaNotesView[] = ["all", "favorites", "trash", "folder", "tag"];
 
 export function GaiaView() {
@@ -356,6 +359,7 @@ export function GaiaView() {
             ) : null}
             {activeTab === "canvas" ? <CanvasPanel onOpenNote={openNote} /> : null}
             {activeTab === "inbox" ? <InboxPanel onOpenNote={openNote} /> : null}
+            {activeTab === "productivity" ? <ProductivityPanel onOpenNote={openNote} /> : null}
             {activeTab === "files" ? <FilesPanel onOpenNote={openNote} /> : null}
             {activeTab === "folders" ? (
               <div className="space-y-4">

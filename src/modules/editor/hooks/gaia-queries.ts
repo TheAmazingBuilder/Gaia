@@ -1220,6 +1220,254 @@ export function useDetachGaiaFile() {
   });
 }
 
+// ── Module 6 : productivité (tâches, habitudes, objectifs, signets) ────────
+
+export interface GaiaTask {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  dueAt: string | null;
+  recurrence: string;
+  noteId: string | null;
+  position: number;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GaiaHabit {
+  id: string;
+  name: string;
+  icon: string | null;
+  checkedDates: string[];
+  currentStreak: number;
+  bestStreak: number;
+  createdAt: string;
+}
+
+export interface GaiaGoal {
+  id: string;
+  title: string;
+  description: string;
+  target: number | null;
+  progress: number;
+  unit: string;
+  deadline: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GaiaBookmark {
+  id: string;
+  url: string;
+  title: string;
+  description: string;
+  kind: string;
+  readAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GaiaProductivityStats {
+  tasks: {
+    total: number;
+    done: number;
+    open: number;
+    overdue: number;
+    dueToday: number;
+    completedThisWeek: number;
+    completionRate: number;
+  };
+  habits: { total: number; checkedToday: number };
+  goals: { active: number; done: number };
+  reading: { toRead: number; read: number };
+}
+
+export function useGaiaTasks() {
+  return useQuery({
+    queryKey: ["gaia", "tasks"],
+    queryFn: () => apiFetch<{ tasks: GaiaTask[] }>(`${GAIA_BASE}/tasks`),
+  });
+}
+
+export function useCreateGaiaTask() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: {
+      title: string;
+      description?: string;
+      status?: string;
+      priority?: string;
+      dueAt?: string | null;
+      recurrence?: string;
+      noteId?: string | null;
+    }) =>
+      apiFetch<{ task: GaiaTask }>(`${GAIA_BASE}/tasks`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useUpdateGaiaTask() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({ taskId, ...patch }: { taskId: string } & Record<string, unknown>) =>
+      apiFetch<{ task: GaiaTask; nextOccurrence: GaiaTask | null }>(
+        `${GAIA_BASE}/tasks/${taskId}`,
+        { method: "PATCH", body: JSON.stringify(patch) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaTask() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (taskId: string) =>
+      apiFetch<{ ok: boolean }>(`${GAIA_BASE}/tasks/${taskId}`, { method: "DELETE" }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useGaiaHabits() {
+  return useQuery({
+    queryKey: ["gaia", "habits"],
+    queryFn: () => apiFetch<{ habits: GaiaHabit[] }>(`${GAIA_BASE}/habits`),
+  });
+}
+
+export function useCreateGaiaHabit() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: { name: string; icon?: string | null }) =>
+      apiFetch<{ habit: GaiaHabit }>(`${GAIA_BASE}/habits`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaHabit() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (habitId: string) =>
+      apiFetch<{ ok: boolean }>(`${GAIA_BASE}/habits/${habitId}`, { method: "DELETE" }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useSetGaiaHabitCheck() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({ habitId, date, checked }: { habitId: string; date: string; checked: boolean }) =>
+      apiFetch<{ habit: GaiaHabit | null }>(`${GAIA_BASE}/habits/${habitId}/check`, {
+        method: "POST",
+        body: JSON.stringify({ date, checked }),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useGaiaGoals() {
+  return useQuery({
+    queryKey: ["gaia", "goals"],
+    queryFn: () => apiFetch<{ goals: GaiaGoal[] }>(`${GAIA_BASE}/goals`),
+  });
+}
+
+export function useCreateGaiaGoal() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: {
+      title: string;
+      description?: string;
+      target?: number | null;
+      progress?: number;
+      unit?: string;
+      deadline?: string | null;
+    }) =>
+      apiFetch<{ goal: GaiaGoal }>(`${GAIA_BASE}/goals`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useUpdateGaiaGoal() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({ goalId, ...patch }: { goalId: string } & Record<string, unknown>) =>
+      apiFetch<{ goal: GaiaGoal }>(`${GAIA_BASE}/goals/${goalId}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaGoal() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (goalId: string) =>
+      apiFetch<{ ok: boolean }>(`${GAIA_BASE}/goals/${goalId}`, { method: "DELETE" }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useGaiaBookmarks() {
+  return useQuery({
+    queryKey: ["gaia", "bookmarks"],
+    queryFn: () => apiFetch<{ bookmarks: GaiaBookmark[] }>(`${GAIA_BASE}/bookmarks`),
+  });
+}
+
+export function useCreateGaiaBookmark() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: { url: string; title?: string; description?: string; kind?: string }) =>
+      apiFetch<{ bookmark: GaiaBookmark }>(`${GAIA_BASE}/bookmarks`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useUpdateGaiaBookmark() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({ bookmarkId, ...patch }: { bookmarkId: string } & Record<string, unknown>) =>
+      apiFetch<{ bookmark: GaiaBookmark }>(`${GAIA_BASE}/bookmarks/${bookmarkId}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaBookmark() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (bookmarkId: string) =>
+      apiFetch<{ ok: boolean }>(`${GAIA_BASE}/bookmarks/${bookmarkId}`, { method: "DELETE" }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useGaiaProductivityStats() {
+  return useQuery({
+    queryKey: ["gaia", "productivity", "stats"],
+    queryFn: () => apiFetch<GaiaProductivityStats>(`${GAIA_BASE}/productivity/stats`),
+  });
+}
+
 export function useGaiaFileNotes(fileId: string | null) {
   return useQuery({
     queryKey: ["gaia", "files", fileId, "notes"],
