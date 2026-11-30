@@ -17,6 +17,17 @@ function colLetterToIndex(letters: string): number {
   return n - 1;
 }
 
+function colIndexToLetters(index: number): string {
+  let value = index + 1;
+  let letters = "";
+  while (value > 0) {
+    const remainder = (value - 1) % 26;
+    letters = String.fromCharCode(65 + remainder) + letters;
+    value = Math.floor((value - 1) / 26);
+  }
+  return letters;
+}
+
 function cellValue(rows: string[][], ref: string, seen: Set<string>): number {
   const m = /^([A-Z]+)(\d+)$/.exec(ref.toUpperCase());
   if (!m) return 0;
@@ -52,7 +63,7 @@ function rangeValues(rows: string[][], range: string, seen: Set<string>): number
       const raw = rows[r]?.[c] ?? "";
       if (raw.trim() === "") continue;
       if (raw.trim().startsWith("=")) {
-        out.push(cellValue(rows, `${String.fromCharCode(65 + (c % 26))}${r + 1}`, seen));
+        out.push(cellValue(rows, `${colIndexToLetters(c)}${r + 1}`, seen));
       } else {
         const num = Number(raw);
         if (Number.isFinite(num)) out.push(num);
