@@ -234,7 +234,15 @@ export function moveBlockDeep(
   const loc = findBlockLocation(blocks, id);
   if (!loc) return blocks;
   const block = findBlock(blocks, id);
-  if (!block) return blocks;
+  if (!block || getList(blocks, targetListId) === null) return blocks;
+
+  // Moving into the block itself or one of its descendants would remove the
+  // destination together with the source. Reject it before changing the tree.
+  const childTarget = /^children:(.+)$/.exec(targetListId);
+  const columnTarget = /^columns:(.+):(\\d+)$/.exec(targetListId);
+  const targetOwnerId = childTarget?.[1] ?? columnTarget?.[1];
+  if (targetOwnerId && findBlock([block], targetOwnerId)) return blocks;
+
   const without = removeBlockDeep(blocks, id).blocks;
   let index = targetIndex;
   if (loc.listId === targetListId && loc.index < targetIndex) index -= 1;
