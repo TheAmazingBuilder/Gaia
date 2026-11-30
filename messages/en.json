@@ -1263,6 +1263,13 @@
       "skipToContent": "Skip to content",
       "tagline": "Your personal knowledge workspace",
       "signOut": "Sign out"
+    },
+    "datePicker": {
+      "placeholder": "Pick a date",
+      "clear": "Clear",
+      "today": "Today",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month"
     }
   },
   "common": {

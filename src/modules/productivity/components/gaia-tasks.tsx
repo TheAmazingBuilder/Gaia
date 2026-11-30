@@ -21,6 +21,7 @@ import {
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -216,12 +217,11 @@ export function TasksPanel() {
             ))}
           </SelectContent>
         </Select>
-        <Input
-          type="date"
+        <DatePicker
           value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
-          aria-label={tr("gaia.tasks.dueDate")}
-          className="h-9 w-auto text-xs"
+          onChange={setDueDate}
+          ariaLabel={tr("gaia.tasks.dueDate")}
+          className="h-9 text-xs"
         />
         <Select value={recurrence} onValueChange={(v) => setRecurrence(v)}>
           <SelectTrigger className="text-xs" aria-label={tr("gaia.tasks.recurrenceLabel")}>

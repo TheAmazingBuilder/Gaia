@@ -12,6 +12,7 @@ import { Check, Minus, Plus, Target, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { useToast } from "@/hooks/use-toast";
 import {
   gaiaErrorMessage,
@@ -86,12 +87,11 @@ export function GoalsPanel() {
           aria-label={tr("gaia.goals.unit")}
           className="w-24"
         />
-        <Input
-          type="date"
+        <DatePicker
           value={deadline}
-          onChange={(e) => setDeadline(e.target.value)}
-          aria-label={tr("gaia.goals.deadline")}
-          className="h-9 w-auto text-xs"
+          onChange={setDeadline}
+          ariaLabel={tr("gaia.goals.deadline")}
+          className="h-9 text-xs"
         />
         <Button type="button" size="sm" onClick={submitCreate} disabled={title.trim() === ""}>
           <Plus className="size-4" aria-hidden="true" /> {tr("gaia.goals.add")}

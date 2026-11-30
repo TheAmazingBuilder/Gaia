@@ -665,3 +665,14 @@ body {
     margin: 8mm;
   }
 }
+
+/* Harmonisation : pas de flèches natives sur les champs nombre. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

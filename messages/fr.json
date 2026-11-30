@@ -1263,6 +1263,13 @@
       "skipToContent": "Aller au contenu",
       "tagline": "Votre espace de connaissances personnel",
       "signOut": "Se déconnecter"
+    },
+    "datePicker": {
+      "placeholder": "Choisir une date",
+      "clear": "Effacer",
+      "today": "Aujourd'hui",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant"
     }
   },
   "common": {
