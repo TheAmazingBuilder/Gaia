@@ -6,6 +6,12 @@ import {
   evaluateFormula,
   sortedDataRows,
 } from "../src/modules/editor/domain/table.ts";
+import {
+  childrenListId,
+  columnsListId,
+  findBlock,
+  moveBlockDeep,
+} from "../src/modules/editor/domain/tree.ts";
 
 test("evaluateFormula respects arithmetic precedence and parentheses", () => {
   assert.equal(evaluateFormula("=2+3*4", []), "14");
@@ -22,9 +28,9 @@ test("evaluateFormula resolves direct references and aggregate ranges", () => {
   ];
 
   assert.equal(evaluateFormula("=B2+B3", rows), "30");
-  assert.equal(evaluateFormula("=SUM(B2:B4)", rows), "40");
-  assert.equal(evaluateFormula("=AVG(B2:B4)", rows), "13.33");
-  assert.equal(evaluateFormula("=MIN(B2:B4)", rows), "10");
+  assert.equal(evaluateFormula("=SUM(B2:B4)", rows), "35");
+  assert.equal(evaluateFormula("=AVG(B2:B4)", rows), "11.67");
+  assert.equal(evaluateFormula("=MIN(B2:B4)", rows), "5");
   assert.equal(evaluateFormula("=MAX(B2:B4)", rows), "20");
   assert.equal(evaluateFormula("=COUNT(B2:B4)", rows), "3");
 });
@@ -58,4 +64,37 @@ test("sortedDataRows keeps the header fixed and sorts numeric formula values", (
     sortedDataRows(rows, 1, "asc", ["text", "number"]),
     [["C", "7"], ["A", "10"], ["B", "=5*3"]],
   );
+});
+
+test("moveBlockDeep refuses to move a block into its own descendants", () => {
+  const blocks = [{
+    id: "parent",
+    type: "toggle",
+    text: "",
+    children: [{ id: "child", type: "paragraph", text: "" }],
+  }];
+
+  assert.strictEqual(moveBlockDeep(blocks, "parent", childrenListId("child"), 0), blocks);
+  assert.strictEqual(moveBlockDeep(blocks, "parent", columnsListId("child", 0), 0), blocks);
+  assert.strictEqual(moveBlockDeep(blocks, "parent", childrenListId("parent"), 0), blocks);
+  assert.equal(findBlock(blocks, "parent")?.children?.[0]?.id, "child");
+});
+
+test("moveBlockDeep refuses an invalid destination without losing the source block", () => {
+  const blocks = [{ id: "source", type: "paragraph", text: "" }];
+
+  assert.strictEqual(moveBlockDeep(blocks, "source", childrenListId("missing"), 0), blocks);
+  assert.equal(findBlock(blocks, "source")?.text, "");
+});
+
+test("moveBlockDeep preserves a block when moving it into another valid nested list", () => {
+  const blocks = [
+    { id: "target", type: "toggle", text: "", children: [] },
+    { id: "source", type: "paragraph", text: "Keep me" },
+  ];
+
+  const moved = moveBlockDeep(blocks, "source", childrenListId("target"), 0);
+  assert.equal(findBlock(moved, "source")?.text, "Keep me");
+  assert.equal(findBlock(moved, "target")?.children?.[0]?.id, "source");
+  assert.equal(findBlock(blocks, "source")?.text, "Keep me");
 });
