@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/shared/database/client";
 import { verifyPassword, hashPassword } from "@/shared/auth/password";
 import { loginSchema, zodFieldErrors } from "@/shared/auth/validators";
-import { clientIpFromRequest, rateLimit } from "@/shared/http/rate-limit";
+import { clientIpFromRequest, rateLimitDetailed } from "@/shared/http/rate-limit";
+import { rateLimitedResponse } from "@/shared/http/api";
 import { createSession, toSessionPayload } from "@/shared/auth/session";
 
 /** Precomputed hash so a missing account costs the same as a wrong password. */
@@ -34,18 +35,13 @@ export async function POST(req: Request) {
     const { email, password } = parsed.data;
 
     const clientIp = clientIpFromRequest(req) ?? "unknown";
-    const [emailAllowed, ipAllowed] = await Promise.all([
-      rateLimit(`login:email:${email}`, 10, 5 * 60 * 1000),
-      rateLimit(`login:ip:${clientIp}`, 30, 15 * 60 * 1000),
+    const [emailLimit, ipLimit] = await Promise.all([
+      rateLimitDetailed(`login:email:${email}`, 10, 5 * 60 * 1000),
+      rateLimitDetailed(`login:ip:${clientIp}`, 30, 15 * 60 * 1000),
     ]);
-    if (!emailAllowed || !ipAllowed) {
-      return NextResponse.json(
-        {
-          error: "RATE_LIMITED",
-          message: "Too many attempts. Please try again in a few minutes.",
-        },
-        { status: 429 },
-      );
+    if (!emailLimit.allowed || !ipLimit.allowed) {
+      const blocking = !emailLimit.allowed ? emailLimit : ipLimit;
+      return rateLimitedResponse(blocking, "Too many attempts. Please try again in a few minutes.");
     }
 
     const user = await db.user.findUnique({ where: { email } });

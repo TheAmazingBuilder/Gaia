@@ -10,6 +10,7 @@
  */
 import { NextResponse } from "next/server";
 import { UnauthorizedError } from "@/shared/auth/session";
+import type { RateLimitInfo } from "@/shared/http/rate-limit";
 
 export function apiError(error: unknown, route: string): NextResponse {
   if (error instanceof UnauthorizedError) {
@@ -22,5 +23,19 @@ export function apiError(error: unknown, route: string): NextResponse {
   return NextResponse.json(
     { error: "INTERNAL", message: "An error occurred. Please try again." },
     { status: 500 },
+  );
+}
+
+/** 429 envelope with Retry-After / X-RateLimit headers from the shared limiter. */
+export function rateLimitedResponse(info: RateLimitInfo, message: string): NextResponse {
+  return NextResponse.json(
+    { error: "RATE_LIMITED", message },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(info.retryAfterSeconds),
+        "X-RateLimit-Remaining": String(info.remaining),
+      },
+    },
   );
 }
