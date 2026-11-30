@@ -292,6 +292,7 @@ export type GaiaNotesView = "all" | "favorites" | "trash" | "folder" | "tag";
 
 export type GaiaTab =
   | "overview"
+  | "search"
   | "notes"
   | "folders"
   | "favorites"

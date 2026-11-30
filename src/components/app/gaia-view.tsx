@@ -19,6 +19,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   NotebookText,
+  Search,
   Share2,
   Star,
   Trash2,
@@ -45,6 +46,7 @@ import {
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 import { NotesBrowser } from "@/modules/notes/components/gaia-notes";
+import { SearchPanel } from "@/modules/notes/components/gaia-search";
 import { GaiaMark, GaiaWordmark } from "@/components/app/gaia-logo";
 import { FoldersPanel, OverviewPanel, TagsPanel, TemplatesPanel, TrashPanel } from "@/modules/notes/components/gaia-panels";
 import { MemoryPanel } from "@/modules/knowledge/components/gaia-memory";
@@ -57,6 +59,7 @@ import { GaiaEditor } from "@/modules/editor/components/gaia-editor";
 
 const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "overview", icon: LayoutDashboard },
+  { id: "search", icon: Search },
   { id: "notes", icon: FileText },
   { id: "memory", icon: Brain },
   { id: "graph", icon: Share2 },
@@ -70,7 +73,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "trash", icon: Trash2 },
 ];
 
-const VALID_TABS: GaiaTab[] = ["overview", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "files", "folders", "favorites", "templates", "trash"];
+const VALID_TABS: GaiaTab[] = ["overview", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "files", "folders", "favorites", "templates", "trash"];
 const VALID_VIEWS: GaiaNotesView[] = ["all", "favorites", "trash", "folder", "tag"];
 
 export function GaiaView() {
@@ -290,6 +293,9 @@ export function GaiaView() {
                 onOpenNote={openNote}
                 onCreateNote={handleCreateNote}
               />
+            ) : null}
+            {activeTab === "search" ? (
+              <SearchPanel onOpenNote={openNote} onGoTab={(tab) => onGoTab(tab)} />
             ) : null}
             {activeTab === "notes" ? (
               <NotesBrowser

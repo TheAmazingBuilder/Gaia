@@ -43,6 +43,7 @@
     "view": {
       "tabs": {
         "overview": "Overview",
+        "search": "Search",
         "notes": "My Notes",
         "folders": "Folders",
         "favorites": "Favorites",
@@ -142,6 +143,17 @@
       "purgeBodySingle": "This permanently removes the note, its blocks and its version history. This cannot be undone.",
       "purgeBodyCountPrefix": "This permanently removes",
       "purgeBodyCountSuffix": "with their version history. This cannot be undone."
+    },
+    "search": {
+      "placeholder": "Search notes and files…",
+      "loading": "Searching…",
+      "emptyTitle": "Search everything in Gaïa",
+      "emptyBody": "Type to search across your notes (titles, content, tags) and your files (names and extracted text).",
+      "notesSection": "Notes",
+      "filesSection": "Files",
+      "resultCount": "{count} result(s)",
+      "noResults": "No results.",
+      "loadMore": "Load more"
     },
     "notes": {
       "searchPlaceholder": "Search notes, content, tags…",

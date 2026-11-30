@@ -207,6 +207,29 @@ export function useGaiaNotes(params: GaiaNotesParams) {
   });
 }
 
+export interface GaiaSearchResult extends GaiaNoteRow {
+  snippet: string;
+}
+
+export interface GaiaSearchResponse {
+  results: GaiaSearchResult[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** Recherche plein texte paginée (S01) — moteur PostgreSQL du LOT C5. */
+export function useGaiaSearch(q: string, page: number) {
+  return useQuery({
+    queryKey: ["gaia", "search", q, page],
+    queryFn: () =>
+      apiFetch<GaiaSearchResponse>(
+        `${GAIA_BASE}/search?q=${encodeURIComponent(q)}&page=${page}`,
+      ),
+    enabled: q.trim() !== "",
+  });
+}
+
 export function useGaiaNote(noteId: string | null) {
   return useQuery({
     queryKey: ["gaia", "note", noteId],
