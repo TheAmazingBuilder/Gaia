@@ -1,4 +1,4 @@
-import type { GaiaBlock } from "@/lib/gaia/content";
+import type { GaiaBlock } from "@/modules/editor/domain/block-schema";
 import type { MasteryLevel } from "@/modules/knowledge/domain/spaced-repetition";
 
 export type GaiaNotePropertyType = "text" | "number" | "date" | "checkbox" | "select";

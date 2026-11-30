@@ -4,7 +4,7 @@ import {
   noteDuplicateInputSchema,
 } from "@/modules/notes/schemas";
 import type { GaiaNoteResponse, GaiaNoteProperty } from "@/modules/notes/types";
-import type { GaiaBlock, GaiaBlockInput } from "@/lib/gaia/content";
+import type { GaiaBlock, GaiaBlockInput } from "@/modules/editor/domain/block-schema";
 import type { Note } from "@prisma/client";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
 

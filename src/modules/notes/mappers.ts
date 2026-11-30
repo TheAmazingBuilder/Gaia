@@ -4,14 +4,10 @@ import type {
   NoteRowInput,
   NoteTagMappingRecord,
 } from "@/modules/notes/types/list";
-import {
-  countOpenTodos,
-  countWords,
-  excerptOf,
-  flattenBlocks,
-  parseJsonBlocks,
-  parseJsonStringArray,
-} from "@/lib/gaia/content";
+import { countOpenTodos, countWords, excerptOf } from "@/modules/editor/domain/text";
+import { flattenBlocks } from "@/modules/editor/domain/tree";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
 import { resolveNoteRefs } from "@/modules/knowledge/repositories/refs";
 import { isMasteryLevel } from "@/modules/knowledge/domain/spaced-repetition";
 import { gaiaNotePropertySchema } from "@/modules/notes/schemas";

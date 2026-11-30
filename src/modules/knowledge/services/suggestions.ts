@@ -1,9 +1,7 @@
 import { loadLinkSuggestionCandidates } from "@/modules/knowledge/repositories/suggestions";
-import {
-  parseJsonBlocks,
-  parseJsonStringArray,
-  textOfBlocks,
-} from "@/lib/gaia/content";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
+import { textOfBlocks } from "@/modules/editor/domain/text";
 import { suggestLinks } from "@/modules/knowledge/domain/knowledge";
 import type { GaiaLinkSuggestion } from "@/modules/knowledge/types";
 import type { NoteRowInput } from "@/modules/notes/types/list";

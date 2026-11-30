@@ -6,7 +6,8 @@ import {
   markUserInboxItemConverted,
   setUserInboxItemDoneAt,
 } from "@/modules/knowledge/repositories/inbox";
-import { newBlockId, type GaiaBlock } from "@/lib/gaia/content";
+import { newBlockId } from "@/modules/editor/domain/block-ids";
+import type { GaiaBlock } from "@/modules/editor/domain/block-schema";
 import { inboxInputSchema } from "@/modules/knowledge/schemas";
 import type { GaiaInboxItemDTO } from "@/modules/knowledge/types";
 import type { GaiaNoteResponse } from "@/modules/notes/types";

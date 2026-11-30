@@ -5,10 +5,7 @@ import {
   instantiateTemplateCommand,
   listTemplatesQuery,
 } from "@/modules/notes/services/templates";
-import {
-  normalizeBlocks,
-  parseJsonBlocks,
-} from "@/lib/gaia/content";
+import { normalizeBlocks, parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
 import type {
   GaiaNoteResponse,
   GaiaTemplateDTO,

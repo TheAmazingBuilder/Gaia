@@ -1,9 +1,6 @@
-import {
-  flattenBlocks,
-  isSafeEmbedUrl,
-  isSafeImageSrc,
-  type GaiaBlock,
-} from "@/lib/gaia/content";
+import { flattenBlocks } from "@/modules/editor/domain/tree";
+import { isSafeEmbedUrl, isSafeImageSrc } from "@/modules/editor/domain/block-safety";
+import type { GaiaBlock } from "@/modules/editor/domain/block-schema";
 
 type ValidationError = (message: string) => Error;
 

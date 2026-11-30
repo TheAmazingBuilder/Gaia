@@ -7,13 +7,9 @@ import type { GaiaListQuery, GaiaNoteResponse, GaiaNoteRow } from "@/modules/not
 import { gaiaCollectionCriteriaSchema } from "@/modules/knowledge/schemas";
 import { findActiveNote, loadFolders, loadTags, loadSearchNotesQuery, updateNoteLastViewed } from "@/modules/notes/repositories/notes";
 import { parseJsonProperties, tagNamesOf, toRow, noteResponse } from "@/modules/notes/mappers";
-import {
-  excerptOf,
-  parseJsonBlocks,
-  parseJsonStringArray,
-  searchSnippet,
-  textOfBlocks,
-} from "@/lib/gaia/content";
+import { excerptOf, searchSnippet, textOfBlocks } from "@/modules/editor/domain/text";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
 import { notFound, validationError } from "@/shared/errors/gaia-error";
 
 const NOTE_NOT_FOUND = () => notFound("NOTE_NOT_FOUND", "Note not found.");

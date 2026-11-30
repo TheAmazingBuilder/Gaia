@@ -6,11 +6,9 @@ import {
   loadSmartCollectionNotes,
   updateUserSmartCollectionWithFolderLock,
 } from "@/modules/knowledge/repositories/collections";
-import {
-  parseJsonBlocks,
-  parseJsonStringArray,
-  textOfBlocks,
-} from "@/lib/gaia/content";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
+import { textOfBlocks } from "@/modules/editor/domain/text";
 import {
   buildTree,
   descendantIds,

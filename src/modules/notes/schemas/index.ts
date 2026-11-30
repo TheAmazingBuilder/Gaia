@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { gaiaBlocksInputSchema } from "@/lib/gaia/content";
+import { gaiaBlocksInputSchema } from "@/modules/editor/domain/block-schema";
 
 // Public schema retained for consumers that validate custom note properties.
 export const gaiaNotePropertySchema = z.object({

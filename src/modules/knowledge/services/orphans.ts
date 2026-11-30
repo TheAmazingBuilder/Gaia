@@ -1,5 +1,7 @@
 import { loadOrphanDetectionNotes } from "@/modules/knowledge/repositories/orphans";
-import { flattenBlocks, parseJsonBlocks, parseJsonStringArray } from "@/lib/gaia/content";
+import { flattenBlocks } from "@/modules/editor/domain/tree";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
 import type { GaiaNoteRow } from "@/modules/notes/types";
 import type {
   NoteFolderMappingRecord,

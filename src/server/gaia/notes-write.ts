@@ -18,7 +18,7 @@ import {
 } from "@/modules/notes/repositories/notes";
 import { assertSafeImageSources } from "@/modules/notes/content-validation";
 import { createEmptyParagraphBlock, cloneBlocksWithNewIds } from "@/modules/notes/services/block-copy";
-import { normalizeBlocks, parseJsonBlocks } from "@/lib/gaia/content";
+import { normalizeBlocks, parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
 import { noteResponse } from "@/modules/notes/mappers";
 import { conflictError, notFound, validationError } from "@/shared/errors/gaia-error";
 import type { GaiaNoteResponse } from "@/modules/notes/types";

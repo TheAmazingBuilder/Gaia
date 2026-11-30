@@ -4,7 +4,8 @@ import { getOverviewQuery } from "@/modules/knowledge/services/overview";
 import { loadOverviewNotesQuery, loadBlocksFor } from "@/modules/notes/services/list";
 import { loadFolders, loadTags } from "@/modules/notes/repositories/notes";
 import { toRow } from "@/modules/notes/mappers";
-import { parseJsonBlocks, parseJsonStringArray } from "@/lib/gaia/content";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
 import { listTemplatesQuery } from "@/modules/notes/services/templates";
 
 type OverviewDependencies = Parameters<typeof getOverviewQuery>[1];

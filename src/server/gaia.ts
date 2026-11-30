@@ -142,12 +142,9 @@ import {
   reviewNote,
   scheduleNote,
 } from "@/server/gaia/notes-review";
-import {
-  gaiaBlocksInputSchema,
-  gaiaRefKindSchema,
-  normalizeBlocks,
-  type GaiaRefKind,
-} from "@/lib/gaia/content";
+import { gaiaBlocksInputSchema, gaiaRefKindSchema } from "@/modules/editor/domain/block-schema";
+import { normalizeBlocks } from "@/modules/editor/domain/block-serialization";
+import type { GaiaRefKind } from "@/modules/editor/domain/block-schema";
 export { listGaiaRefs } from "@/server/gaia/references";
 export type { GaiaRefHit } from "@/server/gaia/references";
 

@@ -5,7 +5,8 @@ import {
   findUserTimezone,
   touchUserPeriodicNote,
 } from "@/modules/knowledge/repositories/periodic-notes";
-import { newBlockId, type GaiaBlock } from "@/lib/gaia/content";
+import { newBlockId } from "@/modules/editor/domain/block-ids";
+import type { GaiaBlock } from "@/modules/editor/domain/block-schema";
 import { dailyNoteTitle, weeklyNoteTitle, weekStart } from "@/modules/knowledge/domain/knowledge";
 import type { GaiaNoteResponse } from "@/modules/notes/types";
 import type {
