@@ -12,7 +12,7 @@
  * arbre). Aucune dépendance React : utilisables côté client et serveur.
  */
 import type { GaiaBlock } from "./block-schema";
-import { stripInlineMarkers } from "./inline";
+import { stripInlineMarkers } from "./inline.ts";
 
 export type BlockListId = string;
 
