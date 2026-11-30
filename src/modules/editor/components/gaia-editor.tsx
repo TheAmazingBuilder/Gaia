@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch, ApiClientError } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -63,7 +63,6 @@ import {
   useUpdateGaiaSettings,
   type GaiaBlock,
   type GaiaCover,
-  type GaiaNoteProperty,
   type GaiaRefHit,
   type GaiaRefKind,
   type GaiaT,
@@ -89,10 +88,10 @@ import {
   OutlinePanel,
   saveCustomSlashCommands,
   StatsPopover,
-  type EditorStats,
   type FormatKind,
 } from "@/modules/editor/components/gaia-editor-panels";
 import { stripInlineMarkers } from "@/modules/editor/domain/inline";
+import { useNoteAutosave } from "@/modules/editor/hooks/use-note-autosave";
 import {
   blocksToMarkdown,
   cloneBlockDeep,
@@ -214,15 +213,9 @@ export function GaiaEditor({
   const dailyGoalTimerRef = React.useRef<number | null>(null);
 
   const draftRef = React.useRef<DraftState | null>(null);
-  const dirtyRef = React.useRef(false);
-  const draftRevisionRef = React.useRef(0);
-  const saveInFlightRef = React.useRef<Promise<void> | null>(null);
-  const saveErrorRef = React.useRef(false);
-  const saveTimerRef = React.useRef<number | null>(null);
   const textAreasRef = React.useRef(new Map<string, HTMLTextAreaElement>());
   const pendingFocusRef = React.useRef<{ id: string; at: "start" | "end" } | null>(null);
   const slashAnchorRef = React.useRef<HTMLElement | null>(null);
-  const lastAdoptedUpdatedAtRef = React.useRef<string | null>(null);
 
   const serverNote = noteQuery.data?.note ?? null;
 
@@ -231,94 +224,26 @@ export function GaiaEditor({
     setDraft(next);
   }, []);
 
-  const flushSave = React.useCallback(async () => {
-    if (saveTimerRef.current !== null) {
-      window.clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = null;
-    }
-
-    // Serialize autosaves. A timer or unmount flush that fires while a request
-    // is active waits for it, then persists the latest draft if it changed.
-    const pending = saveInFlightRef.current;
-    if (pending) {
-      await pending;
-      if (dirtyRef.current && !saveErrorRef.current) {
-        await flushSaveRef.current();
-      }
-      return;
-    }
-
-    const current = draftRef.current;
-    if (!current || !dirtyRef.current) return;
-
-    const revision = draftRevisionRef.current;
-    setStatus("saving");
-    const savePromise: Promise<void> = (async () => {
-      try {
-        const res = await updateNote.mutateAsync({
-          noteId,
-          patch: {
-            title: current.title,
-            icon: current.icon,
-            folderId: current.folderId,
-            tagIds: current.tagIds,
-            favorite: current.favorite,
-            blocks: current.blocks,
-            cover: current.cover,
-            wordGoal: current.wordGoal,
-            properties: current.properties,
-            expectedUpdatedAt: lastAdoptedUpdatedAtRef.current ?? undefined,
-          },
-        });
-        lastAdoptedUpdatedAtRef.current = res.note.updatedAt;
-        setSavedAt(res.note.updatedAt);
-        if (res.syncPropagationFailed) {
-          toast({
-            title: t("gaia.editor.syncPendingTitle"),
-            description: t("gaia.editor.syncFailureDescription"),
-          });
-        } else if (res.syncPropagationPendingNoteIds?.length) {
-          toast({
-            title: t("gaia.editor.syncPendingTitle"),
-            description: t("gaia.editor.syncPendingDescription", {
-              count: res.syncPropagationPendingNoteIds.length,
-            }),
-          });
-        }
-        if (draftRevisionRef.current === revision) {
-          dirtyRef.current = false;
-          saveErrorRef.current = false;
-          setStatus("saved");
-        } else {
-          // The server accepted an older snapshot while the user kept typing.
-          // Keep the newer local revision dirty so it is never discarded.
-          dirtyRef.current = true;
-          setStatus("dirty");
-        }
-      } catch (err) {
-        dirtyRef.current = true;
-        saveErrorRef.current = true;
-        setStatus("error");
-        if (err instanceof ApiClientError && err.code === "NOTE_EDIT_CONFLICT") {
-          // Conflit multi-sessions (LOT C2) : le brouillon local est conservé,
-          // l'utilisateur choisit via le bandeau (recharger ou écraser).
-          setConflict(true);
-        } else {
-          toast({ variant: "destructive", title: gaiaErrorMessage(err) });
-        }
-      } finally {
-        if (saveInFlightRef.current === savePromise) {
-          saveInFlightRef.current = null;
-        }
-      }
-    })();
-    saveInFlightRef.current = savePromise;
-    await savePromise;
-
-    if (dirtyRef.current && !saveErrorRef.current) {
-      await flushSaveRef.current();
-    }
-  }, [noteId, toast, updateNote]);
+  const onSaveConflict = React.useCallback(() => setConflict(true), []);
+  const {
+    flushSave,
+    flushSaveRef,
+    scheduleSave,
+    dirtyRef,
+    draftRevisionRef,
+    saveErrorRef,
+    saveTimerRef,
+    lastAdoptedUpdatedAtRef,
+  } = useNoteAutosave({
+    noteId,
+    draftRef,
+    updateNote,
+    toast,
+    t,
+    setStatus,
+    setSavedAt,
+    onConflict: onSaveConflict,
+  });
 
   // Résolution de conflit multi-sessions (LOT C2).
   const resolveConflictReload = React.useCallback(async () => {
@@ -357,16 +282,6 @@ export function GaiaEditor({
     setConflict(false);
     await flushSaveRef.current();
   }, [noteQuery]);
-
-  const flushSaveRef = React.useRef(flushSave);
-  React.useEffect(() => {
-    flushSaveRef.current = flushSave;
-  });
-
-  const scheduleSave = React.useCallback(() => {
-    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(() => void flushSaveRef.current(), 900);
-  }, []);
 
   const applyDraft = React.useCallback(
     (updater: (d: DraftState) => DraftState) => {
