@@ -36,6 +36,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "prisma": "^6.11.1",
+    "server-only": "^0.0.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
@@ -49,7 +50,7 @@
     "start": "next start -p 3000",
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --conditions=react-server --experimental-strip-types --test tests/*.test.mjs",
     "lint": "eslint src tests"
   },
   "version": "0.1.0"
