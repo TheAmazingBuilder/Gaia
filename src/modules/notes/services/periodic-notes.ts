@@ -17,10 +17,10 @@ const periodicNotesDependencies: PeriodicNotesDependencies = {
   createNote,
 };
 
-export function getOrCreateDailyNote(userId: string) {
-  return getOrCreateDailyNoteCommand(userId, periodicNotesDependencies);
+export function getOrCreateDailyNote(userId: string, dateStr?: string) {
+  return getOrCreateDailyNoteCommand(userId, periodicNotesDependencies, dateStr);
 }
 
-export function getOrCreateWeeklyNote(userId: string) {
-  return getOrCreateWeeklyNoteCommand(userId, periodicNotesDependencies);
+export function getOrCreateWeeklyNote(userId: string, dateStr?: string) {
+  return getOrCreateWeeklyNoteCommand(userId, periodicNotesDependencies, dateStr);
 }

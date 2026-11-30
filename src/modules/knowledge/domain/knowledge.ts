@@ -316,3 +316,40 @@ export function weekStart(date: Date): Date {
   d.setDate(d.getDate() - day);
   return d;
 }
+
+// ── Dates "YYYY-MM-DD" (K10/K11 : navigation jour/semaine) ──────────────────
+
+const DATE_STRING = /^\d{4}-\d{2}-\d{2}$/;
+
+/** True for a real calendar date written "YYYY-MM-DD". */
+export function isValidDateString(value: unknown): value is string {
+  if (typeof value !== "string" || !DATE_STRING.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/** "2026-11-30" shifted by `deltaDays` (may be negative), still "YYYY-MM-DD". */
+export function shiftDateString(dateStr: string, deltaDays: number): string {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + deltaDays))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** Noon UTC of a "YYYY-MM-DD" date — safe anchor for weekday formatting. */
+export function dateStringToDate(dateStr: string): Date {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12));
+}
+
+/** The 7 "YYYY-MM-DD" dates (Monday → Sunday) of the week containing `dateStr`. */
+export function weekDayDateStrings(dateStr: string): string[] {
+  const day = (dateStringToDate(dateStr).getUTCDay() + 6) % 7;
+  const monday = shiftDateString(dateStr, -day);
+  return Array.from({ length: 7 }, (_, i) => shiftDateString(monday, i));
+}

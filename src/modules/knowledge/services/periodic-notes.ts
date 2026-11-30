@@ -7,7 +7,13 @@ import {
 } from "@/modules/knowledge/repositories/periodic-notes";
 import { newBlockId } from "@/modules/editor/domain/block-ids";
 import type { GaiaBlock } from "@/modules/editor/domain/block-schema";
-import { dailyNoteTitle, weeklyNoteTitle, weekStart } from "@/modules/knowledge/domain/knowledge";
+import {
+  dailyNoteTitle,
+  dateStringToDate,
+  weekDayDateStrings,
+  weeklyNoteTitle,
+  weekStart,
+} from "@/modules/knowledge/domain/knowledge";
 import type { GaiaNoteResponse } from "@/modules/notes/types";
 import type {
   NoteDTORecord,
@@ -39,11 +45,12 @@ async function findOrCreateFolder(
 export async function getOrCreateDailyNoteCommand(
   userId: string,
   deps: PeriodicNotesDependencies,
+  dateStr?: string,
 ): Promise<GaiaNoteResponse> {
   const user = await findUserTimezone(userId);
   const tz = user?.timezone ?? "UTC";
-  const now = new Date();
-  const title = dailyNoteTitle(now, tz);
+  const now = dateStr ? dateStringToDate(dateStr) : new Date();
+  const title = dateStr ?? dailyNoteTitle(now, tz);
   const folder = await findOrCreateFolder(userId, "Daily Notes");
   const existing = await findUserPeriodicNote(userId, folder.id, title);
   if (existing) {
@@ -53,7 +60,9 @@ export async function getOrCreateDailyNoteCommand(
   }
 
   const longDate = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz,
+    // With an explicit date, `now` is UTC noon of that calendar date:
+    // formatting in UTC keeps the weekday aligned with the title.
+    timeZone: dateStr ? "UTC" : tz,
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -72,10 +81,11 @@ export async function getOrCreateDailyNoteCommand(
 export async function getOrCreateWeeklyNoteCommand(
   userId: string,
   deps: PeriodicNotesDependencies,
+  dateStr?: string,
 ): Promise<GaiaNoteResponse> {
   const user = await findUserTimezone(userId);
   const tz = user?.timezone ?? "UTC";
-  const now = new Date();
+  const now = dateStr ? dateStringToDate(dateStr) : new Date();
   const title = weeklyNoteTitle(now);
   const folder = await findOrCreateFolder(userId, "Weekly Notes");
   const existing = await findUserPeriodicNote(userId, folder.id, title);
@@ -103,5 +113,28 @@ export async function getOrCreateWeeklyNoteCommand(
     { id: newBlockId(), type: "h2", text: "Notes" },
     { id: newBlockId(), type: "paragraph", text: "" },
   ];
+
+  // K11 : relie la note hebdomadaire aux notes quotidiennes existantes
+  // de la semaine (blocs ref NOTE, un par jour déjà créé).
+  const dailyFolder = await findUserPeriodicNoteFolder(userId, "Daily Notes");
+  if (dailyFolder) {
+    const weekDays = weekDayDateStrings(dateStr ?? dailyNoteTitle(now, tz));
+    const dailyNotes = await Promise.all(
+      weekDays.map((day) => findUserPeriodicNote(userId, dailyFolder.id, day)),
+    );
+    const existing = dailyNotes.filter((note) => note !== null);
+    if (existing.length > 0) {
+      blocks.push({ id: newBlockId(), type: "h2", text: "Daily notes" });
+      for (const note of existing) {
+        blocks.push({
+          id: newBlockId(),
+          type: "ref",
+          text: "",
+          ref: { kind: "NOTE", id: note.id, label: note.title },
+        });
+      }
+    }
+  }
+
   return deps.createNote(userId, { title, folderId: folder.id, blocks });
 }

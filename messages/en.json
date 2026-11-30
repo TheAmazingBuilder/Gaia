@@ -169,8 +169,12 @@
       "move": "Move",
       "dailyNote": "Daily note",
       "weeklyNote": "Weekly note",
-      "dailyNoteHint": "Open today's daily note (created if missing)",
-      "weeklyNoteHint": "Open this week's note (created if missing)"
+      "dailyNoteHint": "Open the daily note for the selected day (created if missing)",
+      "weeklyNoteHint": "Open the weekly note for the selected week (created if missing)",
+      "prevDay": "Previous day",
+      "nextDay": "Next day",
+      "prevWeek": "Previous week",
+      "nextWeek": "Next week"
     },
     "editor": {
       "loadError": "This note could not be loaded.",

@@ -13,6 +13,8 @@ import * as React from "react";
 import {
   CalendarDays,
   CalendarRange,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   FolderInput,
   Grid2x2,
@@ -73,6 +75,14 @@ import {
   type GaiaNotesParams,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
+import { shiftDateString } from "@/modules/knowledge/domain/knowledge";
+
+/** Today's date as "YYYY-MM-DD" in the browser's local timezone. */
+function todayDateString(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
 
 function NoteMenu({
   note,
@@ -275,6 +285,20 @@ export function NotesBrowser({
   const collectionsQuery = useGaiaCollections();
   const createDailyNote = useCreateGaiaDailyNote();
   const createWeeklyNote = useCreateGaiaWeeklyNote();
+  const [dailyDate, setDailyDate] = React.useState(todayDateString);
+  const [weeklyDate, setWeeklyDate] = React.useState(todayDateString);
+  const today = todayDateString();
+
+  // K10 : la note du jour est créée automatiquement à la première
+  // ouverture de la journée (get-or-create idempotent côté serveur,
+  // garde localStorage pour ne pas appeler l'API à chaque montage).
+  const autoDaily = createDailyNote.mutate;
+  React.useEffect(() => {
+    const key = "gaia-daily-autocreated";
+    if (window.localStorage.getItem(key) === todayDateString()) return;
+    window.localStorage.setItem(key, todayDateString());
+    autoDaily(undefined);
+  }, [autoDaily]);
   const notes = notesQuery.data?.notes ?? [];
   const total = notesQuery.data?.total ?? 0;
   const tags = (tagsQuery.data?.tags ?? []).filter((tag) => tag.noteCount > 0);
@@ -285,8 +309,8 @@ export function NotesBrowser({
   const openPeriodicNote = (kind: "daily" | "weekly") => {
     const run =
       kind === "daily"
-        ? createDailyNote.mutateAsync()
-        : createWeeklyNote.mutateAsync();
+        ? createDailyNote.mutateAsync(dailyDate === today ? undefined : dailyDate)
+        : createWeeklyNote.mutateAsync(weeklyDate === today ? undefined : weeklyDate);
     void run.then(
       (res) => onOpenNote(res.note.id),
       (err: unknown) => toast({ variant: "destructive", title: gaiaErrorMessage(err) }),
@@ -357,28 +381,80 @@ export function NotesBrowser({
           <Plus className="size-4" aria-hidden="true" />
           {t("gaia.notes.newNote")}
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          title={t("gaia.notes.dailyNoteHint")}
-          disabled={createDailyNote.isPending}
-          onClick={() => openPeriodicNote("daily")}
-        >
-          <CalendarDays className="size-4" aria-hidden="true" />
-          {t("gaia.notes.dailyNote")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          title={t("gaia.notes.weeklyNoteHint")}
-          disabled={createWeeklyNote.isPending}
-          onClick={() => openPeriodicNote("weekly")}
-        >
-          <CalendarRange className="size-4" aria-hidden="true" />
-          {t("gaia.notes.weeklyNote")}
-        </Button>
+        <span className="flex items-center" role="group" aria-label={t("gaia.notes.dailyNote")}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-8 rounded-r-none"
+            title={t("gaia.notes.prevDay")}
+            aria-label={t("gaia.notes.prevDay")}
+            onClick={() => setDailyDate((d) => shiftDateString(d, -1))}
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-none border-x-0"
+            title={t("gaia.notes.dailyNoteHint")}
+            disabled={createDailyNote.isPending}
+            onClick={() => openPeriodicNote("daily")}
+          >
+            <CalendarDays className="size-4" aria-hidden="true" />
+            {t("gaia.notes.dailyNote")}
+            {dailyDate !== today ? <span className="text-xs text-muted-foreground">{dailyDate}</span> : null}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-8 rounded-l-none"
+            title={t("gaia.notes.nextDay")}
+            aria-label={t("gaia.notes.nextDay")}
+            onClick={() => setDailyDate((d) => shiftDateString(d, 1))}
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Button>
+        </span>
+        <span className="flex items-center" role="group" aria-label={t("gaia.notes.weeklyNote")}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-8 rounded-r-none"
+            title={t("gaia.notes.prevWeek")}
+            aria-label={t("gaia.notes.prevWeek")}
+            onClick={() => setWeeklyDate((d) => shiftDateString(d, -7))}
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-none border-x-0"
+            title={t("gaia.notes.weeklyNoteHint")}
+            disabled={createWeeklyNote.isPending}
+            onClick={() => openPeriodicNote("weekly")}
+          >
+            <CalendarRange className="size-4" aria-hidden="true" />
+            {t("gaia.notes.weeklyNote")}
+            {weeklyDate !== today ? <span className="text-xs text-muted-foreground">{weeklyDate}</span> : null}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-8 rounded-l-none"
+            title={t("gaia.notes.nextWeek")}
+            aria-label={t("gaia.notes.nextWeek")}
+            onClick={() => setWeeklyDate((d) => shiftDateString(d, 7))}
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Button>
+        </span>
       </div>
 
       {activeCollection ? (

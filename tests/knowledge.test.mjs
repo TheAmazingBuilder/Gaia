@@ -111,12 +111,47 @@ test("matchCollectionCriteria respects favorite=false, text search, mastery and 
 
 import {
   dailyNoteTitle,
+  isValidDateString,
   isoWeek,
+  shiftDateString,
   suggestLinks,
   tokenize,
+  weekDayDateStrings,
   weekStart,
   weeklyNoteTitle,
 } from "../src/modules/knowledge/domain/knowledge.ts";
+
+test("isValidDateString accepts real dates and rejects malformed ones", () => {
+  assert.equal(isValidDateString("2026-11-30"), true);
+  assert.equal(isValidDateString("2026-02-29"), false);
+  assert.equal(isValidDateString("2026-13-01"), false);
+  assert.equal(isValidDateString("30/11/2026"), false);
+  assert.equal(isValidDateString(20261130), false);
+  assert.equal(isValidDateString(undefined), false);
+});
+
+test("shiftDateString moves across month and year boundaries", () => {
+  assert.equal(shiftDateString("2026-11-30", 1), "2026-12-01");
+  assert.equal(shiftDateString("2026-01-01", -1), "2025-12-31");
+  assert.equal(shiftDateString("2026-11-30", 7), "2026-12-07");
+  assert.equal(shiftDateString("2026-11-30", 0), "2026-11-30");
+});
+
+test("weekDayDateStrings returns Monday to Sunday of the containing week", () => {
+  // 2026-11-30 is a Monday.
+  assert.deepEqual(weekDayDateStrings("2026-11-30"), [
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+  ]);
+  // Sunday 2026-11-29 belongs to the week starting Monday 2026-11-23.
+  assert.equal(weekDayDateStrings("2026-11-29")[0], "2026-11-23");
+  assert.equal(weekDayDateStrings("2026-11-29")[6], "2026-11-29");
+});
 
 test("tokenize removes accents, stopwords and duplicate terms", () => {
   assert.deepEqual(

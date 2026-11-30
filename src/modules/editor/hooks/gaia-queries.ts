@@ -876,9 +876,10 @@ export function useConvertGaiaInboxItem() {
 export function useCreateGaiaDailyNote() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
-    mutationFn: () =>
+    mutationFn: (date?: string) =>
       apiFetch<{ note: GaiaNote }>(`${GAIA_BASE}/notes/daily`, {
         method: "POST",
+        body: date ? JSON.stringify({ date }) : undefined,
       }),
     onSuccess: () => invalidate(),
   });
@@ -887,9 +888,10 @@ export function useCreateGaiaDailyNote() {
 export function useCreateGaiaWeeklyNote() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
-    mutationFn: () =>
+    mutationFn: (date?: string) =>
       apiFetch<{ note: GaiaNote }>(`${GAIA_BASE}/notes/weekly`, {
         method: "POST",
+        body: date ? JSON.stringify({ date }) : undefined,
       }),
     onSuccess: () => invalidate(),
   });
