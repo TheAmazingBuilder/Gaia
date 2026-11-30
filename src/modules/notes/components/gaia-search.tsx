@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — recherche globale (Module 5, S01/S08/S12).
+ * Gaïa - recherche globale (Module 5, S01/S08/S12).
  *
  * Une seule recherche pour tout l'espace : notes (moteur PostgreSQL paginé
  * du LOT C5, snippets surlignés) et fichiers (nom + texte extrait, F12).

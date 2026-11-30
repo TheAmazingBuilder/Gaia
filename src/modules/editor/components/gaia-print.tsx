@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — print dialog ("Save as PDF").
+ * Gaïa - print dialog ("Save as PDF").
  *
  * While the dialog is open, document.body carries .printing-gaia and the
  * @media print rules in globals.css hide everything except .print-sheet,
@@ -139,7 +139,7 @@ function PrintBlock({
           </span>{" "}
           {block.ref.label ?? gaiaRefLabel(block.ref.kind, t)}
           {block.ref.meta ? (
-            <span className="text-muted-foreground"> — {block.ref.meta}</span>
+            <span className="text-muted-foreground"> - {block.ref.meta}</span>
           ) : null}
         </p>
       );

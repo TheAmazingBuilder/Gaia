@@ -10,7 +10,7 @@ import {
 import { sweepExpiredUploadIntents } from "@/modules/files/services/orphan-sweep";
 
 /**
- * POST /api/gaia/files/maintenance/sweep-orphans — balaye les uploads
+ * POST /api/gaia/files/maintenance/sweep-orphans - balaye les uploads
  * directs expirés de l'utilisateur courant (objets Storage orphelins).
  * Borné à 50 intents par appel ; un échec Storage laisse l'intent pending.
  */

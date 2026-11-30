@@ -49,7 +49,7 @@ function parseOrThrow<T>(
 }
 
 /**
- * Module 6 — services productivité.
+ * Module 6 - services productivité.
  *
  * Les tâches sont indépendantes des checklists de l'éditeur (consigne
  * de Rody). Compléter une tâche récurrente crée automatiquement la

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Corps de blocs spécialisés (LOT D2) — extraits de gaia-blocks.tsx :
+ * Corps de blocs spécialisés (LOT D2) - extraits de gaia-blocks.tsx :
  * texte (preview/édition), callout, image, fichier, tableau, référence.
  * gaia-blocks garde la ligne (gutter + menu), les listes, toggles et colonnes.
  */

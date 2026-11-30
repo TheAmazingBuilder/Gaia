@@ -74,7 +74,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  /* M8 Phase 5 (WCAG AA): darkened from 0.556 — muted text on muted/secondary
+  /* M8 Phase 5 (WCAG AA): darkened from 0.556 - muted text on muted/secondary
      surfaces was 4.34:1; 0.50 gives ≥ 4.8:1 on every light surface. */
   --muted-foreground: oklch(0.5 0 0);
   --accent: oklch(0.97 0 0);
@@ -202,13 +202,13 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
-/* ── P&L semantic tokens (v2.5 Module 1 — appearance system, spec §1) ────────
+/* ── P&L semantic tokens (v2.5 Module 1 - appearance system, spec §1) ────────
  *
  * --gain / --loss / --neutral carry the meaning (profit / loss / flat); the
  * -fg / -bg / -border derivatives are computed with color-mix so a palette
  * override (or a custom inline --gain) recomputes everything automatically.
  * Charts and tables MUST consume these (text-gain, bg-loss-subtle, …) instead
- * of hard-coded emerald/rose utilities — enforced by
+ * of hard-coded emerald/rose utilities - enforced by
  * tests/unit/no-hardcoded-pnl-colors.test.ts.
  */
 :root {
@@ -216,7 +216,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   --loss: oklch(0.585 0.19 15); /* rose-ish 600 */
   --neutral: oklch(0.556 0 0);
   /* Readable-on-background text tones (darker in light theme).
-   * M8 Phase 5: gain-fg darkened 0.51→0.45 — the old value was ~4.2:1 on
+   * M8 Phase 5: gain-fg darkened 0.51→0.45 - the old value was ~4.2:1 on
    * white, below the 4.5:1 AA threshold for small text. */
   --gain-fg: oklch(0.45 0.12 211.5);
   --loss-fg: oklch(0.505 0.17 15);
@@ -239,7 +239,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   --loss-solid-fg: oklch(0.2 0.05 15);
 }
 
-/* Colorblind-safe (Okabe-Ito blue/orange) — shared light values, per-type
+/* Colorblind-safe (Okabe-Ito blue/orange) - shared light values, per-type
  * lightness tweaks in dark via :is(.dark). */
 [data-palette="colorblind"],
 [data-palette="deuteranopia"],
@@ -276,7 +276,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   --loss-solid-fg: #372a0a;
 }
 
-/* Monochrome — lightness only (gain dark, loss light; flipped in dark). */
+/* Monochrome - lightness only (gain dark, loss light; flipped in dark). */
 [data-palette="monochrome"] {
   --gain: oklch(0.45 0 0);
   --loss: oklch(0.75 0 0);
@@ -294,7 +294,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   --loss-solid-fg: oklch(0.985 0 0);
 }
 
-/* High contrast — pure, saturated, unambiguous. */
+/* High contrast - pure, saturated, unambiguous. */
 [data-palette="high-contrast"] {
   --gain: #008900;
   --loss: #cc0000;
@@ -354,7 +354,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 
 /* ── Semantic P&L utilities (v2.5 Module 1) ─────────────────────────────────
  *
- * Plain utilities over the tokens above — they follow palette + theme changes
+ * Plain utilities over the tokens above - they follow palette + theme changes
  * automatically (no dark: variants needed). Recharts SVG props receive the raw
  * token strings instead ("var(--gain)" works in presentation attributes).
  */
@@ -407,11 +407,11 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * v2.5 Module 8 — Privacy mode (§3.1 / §3.2)
+ * v2.5 Module 8 - Privacy mode (§3.1 / §3.2)
  *
  * HIDE replaces values at the formatter level (nothing sensitive reaches the
- * DOM). BLUR keeps the text and blurs it here — the real value IS in the DOM
- * (devtools/copy/screen readers) — documented limit, display-only convenience.
+ * DOM). BLUR keeps the text and blurs it here - the real value IS in the DOM
+ * (devtools/copy/screen readers) - documented limit, display-only convenience.
  * ═══════════════════════════════════════════════════════════════════════════ */
 [data-privacy="blur"] .sensitive {
   filter: blur(5px);
@@ -425,7 +425,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   filter: none;
   user-select: auto;
 }
-/* Trade screenshots may show balances — blurred on demand (blurScreenshots). */
+/* Trade screenshots may show balances - blurred on demand (blurScreenshots). */
 [data-privacy="blur"][data-blur-screenshots="1"] img.sensitive-img {
   filter: blur(14px);
 }
@@ -434,24 +434,24 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   img {
   filter: none;
 }
-/* Placeholder tone — same muted foreground as "—" empty values. */
+/* Placeholder tone - same muted foreground as " - " empty values. */
 .tj-placeholder {
   color: var(--muted-foreground);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * v2.5 Module 8 — Accessibility (§3.3)
+ * v2.5 Module 8 - Accessibility (§3.3)
  *
  * All knobs are data-attributes on <html> written by the pre-paint script
  * (no flash) and by applyA11yToDocument() after login. SYSTEM modes fall
  * back to the prefers-* media queries.
  * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Text scale — root font-size is set inline (percent) by the script/provider;
+/* Text scale - root font-size is set inline (percent) by the script/provider;
  * rem-based tokens scale automatically. Wide tables scroll in their own
  * container (already the app convention) so 200% never breaks layout. */
 
-/* High contrast (WCAG 1.4.3/1.4.11 — ≥7:1 where feasible, stronger borders,
+/* High contrast (WCAG 1.4.3/1.4.11 - ≥7:1 where feasible, stronger borders,
  * visible focus, no low-contrast placeholder text, solid backgrounds). */
 [data-contrast="high"] {
   --foreground: oklch(0 0 0);
@@ -502,7 +502,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* Reduced motion — manual override (data-motion) and SYSTEM fallback. */
+/* Reduced motion - manual override (data-motion) and SYSTEM fallback. */
 [data-motion="off"] *,
 [data-motion="off"] *::before,
 [data-motion="off"] *::after {
@@ -584,7 +584,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 
 /* Font families (§3.3).
  * DYSLEXIA_FRIENDLY: system dyslexia-recommended stack (Verdana/Tahoma/
- * Comic Sans MS) — zero download, works offline, license-free (decision
+ * Comic Sans MS) - zero download, works offline, license-free (decision
  * documented in README "Privacy & accessibility"; a self-hosted
  * OpenDyslexic can replace the stack later without UI changes).
  * MONO_NUMBERS: the app's Geist Mono. */
@@ -603,7 +603,7 @@ body {
   letter-spacing: var(--a11y-letter-spacing, normal);
 }
 
-/* Enhanced focus ring — thicker, high-contrast, offset. */
+/* Enhanced focus ring - thicker, high-contrast, offset. */
 [data-focus-ring="enhanced"] :focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
@@ -633,12 +633,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Module 10 — UX07 : densité compacte (réduit l'unité d'espacement Tailwind). */
+/* Module 10 - UX07 : densité compacte (réduit l'unité d'espacement Tailwind). */
 [data-density="compact"] {
   --spacing: 0.21rem;
 }
 
-/* Gaïa print — only active while body carries .printing-gaia (set by the
+/* Gaïa print - only active while body carries .printing-gaia (set by the
  * print dialog). A print started anywhere else is never hijacked. */
 @media print {
   body.printing-gaia * {

@@ -1,5 +1,5 @@
 /**
- * Module 8 — I18 : parseur RSS 2.0 / Atom minimal (domaine pur).
+ * Module 8 - I18 : parseur RSS 2.0 / Atom minimal (domaine pur).
  * Extraction par expressions régulières sur le XML décodé : suffisant pour
  * titre/lien/guid/date/résumé, sans dépendance XML.
  */

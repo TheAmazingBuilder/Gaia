@@ -67,7 +67,7 @@ export type GaiaNoteDTO = {
 
 export type GaiaNoteResponse = {
   note: GaiaNoteDTO;
-  /** Module 7 — accès de l'utilisateur courant à cette note. */
+  /** Module 7 - accès de l'utilisateur courant à cette note. */
   access?: "owner" | "edit" | "comment" | "view";
   folderName: string | null;
   tagNames: string[];

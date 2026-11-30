@@ -4,7 +4,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { callExternalMcpTool } from "@/modules/integrations/services/mcp-client";
 
-/** POST /api/gaia/mcp-servers/[id]/call { tool, arguments } — appelle un outil externe. */
+/** POST /api/gaia/mcp-servers/[id]/call { tool, arguments } - appelle un outil externe. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

@@ -1,8 +1,8 @@
 /**
- * Gaïa — domaine productivité (Module 6).
+ * Gaïa - domaine productivité (Module 6).
  *
  * Logique pure : récurrences de tâches (P07), séries d'habitudes (P08),
- * constantes de statut/priorité (P03). Aucune dépendance externe —
+ * constantes de statut/priorité (P03). Aucune dépendance externe  - 
  * testable directement par Node.
  */
 

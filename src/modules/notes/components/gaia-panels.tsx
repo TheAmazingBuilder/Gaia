@@ -9,7 +9,7 @@ import { SharedWithMeSection } from "@/modules/sharing/components/gaia-shared-wi
 import { ActivitySection, NotificationsSection } from "@/modules/sharing/components/gaia-collab-sections";
 
 /**
- * Gaïa — tab panels: Overview, Folders, Templates, Trash, plus the compact
+ * Gaïa - tab panels: Overview, Folders, Templates, Trash, plus the compact
  * note row used by the overview.
  */
 import * as React from "react";
@@ -986,7 +986,7 @@ export function TagsPanel({ onOpenTag }: { onOpenTag: (tagId: string) => void })
 function templatePreviewBlock(block: GaiaBlock, t: GaiaT): React.ReactNode {
   const text = block.text === "" ? null : block.text;
   if (block.type === "table") return <span>{t("gaia.templates.tablePreview")}</span>;
-  if (block.type === "divider") return <span>—</span>;
+  if (block.type === "divider") return <span> - </span>;
   if (block.type === "todo") return <span>☐ {text ?? ""}</span>;
   if (block.type === "h1" || block.type === "h2" || block.type === "h3") {
     return (

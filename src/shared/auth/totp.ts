@@ -1,5 +1,5 @@
 /**
- * Module 9 — SEC05 : TOTP (RFC 6238, HMAC-SHA1, 30 s, 6 chiffres) sans
+ * Module 9 - SEC05 : TOTP (RFC 6238, HMAC-SHA1, 30 s, 6 chiffres) sans
  * dépendance externe. Fonctions pures testables ; le secret est en base32.
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";

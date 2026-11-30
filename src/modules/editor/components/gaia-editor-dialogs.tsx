@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — editor dialogs: entity reference picker, version history and the
+ * Gaïa - editor dialogs: entity reference picker, version history and the
  * emoji icon picker.
  */
 import * as React from "react";

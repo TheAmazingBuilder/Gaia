@@ -8,7 +8,7 @@ import { recordActivity } from "@/modules/sharing/services/activity";
 
 const schema = z.object({ noteId: z.string().min(1).max(64) });
 
-/** POST /api/gaia/workspaces/[id]/notes — ajoute une de ses notes à l'espace. */
+/** POST /api/gaia/workspaces/[id]/notes - ajoute une de ses notes à l'espace. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

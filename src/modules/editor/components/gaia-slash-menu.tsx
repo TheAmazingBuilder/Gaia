@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Menu slash de l'éditeur (LOT D2) — extrait de gaia-blocks.tsx : types,
+ * Menu slash de l'éditeur (LOT D2) - extrait de gaia-blocks.tsx : types,
  * catalogue des commandes (slashItemsFor), filtre "/" et composant menu.
  * Ré-exporté par gaia-blocks pour les consommateurs existants.
  */

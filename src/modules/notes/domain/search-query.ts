@@ -1,5 +1,5 @@
 /**
- * Gaïa — parseur d'opérateurs de recherche (Module 5, S04).
+ * Gaïa - parseur d'opérateurs de recherche (Module 5, S04).
  *
  * Syntaxe : texte libre + opérateurs `clé:valeur` (valeur entre guillemets
  * acceptée pour les noms avec espaces) :

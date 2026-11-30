@@ -48,7 +48,7 @@ export async function downloadFileQuery(
 
 export type ListFilesParams = { q?: string; folderId?: string; kind?: GaiaFileKind; sort?: "newest" | "name" | "size" };
 
-/** F03/F12 — liste des fichiers : recherche (nom + texte extrait), dossier, type, tri. */
+/** F03/F12 - liste des fichiers : recherche (nom + texte extrait), dossier, type, tri. */
 export async function listFilesQuery(
   userId: string,
   deps: FileQueryDependencies,
@@ -74,7 +74,7 @@ export async function listFilesQuery(
   };
 }
 
-/** F03 — détail d'un fichier : métadonnées + versions + annotations + notes liées. */
+/** F03 - détail d'un fichier : métadonnées + versions + annotations + notes liées. */
 export async function getFileQuery(
   userId: string,
   fileId: string,
@@ -102,7 +102,7 @@ export async function getFileQuery(
   };
 }
 
-/** F14 — espace de stockage : total, quota, répartition par type, plus gros fichiers. */
+/** F14 - espace de stockage : total, quota, répartition par type, plus gros fichiers. */
 export async function getStorageUsageQuery(userId: string, deps: FileQueryDependencies): Promise<{ usage: GaiaStorageUsageDTO }> {
   const rows = await deps.loadUserFileStorageRows(userId);
   const byKind = new Map<GaiaFileKind, { count: number; bytes: number }>();

@@ -1,6 +1,6 @@
 import { db } from "@/shared/database/client";
 
-/** Module 6 — accès base productivité (tâches, habitudes, objectifs, signets). */
+/** Module 6 - accès base productivité (tâches, habitudes, objectifs, signets). */
 
 export type TaskCreateData = {
   title: string;

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — espace productivité (Module 6).
+ * Gaïa - espace productivité (Module 6).
  *
  * Sous-vues : tâches, planificateur, habitudes, objectifs, lectures,
  * statistiques. Les tâches vivent ici, distinctes des checklists de

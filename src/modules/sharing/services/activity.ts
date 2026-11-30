@@ -1,4 +1,4 @@
-/** Module 7 — C11 : journal d'activité des collaborateurs (best-effort). */
+/** Module 7 - C11 : journal d'activité des collaborateurs (best-effort). */
 import { db } from "@/shared/database/client";
 
 export async function recordActivity(

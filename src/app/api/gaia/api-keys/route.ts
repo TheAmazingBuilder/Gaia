@@ -12,7 +12,7 @@ const createSchema = z.object({
   scopes: z.array(z.enum(["read", "write"])).min(1).default(["read"]),
 });
 
-/** GET /api/gaia/api-keys — liste les clés (jamais la valeur en clair). */
+/** GET /api/gaia/api-keys - liste les clés (jamais la valeur en clair). */
 export async function GET() {
   try {
     const session = await requireUser();
@@ -29,7 +29,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/gaia/api-keys — crée une clé ; la valeur n'est renvoyée qu'ici. */
+/** POST /api/gaia/api-keys - crée une clé ; la valeur n'est renvoyée qu'ici. */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

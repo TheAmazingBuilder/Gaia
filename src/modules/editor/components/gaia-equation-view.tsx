@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 1 : rendu d'équations LaTeX (KaTeX).
+ * Gaïa - Module 1 : rendu d'équations LaTeX (KaTeX).
  *
  * Chargé dynamiquement (ssr: false) pour ne pas alourdir le bundle de
  * l'éditeur. KaTeX génère le HTML lui-même (entrée échappée) ; le HTML

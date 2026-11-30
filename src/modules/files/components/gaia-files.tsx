@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Gaïa — gestion des fichiers (Module 3, F01–F15).
+ * Gaïa - gestion des fichiers (Module 3, F01–F15).
  *
- * FilesPanel : onglet « Files » — upload (drag & drop), recherche par nom
+ * FilesPanel : onglet « Files » - upload (drag & drop), recherche par nom
  * et texte extrait, filtres par type/dossier, galerie d'images, détail
  * (aperçu, versions, annotations PDF, références, OCR), barre de stockage.
  * AttachmentsPanel : pièces jointes d'une note (éditeur, F06).
@@ -649,7 +649,7 @@ function FileDetail({
             <dl className="space-y-1.5">
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("gaia.files.size")}</dt><dd className="font-mono tabular-nums">{formatFileSize(file.size)}</dd></div>
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("gaia.files.type")}</dt><dd className="truncate font-mono">{file.mimeType}</dd></div>
-              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("gaia.files.folder")}</dt><dd className="truncate">{file.folderName ?? "—"}</dd></div>
+              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("gaia.files.folder")}</dt><dd className="truncate">{file.folderName ?? " - "}</dd></div>
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("gaia.files.uploaded")}</dt><dd>{new Date(file.createdAt).toLocaleDateString()}</dd></div>
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("gaia.files.versions")}</dt><dd className="font-mono tabular-nums">{file.versionCount}</dd></div>
               <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("gaia.files.linkedNotes")}</dt><dd className="font-mono tabular-nums">{file.noteCount}</dd></div>

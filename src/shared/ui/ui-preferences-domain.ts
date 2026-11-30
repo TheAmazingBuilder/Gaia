@@ -1,5 +1,5 @@
 /**
- * Module 10 — UX13/UX07 : préférences d'interface (thème, palette,
+ * Module 10 - UX13/UX07 : préférences d'interface (thème, palette,
  * accent, densité, onglet par défaut, onglets masqués).
  * Module pur (aucune dépendance) : importable par les tests Node.
  */

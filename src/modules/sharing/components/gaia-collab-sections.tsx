@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — sections collaboration de l'aperçu (Module 7) :
+ * Gaïa - sections collaboration de l'aperçu (Module 7) :
  * notifications (mentions, partages, commentaires) et flux d'activité.
  */
 import * as React from "react";

@@ -17,7 +17,7 @@ import {
 import { retryPendingPropagations } from "@/modules/notes/services/sync-retry";
 
 /**
- * POST /api/gaia/notes/sync-retry — retente les propagations de blocs
+ * POST /api/gaia/notes/sync-retry - retente les propagations de blocs
  * synchronisés persistées de l'utilisateur courant (LOT C3).
  */
 export async function POST() {

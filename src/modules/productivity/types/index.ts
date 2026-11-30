@@ -1,4 +1,4 @@
-/** Module 6 — DTO productivité (contrat API). */
+/** Module 6 - DTO productivité (contrat API). */
 
 export interface GaiaTaskDTO {
   id: string;

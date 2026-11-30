@@ -4,7 +4,7 @@ import * as React from "react";
 import { eventMatchesCombo, parseCombo } from "@/shared/ui/shortcuts-domain";
 
 /**
- * Module 10 — UX06 : gestionnaire central de raccourcis globaux.
+ * Module 10 - UX06 : gestionnaire central de raccourcis globaux.
  * Un seul écouteur keydown sur window dispatche vers les handlers
  * enregistrés. Les raccourcis sans modificateur (ex. "?") sont ignorés
  * quand l'utilisateur tape dans un champ ou l'éditeur.

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module 10 — UX12 : tableau de bord d'utilisation (Overview).
+ * Module 10 - UX12 : tableau de bord d'utilisation (Overview).
  * Heatmap d'activité 182 jours, streak d'écriture, tendance hebdomadaire,
  * mots du jour vs objectif.
  */
@@ -72,7 +72,7 @@ export function UsageDashboard() {
             {week.map((day) => (
               <div
                 key={day.date}
-                title={`${day.date} — ${day.created + day.edited}`}
+                title={`${day.date} - ${day.created + day.edited}`}
                 className={`size-2.5 rounded-[3px] ${heatClass(day.created + day.edited)}`}
               />
             ))}

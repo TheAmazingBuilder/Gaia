@@ -8,7 +8,7 @@ import { refreshFeed } from "@/modules/integrations/services/feeds";
 
 const createSchema = z.object({ url: z.string().url().max(1000) });
 
-/** GET /api/gaia/feeds — flux suivis + derniers articles. */
+/** GET /api/gaia/feeds - flux suivis + derniers articles. */
 export async function GET() {
   try {
     const session = await requireUser();
@@ -27,7 +27,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/gaia/feeds — suit un nouveau flux et le récupère immédiatement. */
+/** POST /api/gaia/feeds - suit un nouveau flux et le récupère immédiatement. */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

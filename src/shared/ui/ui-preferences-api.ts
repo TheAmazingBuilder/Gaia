@@ -6,7 +6,7 @@ import {
   type UiPreferences,
 } from "@/shared/ui/ui-preferences-domain";
 
-/** Module 10 — UX13/UX07 : lecture/écriture des préférences d'interface. */
+/** Module 10 - UX13/UX07 : lecture/écriture des préférences d'interface. */
 export async function getUiPreferences(userId: string): Promise<UiPreferences> {
   const user = await db.user.findUnique({
     where: { id: userId },

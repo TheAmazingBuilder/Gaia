@@ -1,4 +1,4 @@
-/** Module 8 — I14 : fonctions pures des clés API (testables sans base). */
+/** Module 8 - I14 : fonctions pures des clés API (testables sans base). */
 import { createHash, randomBytes } from "node:crypto";
 
 export type ApiScope = "read" | "write";

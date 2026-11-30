@@ -7,7 +7,7 @@ import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 const createSchema = z.object({ name: z.string().min(1).max(80) });
 
-/** GET /api/gaia/workspaces — espaces dont l'utilisateur est membre. */
+/** GET /api/gaia/workspaces - espaces dont l'utilisateur est membre. */
 export async function GET() {
   try {
     const session = await requireUser();
@@ -46,7 +46,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/gaia/workspaces — crée un espace (créateur = owner). */
+/** POST /api/gaia/workspaces - crée un espace (créateur = owner). */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

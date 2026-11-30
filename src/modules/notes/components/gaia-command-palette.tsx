@@ -4,7 +4,7 @@ import { useGlobalShortcut } from "@/components/app/use-shortcuts";
 import { markPaletteUsed } from "@/components/app/gaia-onboarding";
 
 /**
- * Gaïa — palette de commandes (Module 5, S02) + quick switcher (S11).
+ * Gaïa - palette de commandes (Module 5, S02) + quick switcher (S11).
  *
  * Ctrl+K / Cmd+K ouvre un dialogue : actions rapides (nouvelle note,
  * note du jour/semaine, navigation par onglet) et bascule rapide entre

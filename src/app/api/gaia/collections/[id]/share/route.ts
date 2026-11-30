@@ -8,7 +8,7 @@ import { notifyUser } from "@/modules/sharing/services/activity";
 
 const schema = z.object({ email: z.string().email().max(200) });
 
-/** POST /api/gaia/collections/[id]/share — C10 : partage une collection (lecture). */
+/** POST /api/gaia/collections/[id]/share - C10 : partage une collection (lecture). */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

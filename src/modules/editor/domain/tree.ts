@@ -1,5 +1,5 @@
 /**
- * Gaïa — Module 1 : helpers d'arborescence des blocs.
+ * Gaïa - Module 1 : helpers d'arborescence des blocs.
  *
  * Les blocs forment un arbre (racine, `children` des toggles / blocs
  * imbriqués, `columns` des blocs colonnes). Chaque liste éditable est

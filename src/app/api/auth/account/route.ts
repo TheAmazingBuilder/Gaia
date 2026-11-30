@@ -7,7 +7,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /**
- * DELETE /api/auth/account { password } — SEC07 : suppression complète du
+ * DELETE /api/auth/account { password } - SEC07 : suppression complète du
  * compte et des données. Exige le mot de passe. Supprime d'abord les objets
  * Storage (best-effort par lots), puis l'utilisateur (cascades Prisma sur
  * toutes les données), puis la session.

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — main view.
+ * Gaïa - main view.
  *
  * One hash route (/gaia); all internal navigation goes through hash query
  * params (?tab=&note=&folder=&tag=&q=&sort=&view=). When ?note= is present

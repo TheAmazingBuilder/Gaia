@@ -1,5 +1,5 @@
 /**
- * Module 7 — C12 : diff bloc par bloc entre brouillon local et version
+ * Module 7 - C12 : diff bloc par bloc entre brouillon local et version
  * serveur, et fusion selon les choix de l'utilisateur (domaine pur).
  */
 import type { GaiaBlock } from "./block-schema.ts";

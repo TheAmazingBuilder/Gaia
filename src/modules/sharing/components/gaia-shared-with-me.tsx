@@ -1,6 +1,6 @@
 "use client";
 
-/** Gaïa — notes partagées avec moi (Module 7), section de l'aperçu. */
+/** Gaïa - notes partagées avec moi (Module 7), section de l'aperçu. */
 import * as React from "react";
 import { Share2, Users } from "lucide-react";
 import { useTranslations } from "next-intl";

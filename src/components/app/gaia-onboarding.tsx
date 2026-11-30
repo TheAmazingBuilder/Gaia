@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module 10 — UX14 : checklist de prise en main affichée en tête de
+ * Module 10 - UX14 : checklist de prise en main affichée en tête de
  * l'Overview tant qu'elle n'est pas terminée ou masquée. L'avancement
  * est déduit des données réelles (notes, dossiers, tâches, fichiers),
  * d'un drapeau localStorage pour la palette, et des préférences UI.

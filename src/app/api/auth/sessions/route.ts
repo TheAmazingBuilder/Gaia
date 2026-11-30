@@ -4,7 +4,7 @@ import { recordAudit } from "@/shared/auth/audit";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** GET /api/auth/sessions — SEC04 : sessions actives de l'utilisateur. */
+/** GET /api/auth/sessions - SEC04 : sessions actives de l'utilisateur. */
 export async function GET() {
   try {
     const session = await requireUser();
@@ -14,7 +14,7 @@ export async function GET() {
   }
 }
 
-/** DELETE /api/auth/sessions — SEC04 : révoque toutes les sessions sauf la courante. */
+/** DELETE /api/auth/sessions - SEC04 : révoque toutes les sessions sauf la courante. */
 export async function DELETE() {
   try {
     const session = await requireUser();

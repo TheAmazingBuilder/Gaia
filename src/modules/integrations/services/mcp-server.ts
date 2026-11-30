@@ -1,5 +1,5 @@
 /**
- * Module 8 — I15 : serveur MCP (Model Context Protocol) sur HTTP JSON-RPC.
+ * Module 8 - I15 : serveur MCP (Model Context Protocol) sur HTTP JSON-RPC.
  * Un assistant externe compatible MCP peut rechercher et consulter les
  * connaissances Gaïa avec une clé API (portées read/write respectées).
  */

@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Gaïa — client Supabase Storage (Module 3), côté serveur uniquement.
+ * Gaïa - client Supabase Storage (Module 3), côté serveur uniquement.
  *
  * Le bucket `gaia-files` est privé. La service role key reste côté serveur ;
  * le navigateur ne reçoit qu'une URL signée à usage limité, créée après

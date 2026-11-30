@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireApiKey } from "@/shared/auth/api-key";
 import { handleMcpRequest } from "@/modules/integrations/services/mcp-server";
 
-/** POST /api/mcp — I15 : serveur MCP (JSON-RPC), auth par clé API Bearer. */
+/** POST /api/mcp - I15 : serveur MCP (JSON-RPC), auth par clé API Bearer. */
 export async function POST(req: Request) {
   let auth;
   try {

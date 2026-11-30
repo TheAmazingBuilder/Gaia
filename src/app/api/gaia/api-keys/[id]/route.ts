@@ -5,7 +5,7 @@ import { recordAudit } from "@/shared/auth/audit";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** DELETE /api/gaia/api-keys/[id] — révoque une clé API. */
+/** DELETE /api/gaia/api-keys/[id] - révoque une clé API. */
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

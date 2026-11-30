@@ -10,7 +10,7 @@ import { assertStorageQuotaWithinTransaction } from "@/modules/files/repositorie
 
 const UPLOAD_URL_TTL_MS = 2 * 60 * 60 * 1000;
 
-/** POST /api/gaia/files/upload-intent — reserve quota and issue a private signed upload URL. */
+/** POST /api/gaia/files/upload-intent - reserve quota and issue a private signed upload URL. */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

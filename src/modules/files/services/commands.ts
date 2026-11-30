@@ -42,7 +42,7 @@ type CreateFileStorage = {
   remove: (client: SupabaseClient, paths: string[]) => Promise<void>;
 };
 
-/** F01/F02 — upload a binary, then atomically create its metadata and first version. */
+/** F01/F02 - upload a binary, then atomically create its metadata and first version. */
 export async function createFileCommand(
   userId: string,
   input: CreateFileInput,
@@ -90,7 +90,7 @@ export async function createFileCommand(
 
 type FileCommandErrors = { fileNotFound: () => Error; folderNotFound: () => Error };
 
-/** F01 — rename or move a file. */
+/** F01 - rename or move a file. */
 export async function updateFileCommand(
   userId: string,
   fileId: string,
@@ -120,7 +120,7 @@ export async function updateFileCommand(
   return { file: fileToDTO(updated, folder?.name ?? null, versionCount, noteCount) };
 }
 
-/** F04 — persist extracted PDF/OCR text without changing file metadata. */
+/** F04 - persist extracted PDF/OCR text without changing file metadata. */
 export async function saveFileTextCommand(
   userId: string,
   fileId: string,
@@ -140,7 +140,7 @@ export async function saveFileTextCommand(
   return { file: fileToDTO(updated, folder?.name ?? null, versionCount, noteCount) };
 }
 
-/** F05 — create an annotation on an owned file. */
+/** F05 - create an annotation on an owned file. */
 export async function createFileAnnotationCommand(
   userId: string,
   fileId: string,
@@ -154,7 +154,7 @@ export async function createFileAnnotationCommand(
   return { annotation: fileAnnotationToDTO(created) };
 }
 
-/** F05 — delete an annotation only when it belongs to this user and file. */
+/** F05 - delete an annotation only when it belongs to this user and file. */
 export async function deleteFileAnnotationCommand(
   userId: string,
   fileId: string,

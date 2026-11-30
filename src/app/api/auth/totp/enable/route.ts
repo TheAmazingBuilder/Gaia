@@ -6,7 +6,7 @@ import { generateRecoveryCodes, hashRecoveryCode, verifyTotpCode } from "@/share
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** POST /api/auth/totp/enable { code } — SEC05 : active la 2FA, renvoie les codes de récupération (une seule fois). */
+/** POST /api/auth/totp/enable { code } - SEC05 : active la 2FA, renvoie les codes de récupération (une seule fois). */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

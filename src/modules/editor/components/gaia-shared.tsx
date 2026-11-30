@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — shared types, visuals and data layer.
+ * Gaïa - shared types, visuals and data layer.
  *
  * Replica of Euforia's Nofy shared module, renamed for Promethe: every
  * user-facing string goes through gaia.* i18n keys, hues are the Gaïa
@@ -45,7 +45,7 @@ export type GaiaBlockType =
   | "table"
   | "image"
   | "ref"
-  // Module 1 — Advanced Editor.
+  // Module 1 - Advanced Editor.
   | "toggle"
   | "columns"
   | "equation"
@@ -54,7 +54,7 @@ export type GaiaBlockType =
   | "embed"
   | "toc"
   | "synced"
-  // Module 3 — File & Document Management.
+  // Module 3 - File & Document Management.
   | "file";
 
 export type GaiaTableColType = "text" | "number" | "date" | "checkbox";
@@ -123,7 +123,7 @@ export interface GaiaBlock {
   fileId?: string;
 }
 
-/** Module 1 — couverture de note : image (URL ou data URL) ou dégradé. */
+/** Module 1 - couverture de note : image (URL ou data URL) ou dégradé. */
 export type GaiaCover = { kind: "image" | "gradient"; value: string };
 
 export function parseGaiaCover(stored: string | null | undefined): GaiaCover | null {
@@ -178,7 +178,7 @@ export interface GaiaNote {
   updatedAt: string;
   lastViewedAt: string | null;
   deletedAt: string | null;
-  // Phase 1 — Memory (Heat Memory System + spaced repetition).
+  // Phase 1 - Memory (Heat Memory System + spaced repetition).
   mastery: MasteryLevel;
   lastReviewedAt: string | null;
   nextReviewAt: string | null;
@@ -213,7 +213,7 @@ export interface GaiaNoteRow {
   updatedAt: string;
   lastViewedAt: string | null;
   deletedAt: string | null;
-  // Phase 1 — Memory (Heat Memory System + spaced repetition).
+  // Phase 1 - Memory (Heat Memory System + spaced repetition).
   mastery: MasteryLevel;
   lastReviewedAt: string | null;
   nextReviewAt: string | null;
@@ -317,11 +317,11 @@ export interface GaiaNotesParams {
   sort: string;
   /** Rows per page (server default 50, max 100). */
   pageSize?: number;
-  /** Phase 1 — Memory: filter by mastery level. */
+  /** Phase 1 - Memory: filter by mastery level. */
   mastery?: string;
-  /** Phase 1 — Memory: only notes due for review. */
+  /** Phase 1 - Memory: only notes due for review. */
   due?: boolean;
-  /** Phase 2 — Temporal Kanban: filter by time bucket. */
+  /** Phase 2 - Temporal Kanban: filter by time bucket. */
   period?: TimePeriod;
   /** Module 2 (K06) : filtrer par une collection dynamique. */
   collectionId?: string;
@@ -470,10 +470,10 @@ export function FolderChip({ name }: { name: string | null }) {
   );
 }
 
-// ── Phase 1 — Memory: mastery badge ────────────────────────────────────────
+// ── Phase 1 - Memory: mastery badge ────────────────────────────────────────
 // Mastery scale, cold → warm on the monochrome base: grey (forgotten),
 // cyan (fragile, medium), coral (mastered). The label is always text,
-// never the color alone — a screen reader and a colorblind user get the
+// never the color alone - a screen reader and a colorblind user get the
 // same info.
 export const MASTERY_META: Record<
   MasteryLevel,
@@ -511,8 +511,8 @@ export function MasteryBadge({ mastery }: { mastery: MasteryLevel }) {
 }
 
 /**
- * Formatage riche inline — **gras**, *italique*, __souligné__, ~~barré~~,
- * ==surligné==, `code`, [#RRGGBB]couleur[/] — découpé en segments React,
+ * Formatage riche inline - **gras**, *italique*, __souligné__, ~~barré~~,
+ * ==surligné==, `code`, [#RRGGBB]couleur[/] - découpé en segments React,
  * jamais de HTML. (Module 1 : étendu depuis gras/italique/code.)
  */
 export function InlineMarkdown({ text }: { text: string }) {

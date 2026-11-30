@@ -1,5 +1,5 @@
 /**
- * Gaïa — Phase 2 "Graph": radial BFS layout (pure functions, no dependency).
+ * Gaïa - Phase 2 "Graph": radial BFS layout (pure functions, no dependency).
  *
  * Nodes are placed in rings around the most-connected note: ring 0 is the
  * center, ring 1 its direct neighbours, ring 2 their neighbours, and so

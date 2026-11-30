@@ -11,7 +11,7 @@ const schema = z.object({
   role: z.enum(["admin", "member"]).default("member"),
 });
 
-/** POST /api/gaia/workspaces/[id]/members — invite un membre (owner/admin). */
+/** POST /api/gaia/workspaces/[id]/members - invite un membre (owner/admin). */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

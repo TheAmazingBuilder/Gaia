@@ -1,4 +1,4 @@
-/** Module 8 — I15 : définitions des outils MCP exposés par Gaïa (domaine pur). */
+/** Module 8 - I15 : définitions des outils MCP exposés par Gaïa (domaine pur). */
 
 export interface McpToolDefinition {
   name: string;

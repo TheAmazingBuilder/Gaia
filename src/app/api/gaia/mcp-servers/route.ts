@@ -11,7 +11,7 @@ const createSchema = z.object({
   authHeader: z.string().max(500).optional(),
 });
 
-/** GET /api/gaia/mcp-servers — serveurs MCP externes configurés (sans l'en-tête d'auth). */
+/** GET /api/gaia/mcp-servers - serveurs MCP externes configurés (sans l'en-tête d'auth). */
 export async function GET() {
   try {
     const session = await requireUser();
@@ -26,7 +26,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/gaia/mcp-servers — ajoute un serveur MCP externe. */
+/** POST /api/gaia/mcp-servers - ajoute un serveur MCP externe. */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

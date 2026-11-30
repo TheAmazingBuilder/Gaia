@@ -2,7 +2,7 @@
 import { FeedsSection } from "@/modules/productivity/components/gaia-feeds";
 
 /**
- * Gaïa — signets et liste de lectures (Module 6, P12/P13).
+ * Gaïa - signets et liste de lectures (Module 6, P12/P13).
  *
  * Deux files : « à lire » (lectures avec statut lu/non lu) et signets
  * généraux. Ajout rapide par URL.

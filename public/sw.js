@@ -1,5 +1,5 @@
 /**
- * Module 10 — UX01 : service worker Gaïa.
+ * Module 10 - UX01 : service worker Gaïa.
  * - Navigations : network-first, repli sur le shell mis en cache (hors ligne).
  * - Assets statiques Next (/_next/static) et icônes : stale-while-revalidate.
  * - /api/ : jamais mis en cache (données authentifiées).

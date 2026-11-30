@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — block rendering and editing.
+ * Gaïa - block rendering and editing.
  *
  * One row per block: gutter (drag handle + block menu), then the body for the
  * block type. Text blocks show a formatted preview when not focused and an
@@ -10,7 +10,7 @@
  * Slash commands, the "Turn into" menu, nested blocks, columns, toggles,
  * comments and multi-select live here too.
  *
- * Module 1 — Advanced Editor (26 Nov 2026) : preview/edit, rich inline
+ * Module 1 - Advanced Editor (26 Nov 2026) : preview/edit, rich inline
  * formatting (via InlineMarkdown), nested blocks, toggles, columns,
  * advanced tables, equation / drawing / Mermaid / embed / TOC / synced.
  */
@@ -104,18 +104,18 @@ export interface GaiaBlockOps {
   navigateToRef: (href: string) => void;
   openSlashMenu: (blockId: string, query: string, anchor: HTMLElement) => void;
   closeSlashMenu: () => void;
-  /** Module 1 — nesting. */
+  /** Module 1 - nesting. */
   indentBlock: (id: string) => void;
   outdentBlock: (id: string) => void;
   toggleCollapse: (id: string) => void;
   addColumn: (id: string) => void;
   removeColumn: (id: string, colIndex: number) => void;
   addBlockToList: (listId: BlockListId) => void;
-  /** Module 1 — comments. */
+  /** Module 1 - comments. */
   addComment: (blockId: string, text: string, author: string, parentId?: string) => void;
   toggleCommentResolved: (blockId: string, commentId: string) => void;
   deleteComment: (blockId: string, commentId: string) => void;
-  /** Module 1 — navigation / moves. */
+  /** Module 1 - navigation / moves. */
   navigateToBlock: (id: string) => void;
   openMoveToNote: (blockId: string) => void;
   openCopySynced: (blockId: string) => void;

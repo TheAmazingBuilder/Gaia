@@ -1,5 +1,5 @@
 /**
- * Gaïa — Module 1 : formatage riche inline (client-safe, aucune dépendance).
+ * Gaïa - Module 1 : formatage riche inline (client-safe, aucune dépendance).
  *
  * Syntaxe (texte brut uniquement, jamais de HTML) :
  *   **gras**  *italique*  __souligné__  ~~barré~~  ==surligné==

@@ -30,7 +30,7 @@ type AssociationErrors = {
   fileNotFound: () => Error;
 };
 
-/** F06/F15 — attach an owned file to an owned, non-deleted note. */
+/** F06/F15 - attach an owned file to an owned, non-deleted note. */
 export async function attachFileToNoteCommand(
   userId: string,
   noteId: string,
@@ -48,7 +48,7 @@ export async function attachFileToNoteCommand(
   return { ok: true };
 }
 
-/** F06 — detach a file from an owned note; the file itself is retained. */
+/** F06 - detach a file from an owned note; the file itself is retained. */
 export async function detachFileFromNoteCommand(
   userId: string,
   noteId: string,
@@ -64,7 +64,7 @@ export async function detachFileFromNoteCommand(
   return { ok: true };
 }
 
-/** F06 — list files attached to an owned note, preserving creation order. */
+/** F06 - list files attached to an owned note, preserving creation order. */
 export async function listNoteFilesQuery(
   userId: string,
   noteId: string,
@@ -95,7 +95,7 @@ export async function listNoteFilesQuery(
   };
 }
 
-/** F15 — list notes referencing an owned file, newest update first. */
+/** F15 - list notes referencing an owned file, newest update first. */
 export async function listFileNotesQuery(
   userId: string,
   fileId: string,

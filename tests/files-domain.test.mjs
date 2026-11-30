@@ -66,7 +66,7 @@ test("sanitizeFileName strips accents, separators and leading dots", () => {
 test("formatFileSize and fileExtension behave on edge cases", () => {
   assert.equal(formatFileSize(42), "42 B");
   assert.equal(formatFileSize(1536), "1.5 KB");
-  assert.equal(formatFileSize(-1), "—");
+  assert.equal(formatFileSize(-1), " - ");
   assert.equal(fileExtension("archive.TAR.GZ"), "gz");
   assert.equal(fileExtension("sans-extension"), "");
 });

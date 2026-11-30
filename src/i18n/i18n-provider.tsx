@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * i18n provider — next-intl without locale routing.
+ * i18n provider - next-intl without locale routing.
  * Module 10 (UX10) : la locale vient des préférences UI
  * (localStorage "gaia-ui-prefs".language, synchronisée côté serveur).
  * I18nProvider est monté au-dessus de UiPreferencesProvider : il lit donc

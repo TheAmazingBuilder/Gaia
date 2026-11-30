@@ -4,7 +4,7 @@ import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** PATCH /api/gaia/feeds/items/[id] — marque un article lu/non lu. */
+/** PATCH /api/gaia/feeds/items/[id] - marque un article lu/non lu. */
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

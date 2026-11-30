@@ -4,7 +4,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { listExternalMcpTools } from "@/modules/integrations/services/mcp-client";
 
-/** GET /api/gaia/mcp-servers/[id]/tools — outils du serveur MCP externe. */
+/** GET /api/gaia/mcp-servers/[id]/tools - outils du serveur MCP externe. */
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

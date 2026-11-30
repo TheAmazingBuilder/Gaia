@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — planificateurs jour/semaine (Module 6, P09/P10) + rappels (P06).
+ * Gaïa - planificateurs jour/semaine (Module 6, P09/P10) + rappels (P06).
  *
  * Vue « aujourd'hui » : tâches en retard, tâches du jour, habitudes du
  * jour, accès à la note du jour. Vue semaine : 7 colonnes avec les
@@ -250,7 +250,7 @@ export function PlannerPanel({ onOpenNote }: { onOpenNote: (id: string) => void 
                 <span className="font-normal text-muted-foreground">{day.date.getDate()}</span>
               </h3>
               {day.dayTasks.length === 0 ? (
-                <p className="text-[11px] text-muted-foreground">—</p>
+                <p className="text-[11px] text-muted-foreground"> - </p>
               ) : (
                 day.dayTasks.map((task) => (
                   <button

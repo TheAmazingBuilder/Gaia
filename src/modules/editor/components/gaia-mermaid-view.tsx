@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 1 : rendu de diagrammes Mermaid.
+ * Gaïa - Module 1 : rendu de diagrammes Mermaid.
  *
  * Chargé dynamiquement côté client uniquement. `securityLevel: "strict"`
  * : Mermaid échappe le HTML dans les libellés, le SVG injecté est généré

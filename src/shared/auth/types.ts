@@ -1,6 +1,6 @@
 /**
  * Client-safe session types shared by API routes and React components.
- * (No server imports here — this module is bundled for the client.)
+ * (No server imports here - this module is bundled for the client.)
  */
 
 export interface SessionUser {

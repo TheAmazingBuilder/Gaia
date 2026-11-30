@@ -1,5 +1,5 @@
 /**
- * Module 8 — I17 : webhooks sortants signés (HMAC-SHA256).
+ * Module 8 - I17 : webhooks sortants signés (HMAC-SHA256).
  * Émission best-effort : un webhook en échec ne bloque jamais l'action
  * métier ; chaque tentative est journalisée (WebhookDelivery).
  */

@@ -1,5 +1,5 @@
 /**
- * Password hashing — scrypt (node:crypto), per-password salt, constant-time compare.
+ * Password hashing - scrypt (node:crypto), per-password salt, constant-time compare.
  * Stored format: scrypt$<saltHex>$<hashHex>
  */
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";

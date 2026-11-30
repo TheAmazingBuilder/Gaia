@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — lecteur RSS (Module 8, I18), intégré à la vue Lectures :
+ * Gaïa - lecteur RSS (Module 8, I18), intégré à la vue Lectures :
  * suivre des flux, rafraîchir, lire/marquer les articles.
  */
 import * as React from "react";

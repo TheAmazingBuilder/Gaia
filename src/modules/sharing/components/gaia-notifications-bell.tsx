@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module 10 — UX11 : centre de notifications (cloche du header).
+ * Module 10 - UX11 : centre de notifications (cloche du header).
  * Badge non-lus, panneau avec historique paginé, marquer-lu individuel
  * au clic, tout-marquer-lu. Le compteur se rafraîchit toutes les 60 s
  * (refetchInterval du hook).

@@ -1,5 +1,5 @@
 /**
- * Module 8 — I01 : conversion Markdown → blocs Gaïa (inverse de
+ * Module 8 - I01 : conversion Markdown → blocs Gaïa (inverse de
  * blocksToMarkdown). Domaine pur, testable sans base.
  *
  * Couvre : titres #–###, paragraphes, listes (puces, numérotées, cases à

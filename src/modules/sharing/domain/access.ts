@@ -1,4 +1,4 @@
-/** Module 7 — niveaux d'accès à une note partagée (domaine pur). */
+/** Module 7 - niveaux d'accès à une note partagée (domaine pur). */
 
 export type NoteAccess = "owner" | "edit" | "comment" | "view" | null;
 

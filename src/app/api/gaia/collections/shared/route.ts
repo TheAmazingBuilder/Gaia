@@ -4,7 +4,7 @@ import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** GET /api/gaia/collections/shared — C10 : collections partagées avec moi. */
+/** GET /api/gaia/collections/shared - C10 : collections partagées avec moi. */
 export async function GET() {
   try {
     const session = await requireUser();

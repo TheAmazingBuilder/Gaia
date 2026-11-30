@@ -2,7 +2,7 @@
 import { useUploadEditorImage } from "@/modules/editor/hooks/gaia-queries";
 
 /**
- * Gaïa — Module 1 : panneaux de l'éditeur avancé.
+ * Gaïa - Module 1 : panneaux de l'éditeur avancé.
  *
  * Barre de formatage, sommaire, statistiques + objectifs, couverture,
  * barre de sélection multiple, déplacement vers une note, commandes slash

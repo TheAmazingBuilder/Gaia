@@ -1,5 +1,5 @@
 /**
- * Module 7 — rendu serveur d'une note publique/partagée par lien (lecture).
+ * Module 7 - rendu serveur d'une note publique/partagée par lien (lecture).
  * Rendu simple et sûr des blocs (aucun HTML brut : le texte est échappé par
  * React ; seules les images https externes sont affichées).
  */

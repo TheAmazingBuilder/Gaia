@@ -1,5 +1,5 @@
 /**
- * Gaïa — Module 2 (Knowledge Management System): helpers client-safe.
+ * Gaïa - Module 2 (Knowledge Management System): helpers client-safe.
  *
  * No Node import here: this file is imported by client components
  * (trees, criteria, suggestions) AND by the server (same matching rules).
@@ -293,7 +293,7 @@ export function isoWeek(date: Date): { year: number; week: number } {
   return { year: d.getUTCFullYear(), week };
 }
 
-/** "2026-11-26" — the daily note's title, in the user's timezone. */
+/** "2026-11-26" - the daily note's title, in the user's timezone. */
 export function dailyNoteTitle(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
@@ -303,7 +303,7 @@ export function dailyNoteTitle(date: Date, timeZone: string): string {
   }).format(date);
 }
 
-/** "Week 48 · 2026" — the weekly note's title. */
+/** "Week 48 · 2026" - the weekly note's title. */
 export function weeklyNoteTitle(date: Date): string {
   const { year, week } = isoWeek(date);
   return `Week ${week} · ${year}`;
@@ -341,7 +341,7 @@ export function shiftDateString(dateStr: string, deltaDays: number): string {
     .slice(0, 10);
 }
 
-/** Noon UTC of a "YYYY-MM-DD" date — safe anchor for weekday formatting. */
+/** Noon UTC of a "YYYY-MM-DD" date - safe anchor for weekday formatting. */
 export function dateStringToDate(dateStr: string): Date {
   const [year, month, day] = dateStr.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day, 12));

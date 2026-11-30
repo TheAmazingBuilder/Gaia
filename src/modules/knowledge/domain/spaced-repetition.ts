@@ -1,7 +1,7 @@
 /**
- * Gaïa — Phase 1 "Memory": spaced repetition (simplified SM-2).
+ * Gaïa - Phase 1 "Memory": spaced repetition (simplified SM-2).
  *
- * Pure functions only — no DB, no I/O, no LLM. The UI grades a review as
+ * Pure functions only - no DB, no I/O, no LLM. The UI grades a review as
  * Forgot / Hard / Good / Easy (quality 0..3); the grade maps to a classic
  * SM-2 quality (0, 3, 4, 5) and the interval / ease factor follow the
  * original SM-2 rules, simplified:
@@ -18,7 +18,7 @@
  * mastery directly instead of grading a review: the next review date and
  * the interval follow the column (forgotten → now / 0, fragile → +1 day / 1,
  * medium → +3 days / 3, mastered → +7 days / 7). The ease factor and the
- * review count are untouched — a manual move is a reclassification, not a
+ * review count are untouched - a manual move is a reclassification, not a
  * review.
  */
 
@@ -141,10 +141,10 @@ export function isDue(nextReviewAt: Date | null, now: Date = new Date()): boolea
   return nextReviewAt === null || nextReviewAt.getTime() <= now.getTime();
 }
 
-// ── Phase 2 — Temporal Kanban ────────────────────────────────────────────
+// ── Phase 2 - Temporal Kanban ────────────────────────────────────────────
 // Columns are time buckets for the *next* review, not mastery levels.
 // Moving a card here reschedules it only: mastery, ease and review count
-// are untouched — a manual move is a reclassification, not a review.
+// are untouched - a manual move is a reclassification, not a review.
 
 export type TimePeriod = "today" | "week" | "month" | "later";
 

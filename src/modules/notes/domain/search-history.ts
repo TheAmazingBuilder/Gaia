@@ -1,5 +1,5 @@
 /**
- * Gaïa — historique de recherche local (Module 5, S06/S09).
+ * Gaïa - historique de recherche local (Module 5, S06/S09).
  *
  * Stocké dans localStorage : les recherches récentes servent d'accès
  * rapide dans le panneau de recherche et la palette de commandes.

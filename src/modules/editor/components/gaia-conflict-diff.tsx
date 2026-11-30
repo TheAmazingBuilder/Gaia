@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — résolution de conflit bloc par bloc (Module 7, C12) :
+ * Gaïa - résolution de conflit bloc par bloc (Module 7, C12) :
  * compare le brouillon local à la version serveur et fusionne selon
  * les choix de l'utilisateur.
  */
@@ -83,7 +83,7 @@ export function ConflictDiffDialog({
                     />
                     <span>
                       <span className="font-medium">{tr("gaia.editor.conflictMine")}</span>{" "}
-                      <span className="whitespace-pre-wrap break-words">{entry.localText || "—"}</span>
+                      <span className="whitespace-pre-wrap break-words">{entry.localText || " - "}</span>
                     </span>
                   </label>
                 ) : null}
@@ -97,7 +97,7 @@ export function ConflictDiffDialog({
                     />
                     <span>
                       <span className="font-medium">{tr("gaia.editor.conflictTheirs")}</span>{" "}
-                      <span className="whitespace-pre-wrap break-words">{entry.serverText || "—"}</span>
+                      <span className="whitespace-pre-wrap break-words">{entry.serverText || " - "}</span>
                     </span>
                   </label>
                 ) : null}

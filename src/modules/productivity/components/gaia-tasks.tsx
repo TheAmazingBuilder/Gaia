@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — tâches (Module 6, P01–P05, P07).
+ * Gaïa - tâches (Module 6, P01–P05, P07).
  *
  * Système de tâches indépendant des checklists de l'éditeur : liste,
  * Kanban (glisser-déposer entre colonnes) et calendrier mensuel des

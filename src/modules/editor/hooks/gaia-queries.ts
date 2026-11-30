@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Couche données Gaïa (LOT D2) — hooks React Query extraits de
+ * Couche données Gaïa (LOT D2) - hooks React Query extraits de
  * gaia-shared.tsx : requêtes et mutations /api/v1/gaia/*. Les types du
  * modèle restent dans gaia-shared (imports type-only, aucun cycle runtime).
  */
@@ -45,12 +45,12 @@ function gaiaNotesQuery(params: GaiaNotesParams): string {
   if (params.pageSize && params.pageSize !== 50) {
     q.set("pageSize", String(params.pageSize));
   }
-  // Phase 1 — Memory filters.
+  // Phase 1 - Memory filters.
   if (params.mastery) q.set("mastery", params.mastery);
   if (params.due === true) q.set("due", "true");
-  // Phase 2 — Temporal Kanban filter.
+  // Phase 2 - Temporal Kanban filter.
   if (params.period) q.set("period", params.period);
-  // Module 2 (K06) — collection dynamique.
+  // Module 2 (K06) - collection dynamique.
   if (params.collectionId) q.set("collectionId", params.collectionId);
   return q.toString();
 }
@@ -62,7 +62,7 @@ export function useGaiaOverview() {
   });
 }
 
-// ── Phase 1 — Memory ────────────────────────────────────────────────────────
+// ── Phase 1 - Memory ────────────────────────────────────────────────────────
 
 export interface GaiaMemoryHeatmapDay {
   date: string;
@@ -70,7 +70,7 @@ export interface GaiaMemoryHeatmapDay {
   created: number;
 }
 
-// ── Phase 2 — Timeline + journal (from GET /api/v1/gaia/memory/stats) ────
+// ── Phase 2 - Timeline + journal (from GET /api/v1/gaia/memory/stats) ────
 
 export interface GaiaMemoryTimelineNote {
   id: string;
@@ -113,13 +113,13 @@ export interface GaiaMemoryStats {
   };
   streakDays: number;
   heatmap: GaiaMemoryHeatmapDay[];
-  /** Phase 2 — Timeline: months newest first, max 12 months. */
+  /** Phase 2 - Timeline: months newest first, max 12 months. */
   timeline: GaiaMemoryTimelineMonth[];
-  /** Phase 2 — Daily journal, computed on the fly (no new table). */
+  /** Phase 2 - Daily journal, computed on the fly (no new table). */
   journal: GaiaMemoryJournal;
 }
 
-// ── Phase 2 — Knowledge graph (from GET /api/v1/gaia/memory/graph) ───────
+// ── Phase 2 - Knowledge graph (from GET /api/v1/gaia/memory/graph) ───────
 
 export interface GaiaMemoryGraphNode {
   id: string;
@@ -184,7 +184,7 @@ export function useMoveGaiaNoteToMastery() {
   });
 }
 
-// ── Phase 2 — Temporal Kanban: reschedule a note into a time column.
+// ── Phase 2 - Temporal Kanban: reschedule a note into a time column.
 //    Mastery, ease factor and review count are untouched.
 export function useScheduleGaiaNote() {
   const invalidate = useGaiaInvalidate();
@@ -219,7 +219,7 @@ export interface GaiaSearchResponse {
   pageSize: number;
 }
 
-/** Recherche plein texte paginée (S01) — moteur PostgreSQL du LOT C5. */
+/** Recherche plein texte paginée (S01) - moteur PostgreSQL du LOT C5. */
 export function useGaiaSearch(q: string, page: number) {
   return useQuery({
     queryKey: ["gaia", "search", q, page],
@@ -546,7 +546,7 @@ export function useRestoreGaiaVersion() {
   });
 }
 
-// ── Module 1 — Objectifs d'écriture (E12) ───────────────────────────────────
+// ── Module 1 - Objectifs d'écriture (E12) ───────────────────────────────────
 
 export interface GaiaSettings {
   dailyWordGoal: number;
@@ -584,7 +584,7 @@ export function useGaiaTodayWords() {
   });
 }
 
-// ── Module 2 — Knowledge Management System (K01–K17) ────────────────────
+// ── Module 2 - Knowledge Management System (K01–K17) ────────────────────
 
 export interface GaiaNoteRelation {
   id: string;
@@ -932,7 +932,7 @@ export function useCreateGaiaWeeklyNote() {
   });
 }
 
-// ── Module 3 — File & Document Management (F01–F15) ─────────────────────
+// ── Module 3 - File & Document Management (F01–F15) ─────────────────────
 
 export type { GaiaFileKind } from "@/modules/files/domain/files";
 
@@ -1491,7 +1491,7 @@ export function useGaiaFileNotes(fileId: string | null) {
   });
 }
 
-// ── Module 9 — Sécurité (SEC04 sessions, SEC09 audit) ───────────────────────
+// ── Module 9 - Sécurité (SEC04 sessions, SEC09 audit) ───────────────────────
 
 export interface GaiaSessionInfo {
   id: string;
@@ -1591,7 +1591,7 @@ export function useDisableGaiaTotp() {
 }
 
 /**
- * Module 9 (d) — les images de l'éditeur (blocs image, couvertures, dessins)
+ * Module 9 (d) - les images de l'éditeur (blocs image, couvertures, dessins)
  * sont téléversées dans Supabase Storage via le pipeline Fichiers ; le bloc
  * ne stocke que l'URL interne de téléchargement. Repli Data URL (≤ 2 Mo)
  * uniquement si le téléversement échoue (Storage non configuré, hors ligne).
@@ -1618,7 +1618,7 @@ export function useUploadEditorImage() {
   };
 }
 
-// ── Module 8 — clés API (I14) ───────────────────────────────────────────────
+// ── Module 8 - clés API (I14) ───────────────────────────────────────────────
 
 export interface GaiaApiKeyInfo {
   id: string;
@@ -1657,7 +1657,7 @@ export function useRevokeGaiaApiKey() {
   });
 }
 
-// ── Module 8 — imports (I01–I06) ────────────────────────────────────────────
+// ── Module 8 - imports (I01–I06) ────────────────────────────────────────────
 
 export function useImportGaiaContent() {
   const invalidate = useGaiaInvalidate();
@@ -1697,7 +1697,7 @@ export function useConvertGaiaFileToNote() {
   });
 }
 
-// ── Module 8 — webhooks (I17) ───────────────────────────────────────────────
+// ── Module 8 - webhooks (I17) ───────────────────────────────────────────────
 
 export interface GaiaWebhookInfo {
   id: string;
@@ -1735,7 +1735,7 @@ export function useDeleteGaiaWebhook() {
   });
 }
 
-// ── Module 8 — flux RSS (I18) ───────────────────────────────────────────────
+// ── Module 8 - flux RSS (I18) ───────────────────────────────────────────────
 
 export interface GaiaFeedInfo {
   id: string;
@@ -1804,7 +1804,7 @@ export function useMarkGaiaFeedItemRead() {
   });
 }
 
-// ── Module 8 — serveurs MCP externes (I16) + clipper (I13) ─────────────────
+// ── Module 8 - serveurs MCP externes (I16) + clipper (I13) ─────────────────
 
 export interface GaiaMcpServerInfo {
   id: string;
@@ -1865,7 +1865,7 @@ export function useClipGaiaPage() {
   });
 }
 
-// ── Module 7 — partage (C01–C04) ────────────────────────────────────────────
+// ── Module 7 - partage (C01–C04) ────────────────────────────────────────────
 
 export interface GaiaNoteShareInfo {
   id: string;
@@ -1968,7 +1968,7 @@ export function useGaiaSharedWithMe() {
   });
 }
 
-// ── Module 7 — notifications, activité, workspaces, confidentialité ─────────
+// ── Module 7 - notifications, activité, workspaces, confidentialité ─────────
 
 export interface GaiaNotificationInfo {
   id: string;
@@ -2105,7 +2105,7 @@ export function useShareGaiaCollection() {
   });
 }
 
-// ── Module 10 — UX12 : statistiques d'utilisation ──────────────────────────
+// ── Module 10 - UX12 : statistiques d'utilisation ──────────────────────────
 
 export interface GaiaUsageStatsInfo {
   heatmap: Array<{ date: string; created: number; edited: number }>;

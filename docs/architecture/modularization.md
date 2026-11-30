@@ -1,4 +1,4 @@
-# Gaia — architecture modulaire et plan de migration
+# Gaia - architecture modulaire et plan de migration
 
 ## Objectif et règles non négociables
 
@@ -32,43 +32,43 @@ Cet état est un audit statique du dépôt. Aucun build ni test n'a été exécu
 ```
 src/
 ├── app/
-│   ├── api/                 # Adaptateurs HTTP Next.js uniquement
-│   └── ...                  # Pages, layouts et routing
+│ ├── api/ # Adaptateurs HTTP Next.js uniquement
+│ └── ... # Pages, layouts et routing
 ├── modules/
-│   ├── editor/
-│   │   ├── components/
-│   │   ├── domain/
-│   │   ├── services/
-│   │   └── types/
-│   ├── notes/
-│   │   ├── components/
-│   │   ├── repositories/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   └── types/
-│   ├── knowledge/
-│   │   ├── components/
-│   │   ├── repositories/
-│   │   ├── services/
-│   │   └── types/
-│   ├── files/
-│   │   ├── components/
-│   │   ├── repositories/
-│   │   ├── services/
-│   │   ├── storage/
-│   │   └── types/
-│   └── productivity/       # À créer seulement si le périmètre métier est confirmé
+│ ├── editor/
+│ │ ├── components/
+│ │ ├── domain/
+│ │ ├── services/
+│ │ └── types/
+│ ├── notes/
+│ │ ├── components/
+│ │ ├── repositories/
+│ │ ├── schemas/
+│ │ ├── services/
+│ │ └── types/
+│ ├── knowledge/
+│ │ ├── components/
+│ │ ├── repositories/
+│ │ ├── services/
+│ │ └── types/
+│ ├── files/
+│ │ ├── components/
+│ │ ├── repositories/
+│ │ ├── services/
+│ │ ├── storage/
+│ │ └── types/
+│ └── productivity/ # À créer seulement si le périmètre métier est confirmé
 ├── shared/
-│   ├── auth/
-│   ├── components/
-│   ├── database/
-│   ├── schemas/
-│   ├── storage/
-│   └── utils/
+│ ├── auth/
+│ ├── components/
+│ ├── database/
+│ ├── schemas/
+│ ├── storage/
+│ └── utils/
 └── infrastructure/
-    ├── ai-providers/       # Réservé à une évolution future
-    ├── integrations/       # Réservé à une évolution future
-    └── search/             # Réservé à une évolution future
+ ├── ai-providers/ # Réservé à une évolution future
+ ├── integrations/ # Réservé à une évolution future
+ └── search/ # Réservé à une évolution future
 ```
 
 Les domaines futurs ne doivent pas être créés sous forme de dossiers vides. Ils seront ajoutés lorsqu'une fonctionnalité réelle les justifiera.
@@ -128,7 +128,7 @@ Responsable des adaptateurs techniques externes (fournisseurs IA, recherche exte
 
 ## Séquence de migration
 
-### Étape 0 — Cartographie et filet de sécurité
+### Étape 0 - Cartographie et filet de sécurité
 
 - Recenser chaque route API et les fonctions du service central qu'elle consomme.
 - Recenser les consommateurs client des hooks, types et composants partagés.
@@ -136,7 +136,7 @@ Responsable des adaptateurs techniques externes (fournisseurs IA, recherche exte
 - Établir les parcours critiques des trois modules et les commandes de vérification réellement exécutables.
 - Ne déplacer aucun code tant que les dépendances d'une tranche ne sont pas comprises.
 
-### Étape 1 — Fondations sans changement de comportement
+### Étape 1 - Fondations sans changement de comportement
 
 - Définir les points d'entrée publics de chaque module.
 - Définir les règles d'import et les conventions de nommage.
@@ -144,7 +144,7 @@ Responsable des adaptateurs techniques externes (fournisseurs IA, recherche exte
 - Conserver les chemins historiques via des façades lorsque cela réduit le risque.
 - Ne pas modifier le schéma Prisma ni les contrats HTTP dans cette étape.
 
-### Étape 2 — Extraction du serveur par tranches métier
+### Étape 2 - Extraction du serveur par tranches métier
 
 Ordre recommandé :
 1. Files, isolé en premier seulement après cartographie complète de ses dépendances (Storage, Notes, dossiers, DTO et erreurs).
@@ -154,20 +154,20 @@ Ordre recommandé :
 
 Chaque tranche doit être petite, compilable et réversible. Le fichier historique `src/server/gaia.ts` reste une façade de compatibilité tant que tous les handlers et consommateurs ne sont pas migrés.
 
-### Étape 3 — Déplacement progressif de l'UI et des utilitaires
+### Étape 3 - Déplacement progressif de l'UI et des utilitaires
 
 - Déplacer les composants par fonctionnalité, sans renommer les composants publics à la même étape.
 - Séparer les types client des types serveur.
 - Déplacer les hooks React Query vers le module qui possède la fonctionnalité.
 - Garder des réexports temporaires depuis `src/components/gaia` pour éviter de casser les imports.
 
-### Étape 4 — Shared et infrastructure
+### Étape 4 - Shared et infrastructure
 
 - Centraliser les accès Prisma, auth/session, Storage et utilitaires réellement transversaux.
 - Ne pas transformer `shared` en dossier fourre-tout.
 - Vérifier qu'aucun code serveur privilégié n'est importé côté client.
 
-### Étape 5 — Nettoyage contrôlé et validation
+### Étape 5 - Nettoyage contrôlé et validation
 
 - Supprimer les façades historiques uniquement après recherche globale des imports.
 - Vérifier les routes API classiques et versionnées.

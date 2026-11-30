@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — panneau Sécurité (Module 9) : sessions actives (SEC04) et
+ * Gaïa - panneau Sécurité (Module 9) : sessions actives (SEC04) et
  * journal d'audit (SEC09). Les sections 2FA (SEC05) et suppression de
  * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
  */
@@ -146,7 +146,7 @@ export function SecurityPanel() {
                     ) : null}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {session.ip ?? "—"} · {tr("gaia.security.lastSeen")} {formatDate(session.lastSeenAt)}
+                    {session.ip ?? " - "} · {tr("gaia.security.lastSeen")} {formatDate(session.lastSeenAt)}
                   </p>
                 </div>
                 {!session.current ? (
@@ -462,7 +462,7 @@ export function SecurityPanel() {
                     <button type="button" className="underline" onClick={() => setMcpToolName(tool.name)}>
                       <code>{tool.name}</code>
                     </button>
-                    {tool.description ? <span className="text-muted-foreground"> — {tool.description}</span> : null}
+                    {tool.description ? <span className="text-muted-foreground"> - {tool.description}</span> : null}
                   </li>
                 ))}
               </ul>

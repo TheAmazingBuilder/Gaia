@@ -4,7 +4,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { convertFileToNote } from "@/modules/notes/services/import-api";
 
-/** POST /api/gaia/files/[id]/convert-to-note — I05/I06 : fichier → note éditable. */
+/** POST /api/gaia/files/[id]/convert-to-note - I05/I06 : fichier → note éditable. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const userId = await requireUserId(req, "write");

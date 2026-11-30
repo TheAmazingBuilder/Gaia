@@ -5,7 +5,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { exportWorkspaceZip } from "@/modules/notes/services/export-api";
 
-/** GET /api/gaia/export/workspace — I08/I09/SEC08 : ZIP complet de l'espace. */
+/** GET /api/gaia/export/workspace - I08/I09/SEC08 : ZIP complet de l'espace. */
 export async function GET(req: Request) {
   try {
     const userId = await requireUserId(req, "read");

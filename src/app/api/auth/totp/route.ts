@@ -4,7 +4,7 @@ import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** GET /api/auth/totp — SEC05 : état de la 2FA pour l'utilisateur. */
+/** GET /api/auth/totp - SEC05 : état de la 2FA pour l'utilisateur. */
 export async function GET() {
   try {
     const session = await requireUser();

@@ -5,7 +5,7 @@
  * le bucket indéfiniment : ces octets échappent au quota et sont invisibles
  * pour l'utilisateur. Ce service, borné par lot, supprime l'objet Storage
  * puis marque l'intent `expired`. Si la suppression Storage échoue, l'intent
- * reste `pending` (il sera retenté au prochain balayage) — jamais de
+ * reste `pending` (il sera retenté au prochain balayage) - jamais de
  * libération de quota sans suppression confirmée, même règle que cancel.
  *
  * Dépendances injectables pour les tests (même patron que le lifecycle des

@@ -3,21 +3,21 @@
 import * as React from "react";
 
 /**
- * Gaïa brand — the user's chosen Möbius renders (25 Nov 2026).
+ * Gaïa brand - the user's chosen Möbius renders (25 Nov 2026).
  *
  * The ribbon is the 3D render he chose, NOT a redraw. The images live in
- * public/brand/ as binary .webp — they cannot ride a snapshot push, so
+ * public/brand/ as binary .webp - they cannot ride a snapshot push, so
  * they are dropped into the clone by hand (see README, "Branding").
- *   - mobius-app-icon.webp — the square 3D ribbon (home-screen icon)
- *   - mobius-lockup-v2.webp — the horizontal lockup (3:1), hero use
- *   - mobius-mono-v2.webp — the white 3D ribbon, single-colour contexts
- *   - mobius-favicon-v2.webp — reference asset; the live favicon is the
+ *   - mobius-app-icon.webp - the square 3D ribbon (home-screen icon)
+ *   - mobius-lockup-v2.webp - the horizontal lockup (3:1), hero use
+ *   - mobius-mono-v2.webp - the white 3D ribbon, single-colour contexts
+ *   - mobius-favicon-v2.webp - reference asset; the live favicon is the
  *     SVG redraw in src/app/icon.svg, because Next.js metadata icons do
  *     not accept .webp
  *
  * The .webp renders have a dark background baked in, so they are used in
- * dark mode only. In light mode — or if an image fails to load (the files
- * are not in public/brand/ yet) — the flat SVG mark + JSX wordmark below
+ * dark mode only. In light mode - or if an image fails to load (the files
+ * are not in public/brand/ yet) - the flat SVG mark + JSX wordmark below
  * take over: same lemniscate geometry, same aurora gradient, theme-aware.
  *
  * Small sizes use the mark + wordmark as components: the lockup image at
@@ -44,7 +44,7 @@ const AURORA_STOPS = [
   { offset: "1", color: "#22D3EE" },
 ] as const;
 
-/** Flat SVG Möbius — light-mode and missing-asset fallback. */
+/** Flat SVG Möbius - light-mode and missing-asset fallback. */
 function MarkSvg({
   className,
   variant = "aurora",
@@ -101,7 +101,7 @@ export function GaiaMark({
   variant = "aurora",
 }: {
   className?: string;
-  /** "aurora" — 3D ribbon. "mono" — white 3D ribbon, single-colour use. */
+  /** "aurora" - 3D ribbon. "mono" - white 3D ribbon, single-colour use. */
   variant?: "aurora" | "mono";
 }) {
   const [failed, setFailed] = React.useState(false);
@@ -129,7 +129,7 @@ export function GaiaMark({
 
 /**
  * "Gaïa" in geometric sans (Geist), the signature being the two dots of
- * the ï — one coral, one cyan. The dots are sized and positioned in em so
+ * the ï - one coral, one cyan. The dots are sized and positioned in em so
  * they follow the surrounding font size. Screen readers get "Gaïa" via
  * the aria-label; the visual spans are hidden from them.
  */
@@ -170,7 +170,7 @@ export function GaiaBrand({
 }
 
 /**
- * The full horizontal lockup image (mark + wordmark, 3:1) — hero sizes
+ * The full horizontal lockup image (mark + wordmark, 3:1) - hero sizes
  * only, e.g. the login screen. Falls back to GaiaBrand (mark + wordmark
  * components) in light mode or when the image is not in public/brand/ yet.
  */

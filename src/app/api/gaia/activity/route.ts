@@ -5,7 +5,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /**
- * GET /api/gaia/activity — C11 : activité des collaborateurs sur les notes
+ * GET /api/gaia/activity - C11 : activité des collaborateurs sur les notes
  * auxquelles l'utilisateur a accès (les siennes + partagées), hors ses
  * propres actions.
  */

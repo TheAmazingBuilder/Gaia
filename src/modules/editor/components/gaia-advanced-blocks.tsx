@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 1 : blocs avancés (équation, dessin, Mermaid, embed,
+ * Gaïa - Module 1 : blocs avancés (équation, dessin, Mermaid, embed,
  * table des matières, commentaires).
  *
  * Ces composants reçoivent les ops de l'éditeur (définies dans

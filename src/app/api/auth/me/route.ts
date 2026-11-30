@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/shared/auth/session";
 
 /**
- * GET /api/auth/me — current session.
+ * GET /api/auth/me - current session.
  * 200 { user, profile } · 401 UNAUTHORIZED
  *
  * Copied from Promethe src/app/api/auth/me/route.ts (unchanged).

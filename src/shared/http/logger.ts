@@ -1,5 +1,5 @@
 /**
- * Module 9 — SEC14 : journalisation structurée des événements de sécurité.
+ * Module 9 - SEC14 : journalisation structurée des événements de sécurité.
  * Une ligne JSON par événement sur stdout (collectée par Vercel), en plus
  * du journal d'audit en base (SEC09). Ne journalise jamais de secret.
  */

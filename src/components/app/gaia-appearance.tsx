@@ -18,7 +18,7 @@ import {
   type UiTheme,
 } from "@/shared/ui/ui-preferences-domain";
 
-/** Module 10 — UX13 : bascule rapide clair → sombre → système (header). */
+/** Module 10 - UX13 : bascule rapide clair → sombre → système (header). */
 export function ThemeToggleButton() {
   const t = useTranslations();
   const { preferences, update } = useUiPreferences();
@@ -43,7 +43,7 @@ const TAB_IDS = [
   "inbox", "productivity", "files", "folders", "favorites", "templates", "trash",
 ] as const;
 
-/** Module 10 — UX13/UX07 : panneau Apparence & espace de travail (onglet Settings). */
+/** Module 10 - UX13/UX07 : panneau Apparence & espace de travail (onglet Settings). */
 export function AppearancePanel() {
   const t = useTranslations();
   const { preferences, update } = useUiPreferences();

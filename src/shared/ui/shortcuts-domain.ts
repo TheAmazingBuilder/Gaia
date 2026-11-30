@@ -1,5 +1,5 @@
 /**
- * Module 10 — UX06 : registre central des raccourcis clavier.
+ * Module 10 - UX06 : registre central des raccourcis clavier.
  * Module pur (aucune dépendance DOM) : parsing de combos et correspondance
  * d'événements, testables sous Node.
  *

@@ -4,7 +4,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { importZipArchive } from "@/modules/notes/services/import-api";
 
-/** POST /api/gaia/import/zip (multipart, champ `file`) — I02/I03 : vault Obsidian / export Notion. */
+/** POST /api/gaia/import/zip (multipart, champ `file`) - I02/I03 : vault Obsidian / export Notion. */
 export async function POST(req: Request) {
   try {
     const userId = await requireUserId(req, "write");

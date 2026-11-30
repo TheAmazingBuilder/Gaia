@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — visionneuse PDF (Module 3, F04/F05/F10).
+ * Gaïa - visionneuse PDF (Module 3, F04/F05/F10).
  *
  * pdf.js rend la page courante sur un canvas ; les annotations (punaises
  * de note, surlignages) sont un calque positionné en coordonnées relatives

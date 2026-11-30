@@ -4,7 +4,7 @@ import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** POST /api/gaia/notifications/[id]/read — marque une notification lue (UX11). */
+/** POST /api/gaia/notifications/[id]/read - marque une notification lue (UX11). */
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

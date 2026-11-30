@@ -14,7 +14,7 @@ export { parseHash, parsePathname, resolveNavigationTarget, routeToPath };
 export type { AppRoute };
 
 /**
- * Client-side navigation — minimal Gaïa-only equivalent of Promethe
+ * Client-side navigation - minimal Gaïa-only equivalent of Promethe
  * src/lib/router.ts.
  *
  * `navigate()` is a plain function (it cannot call the `useRouter` hook
@@ -38,7 +38,7 @@ export function registerAppRouter(router: AppRouterLike | null): void {
   appRouter = router;
 }
 
-/** Programmatic navigation — accepts "/gaia?...", "#/gaia?..." or "gaia". */
+/** Programmatic navigation - accepts "/gaia?...", "#/gaia?..." or "gaia". */
 export function navigate(to: string): void {
   const target = resolveNavigationTarget(to);
   if (typeof window === "undefined") return;
@@ -58,7 +58,7 @@ export function navigate(to: string): void {
  * Previously this tracked `window.location.search` by hand and synced it on
  * `popstate` + a custom event dispatched by `navigate()`. That broke when
  * `router.push()` committed the URL asynchronously (tab clicks changed the
- * URL but the panel stayed — e.g. Templates kept showing Folders): the sync
+ * URL but the panel stayed - e.g. Templates kept showing Folders): the sync
  * ran before the URL had actually changed, and pushState fires no event to
  * catch up. `useSearchParams()` is reactive to router navigation by
  * construction, so the tab always follows the URL. Requires the Suspense
@@ -73,5 +73,5 @@ export function useRoute(): AppRoute {
   );
 }
 
-/** Backwards-compatible alias — the hash is gone, this reads the pathname. */
+/** Backwards-compatible alias - the hash is gone, this reads the pathname. */
 export const useHashRoute = useRoute;

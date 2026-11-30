@@ -1,9 +1,9 @@
 /**
- * Zod schemas shared by the client forms and the API routes — single source
+ * Zod schemas shared by the client forms and the API routes - single source
  * of truth for validation. Client-safe: imports zod only.
  *
  * Adapted from Promethe src/lib/auth/validators.ts (login + signup only).
- * The updateProfileSchema is NOT copied — Gaïa has no profile settings page.
+ * The updateProfileSchema is NOT copied - Gaïa has no profile settings page.
  * Messages are stable CODES (not prose), as in Promethe.
  */
 import { z } from "zod";

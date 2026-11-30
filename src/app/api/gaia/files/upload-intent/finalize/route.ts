@@ -14,7 +14,7 @@ import {
 import { fileContentMatchesMime } from "@/modules/files/services/file-validation";
 import { fileUploadError } from "@/modules/files/domain/files";
 
-/** POST /api/gaia/files/upload-intent/finalize — validate and atomically commit an uploaded object. */
+/** POST /api/gaia/files/upload-intent/finalize - validate and atomically commit an uploaded object. */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

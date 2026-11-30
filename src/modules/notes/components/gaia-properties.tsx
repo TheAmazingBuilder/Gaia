@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 2 (K13): note properties.
+ * Gaïa - Module 2 (K13): note properties.
  *
  * Custom per-note metadata (key / typed value). Rendered as a collapsible
  * section under the editor title; the editor owns the list (DraftState)

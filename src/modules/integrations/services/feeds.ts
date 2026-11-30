@@ -1,4 +1,4 @@
-/** Module 8 — I18 : suivi de flux RSS/Atom (récupération + stockage). */
+/** Module 8 - I18 : suivi de flux RSS/Atom (récupération + stockage). */
 import { parseFeed } from "@/modules/integrations/domain/feed-parser";
 import { db } from "@/shared/database/client";
 

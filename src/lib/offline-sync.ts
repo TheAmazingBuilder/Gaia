@@ -1,5 +1,5 @@
 /**
- * Module 10 — UX02/UX03 : hors ligne et synchronisation.
+ * Module 10 - UX02/UX03 : hors ligne et synchronisation.
  *
  * - File de mutations : les sauvegardes de notes qui échouent faute de
  *   réseau sont conservées dans IndexedDB (dernière version par note) et

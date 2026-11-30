@@ -1,5 +1,5 @@
 /**
- * Typed fetch wrapper — consumes the { error, message, fieldErrors } envelope
+ * Typed fetch wrapper - consumes the { error, message, fieldErrors } envelope
  * and turns non-2xx responses into ApiClientError.
  */
 import type { ApiErrorBody } from "@/shared/auth/types";

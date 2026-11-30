@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 2 (K12): Knowledge Inbox.
+ * Gaïa - Module 2 (K12): Knowledge Inbox.
  *
  * Quick capture: type an idea, it lands in the inbox. Convert turns it
  * into a note (first line = title, one paragraph per line) and marks the

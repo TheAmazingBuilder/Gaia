@@ -1,6 +1,6 @@
 /**
  * Images : protocole restreint. Sont acceptées : les URL http(s), les data
- * URL d'images en base64 (héritage, avant la migration Storage — Module 9)
+ * URL d'images en base64 (héritage, avant la migration Storage - Module 9)
  * et les URLs internes de téléchargement de fichiers Gaïa (images stockées
  * dans Supabase Storage, servies après contrôle de propriété).
  * Appelée à l'écriture (create / patch).

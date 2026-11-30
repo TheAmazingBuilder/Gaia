@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — statistiques de productivité (Module 6, P15).
+ * Gaïa - statistiques de productivité (Module 6, P15).
  *
  * Cartes de synthèse : tâches (complétion, en retard, du jour, semaine),
  * habitudes cochées aujourd'hui, objectifs, lectures.

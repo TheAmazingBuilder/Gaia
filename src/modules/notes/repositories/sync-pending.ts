@@ -10,7 +10,7 @@ export interface PendingPropagationRow {
 
 /**
  * Persiste (ou rafraîchit) les propagations de blocs synchronisés restées
- * en attente après le CAS borné — au lieu de les perdre (LOT C3).
+ * en attente après le CAS borné - au lieu de les perdre (LOT C3).
  */
 export async function recordPendingPropagations(
   userId: string,

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 2: Links panel (editor side panel).
+ * Gaïa - Module 2: Links panel (editor side panel).
  *
  * K02 backlinks · K03 unlinked mentions · K04 bi-directional links ·
  * K08 custom relations · K14 smart-link suggestions.

@@ -1,5 +1,5 @@
 /**
- * Module 10 — UX12 : statistiques d'utilisation personnelles.
+ * Module 10 - UX12 : statistiques d'utilisation personnelles.
  * Calculs purs à partir des dates de création/modification des notes.
  */
 

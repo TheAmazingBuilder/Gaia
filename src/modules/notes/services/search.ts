@@ -43,7 +43,7 @@ export const SEARCH_MAX_PAGE_SIZE = 100;
  * Recherche paginée (LOT C5) : PostgreSQL pré-filtre (titre, JSON des blocs,
  * tags dont le nom matche), puis chaque note de la page est revérifiée
  * exactement (le contains sur le JSON peut matcher des clés techniques).
- * `total` est le compte du pré-filtre base — il peut donc dépasser
+ * `total` est le compte du pré-filtre base - il peut donc dépasser
  * légèrement le nombre de résultats exacts d'une page.
  */
 export async function searchNotesQuery(

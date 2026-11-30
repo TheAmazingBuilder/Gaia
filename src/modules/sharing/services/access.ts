@@ -1,5 +1,5 @@
 /**
- * Module 7 — résolution d'accès aux notes partagées.
+ * Module 7 - résolution d'accès aux notes partagées.
  * Ordre : propriétaire > partage privé > workspace (membre = edit sur les
  * notes du workspace) > lien (résolu séparément par jeton).
  */

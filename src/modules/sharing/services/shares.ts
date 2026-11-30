@@ -1,4 +1,4 @@
-/** Module 7 — gestion des partages (C01–C04) et visibilité (C02). */
+/** Module 7 - gestion des partages (C01–C04) et visibilité (C02). */
 import { randomBytes } from "node:crypto";
 import { slugifyTitle } from "@/modules/sharing/domain/access";
 import { generateShareToken } from "@/modules/sharing/services/access";

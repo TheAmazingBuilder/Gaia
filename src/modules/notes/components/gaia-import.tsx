@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — dialogue d'import (Module 8) : Markdown, HTML, texte, ou ZIP
+ * Gaïa - dialogue d'import (Module 8) : Markdown, HTML, texte, ou ZIP
  * (vault Obsidian / export Notion). Les fichiers sont lus côté client pour
  * le contenu texte ; le ZIP part en multipart.
  */

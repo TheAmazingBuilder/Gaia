@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — notes browser (list / grid, search with 300 ms debounce, 4 sorts,
+ * Gaïa - notes browser (list / grid, search with 300 ms debounce, 4 sorts,
  * tag filter chips, per-note actions and the move-to-folder dialog).
  *
  * Shared by the My Notes tab (view "all"), Favorites ("favorites") and the
@@ -189,7 +189,7 @@ function MoveDialog({
         <DialogHeader>
           <DialogTitle>{t("gaia.notes.moveTitle")}</DialogTitle>
           <DialogDescription>
-            “{note?.title === "" ? t("gaia.shared.untitledNote") : note?.title}” —{" "}
+            “{note?.title === "" ? t("gaia.shared.untitledNote") : note?.title}”  - {" "}
             {t("gaia.notes.movePickWhere")}
           </DialogDescription>
         </DialogHeader>
@@ -269,7 +269,7 @@ export function NotesBrowser({
     return () => clearTimeout(timer);
   }, [rawQuery, params.q, onParamsChange]);
 
-  // Phase 2 perf (item 8) — the list is server-paginated (50/page):
+  // Phase 2 perf (item 8) - the list is server-paginated (50/page):
   // the browser grows the page instead of fetching the whole workspace.
   // Any filter change resets to the first page.
   const [limit, setLimit] = React.useState(50);
@@ -573,7 +573,7 @@ export function NotesBrowser({
                   ) : null}
                   <span className="mt-1 flex flex-wrap items-center gap-1.5">
                     <FolderChip name={note.folderName} />
-                    {/* Phase 1 — Memory: mastery badge on every note row. */}
+                    {/* Phase 1 - Memory: mastery badge on every note row. */}
                     <MasteryBadge mastery={note.mastery} />
                     {note.tagNames.slice(0, 3).map((name) => (
                       <TagChip key={name} name={name} />
@@ -637,7 +637,7 @@ export function NotesBrowser({
                   <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
                 ) : null}
                 <FolderChip name={note.folderName} />
-                {/* Phase 1 — Memory: mastery badge on every note card. */}
+                {/* Phase 1 - Memory: mastery badge on every note card. */}
                 <MasteryBadge mastery={note.mastery} />
                 <span className="ml-auto text-[11px] text-muted-foreground">
                   {gaiaRelativeTime(note.updatedAt, tr)}

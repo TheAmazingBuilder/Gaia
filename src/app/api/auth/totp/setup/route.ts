@@ -5,7 +5,7 @@ import { generateTotpSecret, totpAuthUrl } from "@/shared/auth/totp";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** POST /api/auth/totp/setup — SEC05 : génère un secret en attente d'activation. */
+/** POST /api/auth/totp/setup - SEC05 : génère un secret en attente d'activation. */
 export async function POST() {
   try {
     const session = await requireUser();

@@ -1,5 +1,5 @@
 /**
- * Module 8 — exports (I07 JSON, I08 espace complet, I09 ZIP) et SEC08
+ * Module 8 - exports (I07 JSON, I08 espace complet, I09 ZIP) et SEC08
  * (export personnel des données). Aucune donnée d'un autre utilisateur :
  * tout est scopé par userId.
  */

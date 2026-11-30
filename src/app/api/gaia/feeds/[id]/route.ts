@@ -4,7 +4,7 @@ import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** DELETE /api/gaia/feeds/[id] — ne suit plus ce flux. */
+/** DELETE /api/gaia/feeds/[id] - ne suit plus ce flux. */
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

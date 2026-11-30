@@ -1,5 +1,5 @@
 /**
- * Module 8 — imports (I01 Markdown, I04 HTML, I02/I03 ZIP Notion/Obsidian,
+ * Module 8 - imports (I01 Markdown, I04 HTML, I02/I03 ZIP Notion/Obsidian,
  * I05 DOCX et I06 PDF via conversion de fichier).
  * Tout passe par createNote : mêmes validations que la création manuelle.
  */

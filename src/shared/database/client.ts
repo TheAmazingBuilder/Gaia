@@ -7,7 +7,7 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 /**
- * Shared Prisma client — plain, no extensions.
+ * Shared Prisma client - plain, no extensions.
  *
  * Promethe wraps its client with a soft-delete extension, but Gaïa's
  * Note.deletedAt is handled explicitly in its note services, so no

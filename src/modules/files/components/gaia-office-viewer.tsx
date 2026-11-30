@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — aperçu des documents Office (Module 3, F11).
+ * Gaïa - aperçu des documents Office (Module 3, F11).
  *
  * .docx : conversion HTML via mammoth (chargé dynamiquement).
  * .xlsx/.xls/.ods : feuilles rendues en tableaux via SheetJS (xlsx),

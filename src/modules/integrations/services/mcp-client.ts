@@ -1,5 +1,5 @@
 /**
- * Module 8 — I16 : client MCP vers des serveurs externes (HTTP JSON-RPC).
+ * Module 8 - I16 : client MCP vers des serveurs externes (HTTP JSON-RPC).
  * Permet de lister et d'appeler les outils d'un serveur MCP configuré.
  */
 import { db } from "@/shared/database/client";

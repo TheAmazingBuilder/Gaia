@@ -1,5 +1,5 @@
 /**
- * Module 7 — C07/C08 : identité des commentaires, fils, mentions.
+ * Module 7 - C07/C08 : identité des commentaires, fils, mentions.
  * Avant une mise à jour de note : les nouveaux commentaires sont
  * estampillés (userId + nom d'auteur). Après : notifications au
  * propriétaire, aux destinataires du partage et aux personnes mentionnées

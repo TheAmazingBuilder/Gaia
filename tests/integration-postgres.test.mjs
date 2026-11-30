@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 // Tests d'intégration PostgreSQL (LOT D4). Ils ne tournent que lorsque
 // DATABASE_URL pointe sur une base de test (la CI provisionne un Postgres
 // éphémère et applique le schéma via `prisma db push`). Sans DATABASE_URL,
-// ils sont sautés — jamais de connexion à une base de production par défaut.
+// ils sont sautés - jamais de connexion à une base de production par défaut.
 const DATABASE_URL = process.env.DATABASE_URL;
 const skip = DATABASE_URL ? false : "DATABASE_URL absent (base de test non provisionnée)";
 

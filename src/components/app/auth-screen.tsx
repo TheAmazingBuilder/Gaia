@@ -157,7 +157,7 @@ export function AuthScreen() {
         </form>
       </div>
       <p className="mt-4 text-center text-xs text-muted-foreground">
-        Your notes are private — each account only ever sees its own notes.
+        Your notes are private - each account only ever sees its own notes.
       </p>
     </div>
   );

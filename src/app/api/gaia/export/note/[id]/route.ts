@@ -4,7 +4,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { exportNoteJson } from "@/modules/notes/services/export-api";
 
-/** GET /api/gaia/export/note/[id] — I07 : export JSON structuré d'une note. */
+/** GET /api/gaia/export/note/[id] - I07 : export JSON structuré d'une note. */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const userId = await requireUserId(req, "read");

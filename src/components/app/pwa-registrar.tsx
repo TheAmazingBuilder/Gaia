@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module 10 — UX01 : enregistrement du service worker + capture de
+ * Module 10 - UX01 : enregistrement du service worker + capture de
  * l'invite d'installation (beforeinstallprompt) pour le bouton
  * « Installer l'app » du panneau Apparence.
  */

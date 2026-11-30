@@ -1,5 +1,5 @@
 /**
- * Shared API error mapping — every route handler wraps its body with the same
+ * Shared API error mapping - every route handler wraps its body with the same
  * try/catch so typed errors (unauthorized, validation, not found) map to
  * consistent envelopes and raw Prisma/provider errors NEVER reach the client.
  *

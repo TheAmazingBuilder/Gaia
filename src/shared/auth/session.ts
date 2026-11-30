@@ -1,12 +1,12 @@
 /**
  * Server-side session management: opaque random token in an httpOnly cookie,
  * backed by the AuthSession table (revocable, 30-day expiry).
- * Server-only: imports next/headers — never bundle for the client.
+ * Server-only: imports next/headers - never bundle for the client.
  *
  * Adapted from Promethe src/server/session.ts. Same principle, simplified:
  * Promethe's getSession() loads User + Profile (separate table, id ===
  * users.id) and converts via toSessionPayload() in src/server/users.ts.
- * Gaïa has no Profile table — User carries displayName + timezone directly
+ * Gaïa has no Profile table - User carries displayName + timezone directly
  * (see prisma/schema.prisma) and the payload is synthesised here.
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -96,7 +96,7 @@ export async function destroySession(): Promise<void> {
 
 /**
  * Reads the current session (usable from RSC pages and route handlers).
- * Returns null when absent or expired — expired rows are purged on read.
+ * Returns null when absent or expired - expired rows are purged on read.
  */
 export async function getSession(): Promise<SessionPayload | null> {
   const jar = await cookies();
@@ -141,7 +141,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   return toSessionPayload(session.user);
 }
 
-/** SEC04 — sessions actives de l'utilisateur (sans le jeton, jamais exposé). */
+/** SEC04 - sessions actives de l'utilisateur (sans le jeton, jamais exposé). */
 export async function listUserSessions(userId: string) {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
@@ -154,13 +154,13 @@ export async function listUserSessions(userId: string) {
   return rows.map((row) => ({ ...row, current: row.id === currentId }));
 }
 
-/** SEC04 — révoque une session appartenant à l'utilisateur. Retourne false si introuvable. */
+/** SEC04 - révoque une session appartenant à l'utilisateur. Retourne false si introuvable. */
 export async function revokeUserSession(userId: string, sessionId: string): Promise<boolean> {
   const result = await db.authSession.deleteMany({ where: { id: sessionId, userId } });
   return result.count > 0;
 }
 
-/** SEC04 — révoque toutes les sessions sauf la courante. Retourne le nombre révoqué. */
+/** SEC04 - révoque toutes les sessions sauf la courante. Retourne le nombre révoqué. */
 export async function revokeOtherSessions(userId: string): Promise<number> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;

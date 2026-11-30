@@ -13,7 +13,7 @@ import { OfflineBanner } from "@/components/app/offline-banner";
 
 /**
  * Minimal shell: a slim top bar (brand + signed-in user + sign out) above
- * the Gaïa view. There is no sidebar — Gaïa is the whole app.
+ * the Gaïa view. There is no sidebar - Gaïa is the whole app.
  */
 export function GaiaShell({
   email,
@@ -30,7 +30,7 @@ export function GaiaShell({
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
     } catch {
-      // Logout is idempotent — refresh even if the call failed.
+      // Logout is idempotent - refresh even if the call failed.
     } finally {
       router.refresh();
     }

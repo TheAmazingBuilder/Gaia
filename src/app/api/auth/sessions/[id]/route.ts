@@ -4,7 +4,7 @@ import { recordAudit } from "@/shared/auth/audit";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** DELETE /api/auth/sessions/[id] — SEC04 : révoque une session précise. */
+/** DELETE /api/auth/sessions/[id] - SEC04 : révoque une session précise. */
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

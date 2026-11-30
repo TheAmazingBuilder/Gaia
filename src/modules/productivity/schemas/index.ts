@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Module 6 — schémas de validation productivité. */
+/** Module 6 - schémas de validation productivité. */
 
 const dateTimeString = z.string().datetime({ offset: true }).nullable().optional();
 

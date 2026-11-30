@@ -12,7 +12,7 @@ const schema = z.object({
   folderId: z.string().min(1).max(64).nullable().optional(),
 });
 
-/** POST /api/gaia/import — I01/I04 : crée une note depuis Markdown/HTML/texte. */
+/** POST /api/gaia/import - I01/I04 : crée une note depuis Markdown/HTML/texte. */
 export async function POST(req: Request) {
   try {
     const userId = await requireUserId(req, "write");

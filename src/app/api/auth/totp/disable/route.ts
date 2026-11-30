@@ -6,7 +6,7 @@ import { recordAudit } from "@/shared/auth/audit";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** POST /api/auth/totp/disable { password } — SEC05 : désactive la 2FA (mot de passe exigé). */
+/** POST /api/auth/totp/disable { password } - SEC05 : désactive la 2FA (mot de passe exigé). */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

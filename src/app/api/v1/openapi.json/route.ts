@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-/** I14 — documentation OpenAPI de l'API publique v1 (auth : session ou clé API). */
+/** I14 - documentation OpenAPI de l'API publique v1 (auth : session ou clé API). */
 export async function GET() {
   return NextResponse.json({
     openapi: "3.1.0",

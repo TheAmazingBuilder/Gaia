@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 2: Knowledge tab.
+ * Gaïa - Module 2: Knowledge tab.
  *
  * K17 relations explorer (neighborhood graph around a note) ·
  * K06 smart collections (dynamic, criteria-based) ·
@@ -216,7 +216,7 @@ function TimelineChart({
               key={month.month}
               type="button"
               onClick={() => onSelectMonth(month.month)}
-              title={`${monthLabel(month.month)} — ${t("gaia.knowledge.monthStats", {
+              title={`${monthLabel(month.month)} - ${t("gaia.knowledge.monthStats", {
                 created: month.created,
                 edited: month.edited,
                 relations: month.relations,
@@ -521,7 +521,7 @@ export function KnowledgePanel({
             mastery: n.mastery,
             center: n.id === centerId,
           },
-          ariaLabel: `${n.title === "" ? t("gaia.shared.untitledNote") : n.title} — ${t(`gaia.memory.levels.${n.mastery}`)}`,
+          ariaLabel: `${n.title === "" ? t("gaia.shared.untitledNote") : n.title} - ${t(`gaia.memory.levels.${n.mastery}`)}`,
         };
       }),
     [neighborhood, positions, centerId, t],

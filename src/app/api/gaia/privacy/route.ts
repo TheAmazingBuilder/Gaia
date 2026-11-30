@@ -19,7 +19,7 @@ function parseSettings(raw: string) {
   }
 }
 
-/** GET /api/gaia/privacy — SEC15 : réglages de confidentialité. */
+/** GET /api/gaia/privacy - SEC15 : réglages de confidentialité. */
 export async function GET() {
   try {
     const session = await requireUser();
@@ -37,7 +37,7 @@ export async function GET() {
   }
 }
 
-/** PATCH /api/gaia/privacy — met à jour les réglages. */
+/** PATCH /api/gaia/privacy - met à jour les réglages. */
 export async function PATCH(req: Request) {
   try {
     const session = await requireUser();

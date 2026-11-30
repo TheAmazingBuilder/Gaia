@@ -3,7 +3,7 @@ import { destroySession, getSession } from "@/shared/auth/session";
 import { recordAudit } from "@/shared/auth/audit";
 
 /**
- * POST /api/auth/logout — revokes the DB session and clears the cookie.
+ * POST /api/auth/logout - revokes the DB session and clears the cookie.
  * 204 (idempotent) · 500
  *
  * Copied from Promethe src/app/api/auth/logout/route.ts (unchanged).

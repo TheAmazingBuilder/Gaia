@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Module 2 (K09): Knowledge Canvas.
+ * Gaïa - Module 2 (K09): Knowledge Canvas.
  *
  * A free-form board: note cards positioned by drag (pointer-based, saved
  * on drop). Cards show title + excerpt + mastery dot; click opens the note.

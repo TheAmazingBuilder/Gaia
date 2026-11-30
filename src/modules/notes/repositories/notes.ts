@@ -255,7 +255,7 @@ export function loadOverviewNotesQuery(userId: string): Promise<NoteListRow[]> {
  * sur le JSON des blocs, plus les notes portant un tag dont le nom matche
  * (tag_ids est un JSON string[] d'ids, d'où le contains sur l'id quoté).
  * Le service revérifie exactement chaque note de la page (le contains sur
- * le JSON peut matcher des clés techniques) — la base borne le travail,
+ * le JSON peut matcher des clés techniques) - la base borne le travail,
  * le service garantit l'exactitude. Voir prisma/search-index.sql pour les
  * index trigramme qui rendent ce pré-filtre rapide à grande échelle.
  */

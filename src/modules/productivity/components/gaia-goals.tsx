@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — objectifs personnels (Module 6, P11).
+ * Gaïa - objectifs personnels (Module 6, P11).
  *
  * Objectifs avec cible numérique optionnelle, progression ajustable
  * et échéance. Complète les objectifs d'écriture (E12), qui ne

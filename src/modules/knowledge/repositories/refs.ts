@@ -1,5 +1,5 @@
 /**
- * Gaïa — resolution of references by kind (standalone version).
+ * Gaïa - resolution of references by kind (standalone version).
  *
  * A `ref` block only stores `{ kind, id }`. On every note read,
  * `resolveNoteRefs` rewrites `label` / `meta` / `href` with fresh data.
@@ -11,7 +11,7 @@
  * Playbook strategy, SETUP to a Playbook setup (with a legacy free-text
  * fallback), RULE to a Playbook rule / legacy TradingRule, and SYMBOL to
  * an instrument. This standalone app has no trades, no Playbook, no
- * instruments — there is nothing to resolve those kinds against, and no
+ * instruments - there is nothing to resolve those kinds against, and no
  * trading data is ever invented. Those five resolvers therefore return
  * null, exactly like LESSON and EVENT already did in Promethe (no Academy,
  * no connected economic events).
@@ -20,7 +20,7 @@
  * and the picker UI for exact compatibility with Promethe: notes imported
  * from Promethe keep their ref blocks intact (kind + id), they simply
  * render as "Unresolved reference" until/unless a target exists.
- * Only NOTE resolves for real — against the user's own active notes.
+ * Only NOTE resolves for real - against the user's own active notes.
  */
 import { db } from "@/shared/database/client";
 import type { GaiaBlock, GaiaRefKind } from "@/modules/editor/domain/block-schema";
@@ -73,7 +73,7 @@ export async function resolveRef(
       case "LESSON":
       case "EVENT":
       case "SYMBOL":
-        // Standalone: no trading module to resolve against — see header.
+        // Standalone: no trading module to resolve against - see header.
         return null;
       case "NOTE":
         return await resolveNote(userId, id);
@@ -137,7 +137,7 @@ const PICKER_RESULT_LIMIT = 40;
  * Entity picker: scans entities by kind, filters on `q`
  * (label + meta, case-insensitive), truncates to 40 results.
  * Invalid or absent `kind`: all kinds. In standalone only NOTE ever
- * returns results — the trading kinds have no source data.
+ * returns results - the trading kinds have no source data.
  */
 export async function listRefs(
   userId: string,

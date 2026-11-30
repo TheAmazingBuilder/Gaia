@@ -6,7 +6,7 @@ import { GaiaShell } from "./gaia-shell";
 /**
  * Server home: resolves the session cookie (no flash of the auth screen
  * for logged-in users) and renders the workspace, or the sign-in screen.
- * Used by both "/" and "/gaia" — Gaïa is the whole app.
+ * Used by both "/" and "/gaia" - Gaïa is the whole app.
  * The Suspense boundary is required because the Gaïa view reads search
  * params (useSearchParams) for its tabs.
  */

@@ -4,7 +4,7 @@ import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** GET /api/gaia/notifications — notifications paginées + compteur non lues.
+/** GET /api/gaia/notifications - notifications paginées + compteur non lues.
  * ?limit (défaut 50, max 100), ?before=<ISO> pour la page suivante (UX11). */
 export async function GET(req: Request) {
   try {

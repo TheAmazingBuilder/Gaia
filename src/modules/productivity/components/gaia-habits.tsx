@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — suivi des habitudes (Module 6, P08).
+ * Gaïa - suivi des habitudes (Module 6, P08).
  *
  * Chaque habitude affiche les 7 derniers jours (cochables) et ses
  * séries courante/meilleure, calculées côté serveur.
@@ -120,7 +120,7 @@ export function HabitsPanel() {
                     <button
                       key={day.key}
                       type="button"
-                      aria-label={`${habit.name} — ${day.key}`}
+                      aria-label={`${habit.name} - ${day.key}`}
                       aria-pressed={checked}
                       onClick={() =>
                         void setCheck

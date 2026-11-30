@@ -6,7 +6,7 @@ import { scheduleNote } from "@/modules/notes/services/notes-review";
 
 /** POST /api/gaia/notes/[id]/schedule { period: "today"|"week"|"month"|
  *  "later" } : reschedule a note into a time column (temporal Kanban
- *  drag & drop or "Move to…" menu). Rescheduling only — mastery, ease
+ *  drag & drop or "Move to…" menu). Rescheduling only - mastery, ease
  *  factor and review count are untouched. */
 type Ctx = { params: Promise<{ id: string }> };
 

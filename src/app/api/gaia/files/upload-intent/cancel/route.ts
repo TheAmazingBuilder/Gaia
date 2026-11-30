@@ -5,7 +5,7 @@ import { rateLimit } from "@/shared/http/rate-limit";
 import { db } from "@/shared/database/client";
 import { getStorageClient, isStorageConfigured, removeFromStorage } from "@/shared/storage/storage";
 
-/** POST /api/gaia/files/upload-intent/cancel — release a pending reservation safely. */
+/** POST /api/gaia/files/upload-intent/cancel - release a pending reservation safely. */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

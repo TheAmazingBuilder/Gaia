@@ -3,7 +3,7 @@ import { ShareNoteButton } from "@/modules/sharing/components/gaia-share";
 import { ConflictDiffDialog } from "@/modules/editor/components/gaia-conflict-diff";
 
 /**
- * Gaïa — block editor.
+ * Gaïa - block editor.
  *
  * Local draft is the source of truth; the server is synced by a 900 ms
  * debounced autosave (single PATCH with the whole draft). Save status is
@@ -199,7 +199,7 @@ export function GaiaEditor({
   });
   const [newTagName, setNewTagName] = React.useState("");
   const [restoringId, setRestoringId] = React.useState<string | null>(null);
-  // Module 1 — édition / sommaire / sélection / commentaires / dialogues.
+  // Module 1 - édition / sommaire / sélection / commentaires / dialogues.
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [outlineOpen, setOutlineOpen] = React.useState(false);
   // Module 2 (K02–K04, K08, K14) : panneau Liens (backlinks, mentions,
@@ -306,7 +306,7 @@ export function GaiaEditor({
     [scheduleSave, setDraftState],
   );
 
-  // Adopt the server note into the local draft — never while edits are pending.
+  // Adopt the server note into the local draft - never while edits are pending.
   React.useEffect(() => {
     if (!serverNote) return;
     if (dirtyRef.current) return;

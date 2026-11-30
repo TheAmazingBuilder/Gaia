@@ -10,7 +10,7 @@ export interface GaiaUsageStats extends UsageStats {
   totals: { notes: number; files: number; tasksDoneThisWeek: number };
 }
 
-/** Module 10 — UX12 : tableau de bord d'utilisation unifié. */
+/** Module 10 - UX12 : tableau de bord d'utilisation unifié. */
 export async function getUsageStats(userId: string): Promise<GaiaUsageStats> {
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 86_400_000);

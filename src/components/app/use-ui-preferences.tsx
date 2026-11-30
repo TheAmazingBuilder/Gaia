@@ -12,7 +12,7 @@ import {
 } from "@/shared/ui/ui-preferences-domain";
 
 /**
- * Module 10 — UX13/UX07 : préférences d'interface côté client.
+ * Module 10 - UX13/UX07 : préférences d'interface côté client.
  * Source primaire : localStorage ("gaia-ui-prefs") pour une application
  * instantanée (le script bloquant du ThemeProvider lit la même clé).
  * Synchronisation serveur best-effort via /api/gaia/ui-preferences

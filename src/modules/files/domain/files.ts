@@ -1,5 +1,5 @@
 /**
- * Gaïa — fichiers (Module 3 : File & Document Management).
+ * Gaïa - fichiers (Module 3 : File & Document Management).
  *
  * Helpers client-safe (aucune dépendance Node) : classification par MIME,
  * tailles, quota, noms de fichiers. Le binaire vit dans Supabase Storage
@@ -88,7 +88,7 @@ export function sanitizeFileName(name: string): string {
 
 /** "1.5 MB", "820 KB", "42 B"… */
 export function formatFileSize(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (!Number.isFinite(bytes) || bytes < 0) return " - ";
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB"];
   let value = bytes / 1024;

@@ -13,7 +13,7 @@ const createSchema = z.object({
   events: z.array(z.enum(EVENTS)).min(1),
 });
 
-/** GET /api/gaia/webhooks — liste des webhooks (secret jamais renvoyé en clair après création). */
+/** GET /api/gaia/webhooks - liste des webhooks (secret jamais renvoyé en clair après création). */
 export async function GET() {
   try {
     const session = await requireUser();
@@ -30,7 +30,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/gaia/webhooks — crée un webhook ; le secret n'est renvoyé qu'ici. */
+/** POST /api/gaia/webhooks - crée un webhook ; le secret n'est renvoyé qu'ici. */
 export async function POST(req: Request) {
   try {
     const session = await requireUser();

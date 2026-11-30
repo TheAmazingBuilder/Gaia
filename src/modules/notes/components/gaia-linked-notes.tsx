@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Gaïa — reusable "linked notes" section.
+ * Gaïa - reusable "linked notes" section.
  *
- * Rendered inside other modules (strategy detail, trade review) — not inside
+ * Rendered inside other modules (strategy detail, trade review) - not inside
  * Gaïa itself. Lists the notes whose ref blocks point at this entity and
  * offers a "Take notes" button; creation itself is the host's job
  * (onCreateNote), this section only lists and deep-links to the editor.

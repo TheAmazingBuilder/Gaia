@@ -1,19 +1,19 @@
 "use client";
 
 /**
- * Gaïa — Phase 2 "Graph" tab.
+ * Gaïa - Phase 2 "Graph" tab.
  *
  * (a) Knowledge graph (React Flow): nodes are notes, colored by mastery
  *     (dot + text label, never color alone); solid edges are note→note
  *     references, dashed edges are shared tags (opt-in). Layout is a
- *     hand-made radial BFS (src/lib/gaia/graph-layout.ts) — no extra
+ *     hand-made radial BFS (src/lib/gaia/graph-layout.ts) - no extra
  *     layout dependency. Click a node to open the note.
  * (b) Memory timeline: notes grouped by creation month, newest first.
  * (c) Daily journal: today + this week, computed on the fly.
  *
  * Accessibility (ui-ux-pro-max): filter chips are real buttons with
  * aria-pressed, icon-only controls have aria-labels, the graph has a
- * text summary (node/edge counts) and the timeline is a plain list —
+ * text summary (node/edge counts) and the timeline is a plain list  - 
  * nothing is conveyed by color alone. Reduced motion is already handled
  * globally in globals.css (React Flow animations stay minimal).
  */
@@ -216,7 +216,7 @@ export function GraphPanel({
           type: "memory",
           position: pos,
           data: { title: n.title, mastery: n.mastery, orphan: n.orphan },
-          ariaLabel: `${n.title === "" ? t("gaia.shared.untitledNote") : n.title} — ${t(`gaia.memory.levels.${n.mastery}`)}`,
+          ariaLabel: `${n.title === "" ? t("gaia.shared.untitledNote") : n.title} - ${t(`gaia.memory.levels.${n.mastery}`)}`,
           selected: q !== "" && matches,
           style: q === "" || matches ? undefined : { opacity: 0.25 },
         };
@@ -441,7 +441,7 @@ export function GraphPanel({
                 nodeTypes={nodeTypes}
                 // v13 renamed the prop: forceColorMode (the bundled CSS
                 // also follows the document color-scheme, set by the
-                // app theme provider — this just makes it explicit).
+                // app theme provider - this just makes it explicit).
                 forceColorMode={isDark ? "dark" : "light"}
                 nodesDraggable
                 nodesConnectable={false}

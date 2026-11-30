@@ -1,5 +1,5 @@
 /**
- * i18n configuration — client-safe constants shared by server and browser.
+ * i18n configuration - client-safe constants shared by server and browser.
  * Module 10 (UX10) : deux locales, "en" (défaut) et "fr". La langue est
  * persistée dans les préférences UI (localStorage + serveur) et appliquée
  * par I18nProvider sans routage par locale.

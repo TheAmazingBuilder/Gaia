@@ -15,7 +15,7 @@ export const GAIA_BLOCK_TYPES = [
   "image",
   "divider",
   "ref",
-  // Module 1 — Advanced Editor.
+  // Module 1 - Advanced Editor.
   "toggle",
   "columns",
   "equation",
@@ -24,7 +24,7 @@ export const GAIA_BLOCK_TYPES = [
   "embed",
   "toc",
   "synced",
-  // Module 3 — File & Document Management : bloc fichier (F06/F09).
+  // Module 3 - File & Document Management : bloc fichier (F06/F09).
   "file",
 ] as const;
 

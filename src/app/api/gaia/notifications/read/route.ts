@@ -4,7 +4,7 @@ import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
-/** POST /api/gaia/notifications/read — marque toutes les notifications lues. */
+/** POST /api/gaia/notifications/read - marque toutes les notifications lues. */
 export async function POST() {
   try {
     const session = await requireUser();

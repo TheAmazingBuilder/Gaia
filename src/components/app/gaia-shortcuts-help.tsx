@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module 10 — UX06 : dialogue d'aide des raccourcis (touche « ? »).
+ * Module 10 - UX06 : dialogue d'aide des raccourcis (touche « ? »).
  * Liste le registre central, groupé par portée.
  */
 import * as React from "react";

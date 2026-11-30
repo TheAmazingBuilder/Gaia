@@ -1,5 +1,5 @@
 /**
- * Module 9 — SEC09 : journal d'audit des opérations sensibles.
+ * Module 9 - SEC09 : journal d'audit des opérations sensibles.
  * Best-effort : un échec d'écriture ne doit jamais faire échouer l'action
  * auditée (connexion, suppression…). Server-only.
  */

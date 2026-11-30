@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module 10 — UX02/UX03 : bandeau hors ligne / synchronisation en attente,
+ * Module 10 - UX02/UX03 : bandeau hors ligne / synchronisation en attente,
  * et déclencheur de rejeu des mutations à la reconnexion.
  */
 import * as React from "react";

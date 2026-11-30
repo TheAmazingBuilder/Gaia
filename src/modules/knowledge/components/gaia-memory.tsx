@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — Phase 1 "Memory" tab.
+ * Gaïa - Phase 1 "Memory" tab.
  *
  * Heat Memory System + Kanban by mastery + spaced repetition + GitHub-style
  * activity heatmap + Memory Score. No AI, no new dependencies: native HTML5
@@ -55,7 +55,7 @@ import {
   type TimePeriod,
 } from "@/modules/knowledge/domain/spaced-repetition";
 
-// ── Phase 2 — Temporal Kanban: one icon per time bucket (lucide only,
+// ── Phase 2 - Temporal Kanban: one icon per time bucket (lucide only,
 //    never emoji). The mastery columns keep their colored dot instead.
 const PERIOD_META: Record<TimePeriod, { icon: LucideIcon }> = {
   today: { icon: CalendarCheck },
@@ -163,7 +163,7 @@ function MemoryCard({
     );
   };
 
-  // Phase 2 — Temporal Kanban: reschedule only, mastery untouched.
+  // Phase 2 - Temporal Kanban: reschedule only, mastery untouched.
   const handleSchedule = (period: TimePeriod) => {
     if (periodOfNote(note) === period) return;
     void scheduleNote
@@ -350,7 +350,7 @@ function MemoryColumn({
         toast({ variant: "destructive", title: gaiaErrorMessage(err) }),
       );
     } else {
-      // Phase 2 — reschedule only; the toast confirms the new date.
+      // Phase 2 - reschedule only; the toast confirms the new date.
       void scheduleNote
         .mutateAsync({ noteId, period })
         .then((res) =>
@@ -501,7 +501,7 @@ export function MemoryPanel({
   const t = useTranslations();
   const statsQuery = useGaiaMemoryStats();
   const [dueOnly, setDueOnly] = React.useState(false);
-  // Phase 2 — Temporal Kanban grouping. "Due only" only makes sense
+  // Phase 2 - Temporal Kanban grouping. "Due only" only makes sense
   // by mastery (in the time view the Today column already is the due set).
   const [groupBy, setGroupBy] = React.useState<"mastery" | "time">("mastery");
   const stats = statsQuery.data;

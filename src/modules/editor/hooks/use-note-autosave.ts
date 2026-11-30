@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Autosave de l'éditeur (LOT D2) — extrait de gaia-editor.tsx, comportement
+ * Autosave de l'éditeur (LOT D2) - extrait de gaia-editor.tsx, comportement
  * inchangé : debounce 900 ms, sauvegardes sérialisées (un flush pendant une
  * requête en vol attend puis persiste le dernier brouillon), suivi de
  * révision pour ne jamais écraser une frappe plus récente, CAS serveur via

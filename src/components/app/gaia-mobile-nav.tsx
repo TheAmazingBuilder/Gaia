@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module 10 — UX04 : barre de navigation mobile (bas d'écran, < sm).
+ * Module 10 - UX04 : barre de navigation mobile (bas d'écran, < sm).
  * 5 onglets principaux + bouton « Plus » ouvrant la liste complète.
  * Respecte la zone sûre (safe-area) des téléphones à encoche.
  */

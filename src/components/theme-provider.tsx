@@ -4,7 +4,7 @@ import * as React from "react";
 import { useServerInsertedHTML } from "next/navigation";
 
 /**
- * Minimal theme provider — replaces next-themes 0.4.6.
+ * Minimal theme provider - replaces next-themes 0.4.6.
  *
  * Why: next-themes renders its no-flash `<script>` inside the React
  * component tree. React 19 errors on that when the tree client-renders
@@ -161,7 +161,7 @@ export function ThemeProvider({
       try {
         window.localStorage.setItem(storageKey, next);
       } catch {
-        // Private mode etc. — the theme just won't persist.
+        // Private mode etc. - the theme just won't persist.
       }
     },
     [storageKey],

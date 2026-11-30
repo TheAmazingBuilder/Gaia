@@ -1,5 +1,5 @@
 /**
- * Gaïa — Module 1 : formules et tri des tableaux avancés (E15).
+ * Gaïa - Module 1 : formules et tri des tableaux avancés (E15).
  *
  * Formules supportées dans une cellule (préfixe `=`) :
  *   =A1+B2, =A1*2, =(A1+A2)/2, =SUM(A1:A3), =AVG(B2:B5), =MIN(...),

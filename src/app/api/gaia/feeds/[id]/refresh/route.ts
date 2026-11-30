@@ -5,7 +5,7 @@ import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { refreshFeed } from "@/modules/integrations/services/feeds";
 
-/** POST /api/gaia/feeds/[id]/refresh — récupère les nouveaux articles. */
+/** POST /api/gaia/feeds/[id]/refresh - récupère les nouveaux articles. */
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const session = await requireUser();

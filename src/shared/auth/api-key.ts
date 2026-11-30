@@ -1,5 +1,5 @@
 /**
- * Module 8 — I14 : clés API personnelles.
+ * Module 8 - I14 : clés API personnelles.
  * Format : `gaia_<48 hex>`. Seul le hash SHA-256 est stocké ; la clé en
  * clair n'est montrée qu'à la création. Auth par `Authorization: Bearer`.
  */

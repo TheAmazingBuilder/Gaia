@@ -30,7 +30,7 @@ function extractPage(html: string): { title: string; text: string } {
 }
 
 /**
- * POST /api/gaia/clip — I13 : clipper. Reçoit { url?, title?, html?, text? }
+ * POST /api/gaia/clip - I13 : clipper. Reçoit { url?, title?, html?, text? }
  * (session ou clé API write) et crée une note. Sans html/text, la page est
  * récupérée côté serveur et son texte extrait.
  */

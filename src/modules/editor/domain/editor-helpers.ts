@@ -1,5 +1,5 @@
 /**
- * Helpers purs de l'éditeur (LOT D2) — extraits de gaia-editor.tsx :
+ * Helpers purs de l'éditeur (LOT D2) - extraits de gaia-editor.tsx :
  * brouillon vide, clone profond, statistiques, export Markdown.
  * Aucun état React ici : logique testable unitairement.
  */
@@ -122,7 +122,7 @@ export function blocksToMarkdownLines(blocks: GaiaBlock[], t: GaiaT): string[] {
           lines.push(`${indent}> ${block.text}`, "");
           break;
         case "callout":
-          lines.push(`${indent}> **${(block.tone ?? "info").toUpperCase()}** — ${block.text}`, "");
+          lines.push(`${indent}> **${(block.tone ?? "info").toUpperCase()}** - ${block.text}`, "");
           break;
         case "code":
           lines.push(`${indent}\`\`\``, block.text, "```", "");
@@ -151,7 +151,7 @@ export function blocksToMarkdownLines(blocks: GaiaBlock[], t: GaiaT): string[] {
             const kindLabel = refLabel(block.ref.kind);
             const label = block.ref.label ?? kindLabel;
             lines.push(
-              `${indent}> **${kindLabel}** — ${label}${block.ref.href ? ` (${block.ref.href})` : ""}`,
+              `${indent}> **${kindLabel}** - ${label}${block.ref.href ? ` (${block.ref.href})` : ""}`,
               "",
             );
           }

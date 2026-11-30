@@ -126,11 +126,11 @@ const STORAGE_QUOTA_EXCEEDED = () =>
     "Your storage quota would be exceeded.",
   );
 
-// ── Module 3 — File & Document Management (F01–F15) ─────────────────────
+// ── Module 3 - File & Document Management (F01–F15) ─────────────────────
 // Les binaires vivent dans Supabase Storage (bucket privé `gaia-files`) ;
 // ici ne vivent que les métadonnées, toujours scopées par userId.
 
-/** F03/F12 — liste des fichiers : lecture déléguée au module Files. */
+/** F03/F12 - liste des fichiers : lecture déléguée au module Files. */
 export async function listFiles(
   userId: string,
   params: ListFilesParams = {},
@@ -138,7 +138,7 @@ export async function listFiles(
   return listFilesQuery(userId, FILE_QUERY_DEPENDENCIES, params);
 }
 
-/** F03 — détail d'un fichier : lecture déléguée au module Files. */
+/** F03 - détail d'un fichier : lecture déléguée au module Files. */
 export async function getFile(
   userId: string,
   fileId: string,
@@ -146,7 +146,7 @@ export async function getFile(
   return getFileQuery(userId, fileId, FILE_NOT_FOUND, FILE_QUERY_DEPENDENCIES);
 }
 
-/** F01/F02 — upload : binaire → Storage, métadonnées + version 1 en base. */
+/** F01/F02 - upload : binaire → Storage, métadonnées + version 1 en base. */
 export async function createFileRecord(
   userId: string,
   input: { name: string; mimeType: string; size: number; folderId?: string | null; buffer: Buffer },
@@ -167,7 +167,7 @@ export async function createFileRecord(
   }, FILE_COMMAND_DEPENDENCIES);
 }
 
-/** F01 — renommer / déplacer un fichier (métadonnées uniquement). */
+/** F01 - renommer / déplacer un fichier (métadonnées uniquement). */
 export async function updateFile(
   userId: string,
   fileId: string,
@@ -179,7 +179,7 @@ export async function updateFile(
     folderNotFound: FOLDER_NOT_FOUND,
   }, FILE_COMMAND_DEPENDENCIES);
 }
-/** F13 — remplacer le contenu : nouvelle version, l'ancienne est conservée. */
+/** F13 - remplacer le contenu : nouvelle version, l'ancienne est conservée. */
 export async function replaceFile(
   userId: string,
   fileId: string,
@@ -204,7 +204,7 @@ export async function replaceFile(
     upload: uploadToStorage,
   }, FILE_LIFECYCLE_DEPENDENCIES);
 }
-/** F13 — restaurer une ancienne version : crée une version qui pointe vers l'ancien binaire. */
+/** F13 - restaurer une ancienne version : crée une version qui pointe vers l'ancien binaire. */
 export async function restoreFileVersion(
   userId: string,
   fileId: string,
@@ -219,7 +219,7 @@ export async function restoreFileVersion(
   }, FILE_LIFECYCLE_DEPENDENCIES);
 }
 
-/** F01 — supprimer un fichier : base + toutes les versions dans Storage. */
+/** F01 - supprimer un fichier : base + toutes les versions dans Storage. */
 export async function deleteFile(userId: string, fileId: string): Promise<{ ok: true }> {
   return deleteFileCommand(userId, fileId, {
     fileNotFound: FILE_NOT_FOUND,
@@ -233,7 +233,7 @@ export async function deleteFile(userId: string, fileId: string): Promise<{ ok: 
   }, FILE_LIFECYCLE_DEPENDENCIES);
 }
 
-/** F01 — télécharger le binaire d'un fichier (version courante). */
+/** F01 - télécharger le binaire d'un fichier (version courante). */
 export async function downloadFile(
   userId: string,
   fileId: string,
@@ -250,7 +250,7 @@ export async function downloadFile(
   }, FILE_QUERY_DEPENDENCIES);
 }
 
-/** F10/F12 — enregistrer le texte extrait (calque texte PDF ou OCR). */
+/** F10/F12 - enregistrer le texte extrait (calque texte PDF ou OCR). */
 export async function saveFileText(
   userId: string,
   fileId: string,
@@ -260,7 +260,7 @@ export async function saveFileText(
   return saveFileTextCommand(userId, fileId, parsed, FILE_NOT_FOUND, FILE_COMMAND_DEPENDENCIES);
 }
 
-/** F05 — ajouter une annotation à un document. */
+/** F05 - ajouter une annotation à un document. */
 export async function createFileAnnotation(
   userId: string,
   fileId: string,
@@ -270,7 +270,7 @@ export async function createFileAnnotation(
   return createFileAnnotationCommand(userId, fileId, parsed, FILE_NOT_FOUND, FILE_COMMAND_DEPENDENCIES);
 }
 
-/** F05 — supprimer une annotation. */
+/** F05 - supprimer une annotation. */
 export async function deleteFileAnnotation(
   userId: string,
   fileId: string,
@@ -285,7 +285,7 @@ export async function deleteFileAnnotation(
   );
 }
 
-/** F06/F15 — attacher un fichier à une note. */
+/** F06/F15 - attacher un fichier à une note. */
 export async function attachFileToNote(
   userId: string,
   noteId: string,
@@ -297,7 +297,7 @@ export async function attachFileToNote(
   }, FILE_ASSOCIATION_DEPENDENCIES);
 }
 
-/** F06 — détacher un fichier d'une note (le fichier lui-même est conservé). */
+/** F06 - détacher un fichier d'une note (le fichier lui-même est conservé). */
 export async function detachFileFromNote(
   userId: string,
   noteId: string,
@@ -309,7 +309,7 @@ export async function detachFileFromNote(
   }, FILE_ASSOCIATION_DEPENDENCIES);
 }
 
-/** F06 — fichiers attachés à une note. */
+/** F06 - fichiers attachés à une note. */
 export async function listNoteFiles(
   userId: string,
   noteId: string,
@@ -319,7 +319,7 @@ export async function listNoteFiles(
   });
 }
 
-/** F15 — notes qui référencent un fichier. */
+/** F15 - notes qui référencent un fichier. */
 export async function listFileNotes(
   userId: string,
   fileId: string,
@@ -330,7 +330,7 @@ export async function listFileNotes(
   });
 }
 
-/** F14 — espace de stockage : lecture déléguée au module Files. */
+/** F14 - espace de stockage : lecture déléguée au module Files. */
 export async function getStorageUsage(userId: string): Promise<{ usage: GaiaStorageUsageDTO }> {
   return getStorageUsageQuery(userId, FILE_QUERY_DEPENDENCIES);
 }

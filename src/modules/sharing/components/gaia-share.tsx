@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gaïa — dialogue de partage d'une note (Module 7) : visibilité
+ * Gaïa - dialogue de partage d'une note (Module 7) : visibilité
  * (privée/lien/public), partage privé par courriel avec permission,
  * liens révocables. Réservé au propriétaire (le serveur le vérifie).
  */
