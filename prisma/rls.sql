@@ -447,3 +447,45 @@ CREATE POLICY gaia_file_upload_intents_delete ON gaia_file_upload_intents
   AS RESTRICTIVE
   FOR DELETE
   USING (false);
+
+-- Module 6 — Productivity (tâches, habitudes, objectifs, signets) :
+-- mêmes règles deny-all que le reste du schéma.
+ALTER TABLE gaia_tasks ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gaia_tasks_deny_direct_client_access ON gaia_tasks;
+CREATE POLICY gaia_tasks_deny_direct_client_access ON gaia_tasks
+  AS RESTRICTIVE
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
+ALTER TABLE gaia_habits ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gaia_habits_deny_direct_client_access ON gaia_habits;
+CREATE POLICY gaia_habits_deny_direct_client_access ON gaia_habits
+  AS RESTRICTIVE
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
+ALTER TABLE gaia_habit_checks ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gaia_habit_checks_deny_direct_client_access ON gaia_habit_checks;
+CREATE POLICY gaia_habit_checks_deny_direct_client_access ON gaia_habit_checks
+  AS RESTRICTIVE
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
+ALTER TABLE gaia_goals ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gaia_goals_deny_direct_client_access ON gaia_goals;
+CREATE POLICY gaia_goals_deny_direct_client_access ON gaia_goals
+  AS RESTRICTIVE
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
+ALTER TABLE gaia_bookmarks ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gaia_bookmarks_deny_direct_client_access ON gaia_bookmarks;
+CREATE POLICY gaia_bookmarks_deny_direct_client_access ON gaia_bookmarks
+  AS RESTRICTIVE
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
