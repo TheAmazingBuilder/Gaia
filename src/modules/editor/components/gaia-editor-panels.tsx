@@ -35,6 +35,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   GAIA_COVER_GRADIENTS,
@@ -522,24 +529,22 @@ export function MultiSelectBar({
       >
         <CopyPlus className="size-4" aria-hidden="true" />
       </button>
-      <select
-        aria-label={t("gaia.blocks.turnInto")}
-        onChange={(e) => {
-          if (e.target.value !== "") onTurnInto(e.target.value as GaiaBlockType);
-          e.target.value = "";
-        }}
-        className="h-7 rounded-full border bg-transparent px-2 text-xs outline-none"
-        defaultValue=""
-      >
-        <option value="" disabled>
-          {t("gaia.blocks.turnInto")}
-        </option>
-        {turnInto.map((type) => (
-          <option key={type} value={type}>
-            {t(`gaia.blockTypes.${type}`)}
-          </option>
-        ))}
-      </select>
+      <Select value="" onValueChange={(v) => onTurnInto(v as GaiaBlockType)}>
+        <SelectTrigger
+          size="sm"
+          className="h-7 rounded-full px-2 text-xs"
+          aria-label={t("gaia.blocks.turnInto")}
+        >
+          <SelectValue placeholder={t("gaia.blocks.turnInto")} />
+        </SelectTrigger>
+        <SelectContent>
+          {turnInto.map((type) => (
+            <SelectItem key={type} value={type}>
+              {t(`gaia.blockTypes.${type}`)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <button
         type="button"
         onClick={onMoveToNote}
@@ -811,18 +816,22 @@ export function CustomSlashDialog({
             />
           </div>
           <div className="flex gap-2">
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as GaiaBlockType)}
-              aria-label={t("gaia.slash.customTypeLabel")}
-              className="h-8 flex-1 rounded-md border bg-transparent px-2 text-xs outline-none"
-            >
-              {CUSTOM_TYPES.map((ty) => (
-                <option key={ty} value={ty}>
-                  {t(`gaia.blockTypes.${ty}`)}
-                </option>
-              ))}
-            </select>
+            <Select value={type} onValueChange={(v) => setType(v as GaiaBlockType)}>
+              <SelectTrigger
+                size="sm"
+                className="flex-1 text-xs"
+                aria-label={t("gaia.slash.customTypeLabel")}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CUSTOM_TYPES.map((ty) => (
+                  <SelectItem key={ty} value={ty}>
+                    {t(`gaia.blockTypes.${ty}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Input
               value={presetText}
               onChange={(e) => setPresetText(e.target.value)}

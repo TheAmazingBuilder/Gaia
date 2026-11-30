@@ -12,6 +12,13 @@ import { BookOpen, Bookmark, Check, ExternalLink, Plus, Trash2 } from "lucide-re
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
   gaiaErrorMessage,
@@ -131,15 +138,15 @@ export function BookmarksPanel() {
           aria-label={tr("gaia.bookmarks.title")}
           className="w-48"
         />
-        <select
-          value={kind}
-          onChange={(e) => setKind(e.target.value)}
-          aria-label={tr("gaia.bookmarks.kind")}
-          className="h-9 rounded-md border bg-card px-2 text-xs"
-        >
-          <option value="reading">{tr("gaia.bookmarks.kindReading")}</option>
-          <option value="bookmark">{tr("gaia.bookmarks.kindBookmark")}</option>
-        </select>
+        <Select value={kind} onValueChange={(v) => setKind(v)}>
+          <SelectTrigger className="text-xs" aria-label={tr("gaia.bookmarks.kind")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="reading">{tr("gaia.bookmarks.kindReading")}</SelectItem>
+            <SelectItem value="bookmark">{tr("gaia.bookmarks.kindBookmark")}</SelectItem>
+          </SelectContent>
+        </Select>
         <Button type="button" size="sm" onClick={submitCreate} disabled={url.trim() === ""}>
           <Plus className="size-4" aria-hidden="true" /> {tr("gaia.bookmarks.add")}
         </Button>

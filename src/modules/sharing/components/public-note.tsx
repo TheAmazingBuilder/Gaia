@@ -26,7 +26,7 @@ function BlockView({ block }: { block: GaiaBlock }) {
     case "todo":
       return (
         <p className="flex items-center gap-2">
-          <input type="checkbox" checked={Boolean(block.checked)} readOnly />
+          <input type="checkbox" checked={Boolean(block.checked)} readOnly className="size-3.5 shrink-0 accent-brand-cyan" />
           <span className={block.checked ? "line-through opacity-60" : ""}>{block.text}</span>
         </p>
       );

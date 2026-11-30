@@ -21,6 +21,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
   gaiaErrorMessage,
@@ -156,32 +163,32 @@ export function SearchPanel({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={folderFilter}
-          onChange={(e) => setFolderFilter(e.target.value)}
-          aria-label={tr("gaia.search.filterFolder")}
-          className="h-9 rounded-md border bg-card px-2 text-xs"
-        >
-          <option value="">{tr("gaia.files.allFolders")}</option>
-          {folders.map((f) => (
-            <option key={f.id} value={f.name}>
-              {f.name}
-            </option>
-          ))}
-        </select>
-        <select
-          value={tagFilter}
-          onChange={(e) => setTagFilter(e.target.value)}
-          aria-label={tr("gaia.search.filterTag")}
-          className="h-9 rounded-md border bg-card px-2 text-xs"
-        >
-          <option value="">{tr("gaia.search.allTags")}</option>
-          {tags.map((tag) => (
-            <option key={tag.id} value={tag.name}>
-              {tag.name}
-            </option>
-          ))}
-        </select>
+        <Select value={folderFilter === "" ? "__all__" : folderFilter} onValueChange={(v) => setFolderFilter(v === "__all__" ? "" : v)}>
+          <SelectTrigger className="text-xs" aria-label={tr("gaia.search.filterFolder")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">{tr("gaia.files.allFolders")}</SelectItem>
+            {folders.map((f) => (
+              <SelectItem key={f.id} value={f.name}>
+                {f.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={tagFilter === "" ? "__all__" : tagFilter} onValueChange={(v) => setTagFilter(v === "__all__" ? "" : v)}>
+          <SelectTrigger className="text-xs" aria-label={tr("gaia.search.filterTag")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">{tr("gaia.search.allTags")}</SelectItem>
+            {tags.map((tag) => (
+              <SelectItem key={tag.id} value={tag.name}>
+                {tag.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <label className="flex h-9 items-center gap-1.5 rounded-md border bg-card px-2 text-xs">
           <input
             type="checkbox"

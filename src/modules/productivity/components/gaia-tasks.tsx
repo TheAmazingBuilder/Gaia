@@ -21,6 +21,13 @@ import {
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
   gaiaErrorMessage,
@@ -197,37 +204,37 @@ export function TasksPanel() {
             aria-label={tr("gaia.tasks.newPlaceholder")}
           />
         </div>
-        <select
-          value={priority}
-          onChange={(e) => setPriority(e.target.value)}
-          aria-label={tr("gaia.tasks.priorityLabel")}
-          className="h-9 rounded-md border bg-card px-2 text-xs"
-        >
-          {PRIORITIES.map((p) => (
-            <option key={p} value={p}>
-              {tr(`gaia.tasks.priority.${p}`)}
-            </option>
-          ))}
-        </select>
-        <input
+        <Select value={priority} onValueChange={(v) => setPriority(v)}>
+          <SelectTrigger className="text-xs" aria-label={tr("gaia.tasks.priorityLabel")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PRIORITIES.map((p) => (
+              <SelectItem key={p} value={p}>
+                {tr(`gaia.tasks.priority.${p}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Input
           type="date"
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
           aria-label={tr("gaia.tasks.dueDate")}
-          className="h-9 rounded-md border bg-card px-2 text-xs"
+          className="h-9 w-auto text-xs"
         />
-        <select
-          value={recurrence}
-          onChange={(e) => setRecurrence(e.target.value)}
-          aria-label={tr("gaia.tasks.recurrenceLabel")}
-          className="h-9 rounded-md border bg-card px-2 text-xs"
-        >
-          {RECURRENCES.map((r) => (
-            <option key={r} value={r}>
-              {tr(`gaia.tasks.recurrence.${r}`)}
-            </option>
-          ))}
-        </select>
+        <Select value={recurrence} onValueChange={(v) => setRecurrence(v)}>
+          <SelectTrigger className="text-xs" aria-label={tr("gaia.tasks.recurrenceLabel")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {RECURRENCES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {tr(`gaia.tasks.recurrence.${r}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Button type="button" size="sm" onClick={submitCreate} disabled={title.trim() === ""}>
           <Plus className="size-4" aria-hidden="true" /> {tr("gaia.tasks.add")}
         </Button>

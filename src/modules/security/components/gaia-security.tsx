@@ -331,7 +331,7 @@ export function SecurityPanel() {
             className="max-w-xs"
           />
           <label className="flex items-center gap-1.5 text-sm">
-            <input type="checkbox" checked={apiKeyWrite} onChange={(event) => setApiKeyWrite(event.target.checked)} />
+            <input type="checkbox" checked={apiKeyWrite} onChange={(event) => setApiKeyWrite(event.target.checked)} className="size-4 accent-brand-cyan" />
             {tr("gaia.security.apiKeyWriteScope")}
           </label>
           <Button
@@ -601,6 +601,7 @@ export function SecurityPanel() {
                 checked={privacy?.[key] ?? true}
                 disabled={updatePrivacy.isPending || !privacy}
                 onChange={(e) => updatePrivacy.mutate({ [key]: e.target.checked })}
+                className="size-4 accent-brand-cyan"
               />
               {label}
             </label>

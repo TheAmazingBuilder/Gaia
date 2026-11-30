@@ -4,6 +4,13 @@ import * as React from "react";
 import { Accessibility, ArrowDown, ArrowUp, Download, Monitor, Moon, Palette, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useUiPreferences } from "@/components/app/use-ui-preferences";
 import { useInstallPrompt } from "@/components/app/pwa-registrar";
 import {
@@ -66,15 +73,18 @@ export function AppearancePanel() {
 
       <div className="space-y-2">
         <p className="text-sm font-medium">{t("gaia.appearance.languageLabel")}</p>
-        <select
-          className="h-9 rounded-md border bg-background px-2 text-sm"
+        <Select
           value={preferences.language}
-          onChange={(e) => update({ language: e.target.value as "en" | "fr" })}
-          aria-label={t("gaia.appearance.languageLabel")}
+          onValueChange={(v) => update({ language: v as "en" | "fr" })}
         >
-          <option value="en">English</option>
-          <option value="fr">Français</option>
-        </select>
+          <SelectTrigger aria-label={t("gaia.appearance.languageLabel")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="en">English</SelectItem>
+            <SelectItem value="fr">Français</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-2">
@@ -117,18 +127,21 @@ export function AppearancePanel() {
 
       <div className="space-y-2">
         <p className="text-sm font-medium">{t("gaia.appearance.paletteLabel")}</p>
-        <select
-          className="h-9 rounded-md border bg-background px-2 text-sm"
+        <Select
           value={preferences.palette}
-          onChange={(e) => update({ palette: e.target.value as UiPalette })}
-          aria-label={t("gaia.appearance.paletteLabel")}
+          onValueChange={(v) => update({ palette: v as UiPalette })}
         >
-          {UI_PALETTES.map((palette) => (
-            <option key={palette} value={palette}>
-              {t(`gaia.appearance.palette.${palette}`)}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger aria-label={t("gaia.appearance.paletteLabel")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {UI_PALETTES.map((palette) => (
+              <SelectItem key={palette} value={palette}>
+                {t(`gaia.appearance.palette.${palette}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-2">
@@ -152,18 +165,21 @@ export function AppearancePanel() {
 
       <div className="space-y-2">
         <p className="text-sm font-medium">{t("gaia.appearance.defaultTabLabel")}</p>
-        <select
-          className="h-9 rounded-md border bg-background px-2 text-sm"
+        <Select
           value={preferences.defaultTab}
-          onChange={(e) => update({ defaultTab: e.target.value })}
-          aria-label={t("gaia.appearance.defaultTabLabel")}
+          onValueChange={(v) => update({ defaultTab: v })}
         >
-          {TAB_IDS.map((tab) => (
-            <option key={tab} value={tab}>
-              {t(`gaia.view.tabs.${tab}`)}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger aria-label={t("gaia.appearance.defaultTabLabel")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TAB_IDS.map((tab) => (
+              <SelectItem key={tab} value={tab}>
+                {t(`gaia.view.tabs.${tab}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-2">
@@ -187,6 +203,7 @@ export function AppearancePanel() {
                   <input
                     type="checkbox"
                     checked={visible}
+                    className="size-4 accent-brand-cyan"
                     onChange={(e) =>
                       update({
                         overviewWidgets: e.target.checked
@@ -222,6 +239,7 @@ export function AppearancePanel() {
                 <input
                   type="checkbox"
                   checked={visible}
+                  className="size-4 accent-brand-cyan"
                   onChange={(e) =>
                     update({
                       hiddenTabs: e.target.checked
@@ -243,16 +261,19 @@ export function AppearancePanel() {
         </h3>
         <div className="space-y-2">
           <p className="text-sm font-medium">{t("gaia.appearance.a11yFont")}</p>
-          <select
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+          <Select
             value={preferences.a11y.font}
-            onChange={(e) => update({ a11y: { ...preferences.a11y, font: e.target.value as typeof preferences.a11y.font } })}
-            aria-label={t("gaia.appearance.a11yFont")}
+            onValueChange={(v) => update({ a11y: { ...preferences.a11y, font: v as typeof preferences.a11y.font } })}
           >
-            <option value="default">{t("gaia.appearance.a11yFontDefault")}</option>
-            <option value="dyslexia-friendly">{t("gaia.appearance.a11yFontDyslexia")}</option>
-            <option value="mono-numbers">{t("gaia.appearance.a11yFontMono")}</option>
-          </select>
+            <SelectTrigger aria-label={t("gaia.appearance.a11yFont")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">{t("gaia.appearance.a11yFontDefault")}</SelectItem>
+              <SelectItem value="dyslexia-friendly">{t("gaia.appearance.a11yFontDyslexia")}</SelectItem>
+              <SelectItem value="mono-numbers">{t("gaia.appearance.a11yFontMono")}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
           {(
@@ -272,6 +293,7 @@ export function AppearancePanel() {
                 <input
                   type="checkbox"
                   checked={checked}
+                  className="size-4 accent-brand-cyan"
                   onChange={(e) =>
                     update({
                       a11y: {

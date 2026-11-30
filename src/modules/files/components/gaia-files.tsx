@@ -42,6 +42,13 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -569,19 +576,22 @@ function FileDetail({
             </span>
           )}
         </div>
-        <select
-          value={file.folderId ?? ""}
-          onChange={(e) => void updateFile.mutateAsync({ fileId: file.id, folderId: e.target.value === "" ? null : e.target.value })}
-          aria-label={t("gaia.files.folder")}
-          className="h-8 rounded-md border bg-card px-2 text-xs"
+        <Select
+          value={file.folderId ?? "__none__"}
+          onValueChange={(v) => void updateFile.mutateAsync({ fileId: file.id, folderId: v === "__none__" ? null : v })}
         >
-          <option value="">{t("gaia.files.noFolder")}</option>
-          {folders.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger size="sm" className="text-xs" aria-label={t("gaia.files.folder")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__none__">{t("gaia.files.noFolder")}</SelectItem>
+            {folders.map((f) => (
+              <SelectItem key={f.id} value={f.id}>
+                {f.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Button type="button" variant="outline" size="sm" className="h-8 text-xs" asChild>
           <a href={gaiaFileDownloadUrl(file.id, true)} download={file.name}>
             <Download className="size-3.5" aria-hidden="true" /> {t("gaia.files.download")}
@@ -924,27 +934,42 @@ export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void })
               className="h-9 pl-9 text-sm"
             />
           </div>
-          <select value={kind} onChange={(e) => setKind(e.target.value as GaiaFileKind | "")} aria-label={tr("gaia.files.filterType")} className="h-9 rounded-md border bg-card px-2 text-xs">
-            <option value="">{tr("gaia.files.allTypes")}</option>
-            {GAIA_FILE_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {tr(`gaia.files.kind.${k}`)}
-              </option>
-            ))}
-          </select>
-          <select value={folderId} onChange={(e) => setFolderId(e.target.value)} aria-label={tr("gaia.files.folder")} className="h-9 rounded-md border bg-card px-2 text-xs">
-            <option value="">{tr("gaia.files.allFolders")}</option>
-            {folders.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-          <select value={sort} onChange={(e) => setSort(e.target.value as "newest" | "name" | "size")} aria-label={tr("gaia.files.sort")} className="h-9 rounded-md border bg-card px-2 text-xs">
-            <option value="newest">{tr("gaia.files.sortNewest")}</option>
-            <option value="name">{tr("gaia.files.sortName")}</option>
-            <option value="size">{tr("gaia.files.sortSize")}</option>
-          </select>
+          <Select value={kind === "" ? "__all__" : kind} onValueChange={(v) => setKind(v === "__all__" ? "" : (v as GaiaFileKind))}>
+            <SelectTrigger className="text-xs" aria-label={tr("gaia.files.filterType")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">{tr("gaia.files.allTypes")}</SelectItem>
+              {GAIA_FILE_KINDS.map((k) => (
+                <SelectItem key={k} value={k}>
+                  {tr(`gaia.files.kind.${k}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={folderId === "" ? "__all__" : folderId} onValueChange={(v) => setFolderId(v === "__all__" ? "" : v)}>
+            <SelectTrigger className="text-xs" aria-label={tr("gaia.files.folder")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">{tr("gaia.files.allFolders")}</SelectItem>
+              {folders.map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  {f.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={sort} onValueChange={(v) => setSort(v as "newest" | "name" | "size")}>
+            <SelectTrigger className="text-xs" aria-label={tr("gaia.files.sort")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">{tr("gaia.files.sortNewest")}</SelectItem>
+              <SelectItem value="name">{tr("gaia.files.sortName")}</SelectItem>
+              <SelectItem value="size">{tr("gaia.files.sortSize")}</SelectItem>
+            </SelectContent>
+          </Select>
           <span className="flex rounded-md border">
             <button
               type="button"

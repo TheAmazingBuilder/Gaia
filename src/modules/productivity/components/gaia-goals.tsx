@@ -86,12 +86,12 @@ export function GoalsPanel() {
           aria-label={tr("gaia.goals.unit")}
           className="w-24"
         />
-        <input
+        <Input
           type="date"
           value={deadline}
           onChange={(e) => setDeadline(e.target.value)}
           aria-label={tr("gaia.goals.deadline")}
-          className="h-9 rounded-md border bg-card px-2 text-xs"
+          className="h-9 w-auto text-xs"
         />
         <Button type="button" size="sm" onClick={submitCreate} disabled={title.trim() === ""}>
           <Plus className="size-4" aria-hidden="true" /> {tr("gaia.goals.add")}

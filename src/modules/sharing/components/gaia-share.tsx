@@ -18,6 +18,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   useCreateGaiaShareLink,
   useGaiaNoteShares,
   useRevokeGaiaNoteShare,
@@ -132,16 +139,16 @@ export function ShareNoteButton({ noteId }: { noteId: string }) {
                 placeholder={tr("gaia.share.emailPlaceholder")}
                 className="max-w-56"
               />
-              <select
-                value={permission}
-                onChange={(e) => setPermission(e.target.value)}
-                className="h-9 rounded-md border bg-card px-2 text-sm"
-                aria-label={tr("gaia.share.permission")}
-              >
-                <option value="view">{tr("gaia.share.perm.view")}</option>
-                <option value="comment">{tr("gaia.share.perm.comment")}</option>
-                <option value="edit">{tr("gaia.share.perm.edit")}</option>
-              </select>
+              <Select value={permission} onValueChange={(v) => setPermission(v)}>
+                <SelectTrigger aria-label={tr("gaia.share.permission")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="view">{tr("gaia.share.perm.view")}</SelectItem>
+                  <SelectItem value="comment">{tr("gaia.share.perm.comment")}</SelectItem>
+                  <SelectItem value="edit">{tr("gaia.share.perm.edit")}</SelectItem>
+                </SelectContent>
+              </Select>
               <Button
                 size="sm"
                 disabled={shareNote.isPending || email.trim() === ""}
@@ -176,16 +183,16 @@ export function ShareNoteButton({ noteId }: { noteId: string }) {
               ))}
             </ul>
             <div className="flex flex-wrap gap-2">
-              <select
-                value={linkPermission}
-                onChange={(e) => setLinkPermission(e.target.value)}
-                className="h-9 rounded-md border bg-card px-2 text-sm"
-                aria-label={tr("gaia.share.permission")}
-              >
-                <option value="view">{tr("gaia.share.perm.view")}</option>
-                <option value="comment">{tr("gaia.share.perm.comment")}</option>
-                <option value="edit">{tr("gaia.share.perm.edit")}</option>
-              </select>
+              <Select value={linkPermission} onValueChange={(v) => setLinkPermission(v)}>
+                <SelectTrigger aria-label={tr("gaia.share.permission")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="view">{tr("gaia.share.perm.view")}</SelectItem>
+                  <SelectItem value="comment">{tr("gaia.share.perm.comment")}</SelectItem>
+                  <SelectItem value="edit">{tr("gaia.share.perm.edit")}</SelectItem>
+                </SelectContent>
+              </Select>
               <Button
                 size="sm"
                 variant="outline"
