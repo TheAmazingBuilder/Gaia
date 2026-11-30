@@ -1,4 +1,5 @@
 "use client";
+import { useUploadEditorImage } from "@/modules/editor/hooks/gaia-queries";
 
 /**
  * Gaïa — Module 1 : panneaux de l'éditeur avancé.
@@ -321,7 +322,7 @@ export function StatsPopover({
 
 // ── Couverture (E19) ─────────────────────────────────────────────────────────
 
-const MAX_COVER_BYTES = 2_000_000;
+const MAX_COVER_BYTES = 25 * 1024 * 1024;
 
 export function CoverBar({
   coverStored,
@@ -342,16 +343,12 @@ export function CoverBar({
     setPickerOpen(false);
   };
 
-  const loadFile = (file: File | undefined) => {
+  const uploadEditorImage = useUploadEditorImage();
+  const loadFile = async (file: File | undefined) => {
     if (!file || !file.type.startsWith("image/")) return;
     if (file.size > MAX_COVER_BYTES) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setCover({ kind: "image", value: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
+    const src = await uploadEditorImage(file);
+    if (src) setCover({ kind: "image", value: src });
   };
 
   if (!cover) {

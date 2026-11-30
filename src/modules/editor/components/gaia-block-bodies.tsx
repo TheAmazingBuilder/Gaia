@@ -20,6 +20,7 @@ import {
   Upload,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useUploadEditorImage } from "@/modules/editor/hooks/gaia-queries";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -313,7 +314,7 @@ export function CalloutBlock({
 
 // ── Image ────────────────────────────────────────────────────────────────────
 
-const MAX_IMAGE_BYTES = 2_000_000;
+const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 
 export function ImageBlock({
   block,
@@ -327,17 +328,13 @@ export function ImageBlock({
   const [url, setUrl] = React.useState("");
   const [dragOver, setDragOver] = React.useState(false);
   const fileRef = React.useRef<HTMLInputElement>(null);
+  const uploadEditorImage = useUploadEditorImage();
 
-  const loadFile = (file: File | undefined) => {
+  const loadFile = async (file: File | undefined) => {
     if (!file || !file.type.startsWith("image/")) return;
     if (file.size > MAX_IMAGE_BYTES) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        ops.updateBlock(block.id, { src: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
+    const src = await uploadEditorImage(file);
+    if (src) ops.updateBlock(block.id, { src });
   };
 
   if (!block.src) {

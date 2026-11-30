@@ -9,6 +9,7 @@
  * à l'exécution.
  */
 import * as React from "react";
+import { useUploadEditorImage } from "@/modules/editor/hooks/gaia-queries";
 import dynamic from "next/dynamic";
 import {
   Check,
@@ -156,16 +157,24 @@ export function DrawingBlock({
     };
   };
 
-  const save = () => {
+  const uploadEditorImage = useUploadEditorImage();
+  const save = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const url = canvas.toDataURL("image/png");
-    if (url.length > 2_000_000) {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) return;
+    if (blob.size > 25 * 1024 * 1024) {
+      setTooBig(true);
+      return;
+    }
+    const file = new File([blob], `drawing-${block.id}.png`, { type: "image/png" });
+    const src = await uploadEditorImage(file);
+    if (!src) {
       setTooBig(true);
       return;
     }
     setTooBig(false);
-    ops.updateBlock(block.id, { src: url });
+    ops.updateBlock(block.id, { src });
     setEditing(false);
   };
 

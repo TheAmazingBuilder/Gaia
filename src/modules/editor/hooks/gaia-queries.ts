@@ -1577,3 +1577,35 @@ export function useDisableGaiaTotp() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "totp"] }),
   });
 }
+
+/**
+ * Module 9 (d) — les images de l'éditeur (blocs image, couvertures, dessins)
+ * sont téléversées dans Supabase Storage via le pipeline Fichiers ; le bloc
+ * ne stocke que l'URL interne de téléchargement. Repli Data URL (≤ 2 Mo)
+ * uniquement si le téléversement échoue (Storage non configuré, hors ligne).
+ */
+export const EDITOR_IMAGE_MAX_BYTES = 25 * 1024 * 1024;
+export const EDITOR_IMAGE_FALLBACK_MAX_BYTES = 2_000_000;
+
+export function gaiaFileDownloadUrl(fileId: string): string {
+  return `${GAIA_BASE}/files/${fileId}/download`;
+}
+
+export function useUploadEditorImage() {
+  const upload = useUploadGaiaFile();
+  return async (file: File): Promise<string | null> => {
+    if (file.size > EDITOR_IMAGE_MAX_BYTES) return null;
+    try {
+      const result = await upload.mutateAsync({ file });
+      return gaiaFileDownloadUrl(result.file.id);
+    } catch {
+      if (file.size > EDITOR_IMAGE_FALLBACK_MAX_BYTES) return null;
+      return await new Promise<string | null>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+  };
+}
