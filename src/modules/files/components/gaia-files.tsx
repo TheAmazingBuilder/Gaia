@@ -52,6 +52,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatFileSize, fileKindOf, fileUploadError, GAIA_FILE_KINDS, GAIA_MAX_FILE_BYTES, type GaiaFileKind } from "@/modules/files/domain/files";
 import {
   gaiaFileDownloadUrl,
+  useConvertGaiaFileToNote,
   gaiaErrorMessage,
   useAttachGaiaFile,
   useDeleteGaiaFile,
@@ -586,6 +587,9 @@ function FileDetail({
             <Download className="size-3.5" aria-hidden="true" /> {t("gaia.files.download")}
           </a>
         </Button>
+        {/\.(docx|pdf|md|markdown|html|htm|txt)$/i.test(file.name) ? (
+          <ConvertToNoteButton fileId={file.id} t={t} />
+        ) : null}
         <Button type="button" variant="outline" size="sm" className="h-8 text-xs" disabled={replacing} onClick={() => replaceRef.current?.click()}>
           {replacing ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-3.5" aria-hidden="true" />}
           {t("gaia.files.replace")}
@@ -1083,5 +1087,37 @@ export function FilesPanel({ onOpenNote }: { onOpenNote: (id: string) => void })
         />
       ) : null}
     </div>
+  );
+}
+
+/** I05/I06 : convertit un fichier (DOCX, PDF, MD, HTML, TXT) en note éditable. */
+function ConvertToNoteButton({ fileId, t }: { fileId: string; t: GaiaT }) {
+  const convert = useConvertGaiaFileToNote();
+  const [done, setDone] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="h-8 text-xs"
+      disabled={convert.isPending || done}
+      onClick={async () => {
+        setFailed(false);
+        try {
+          await convert.mutateAsync(fileId);
+          setDone(true);
+        } catch {
+          setFailed(true);
+        }
+      }}
+    >
+      {convert.isPending ? (
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+      ) : (
+        <FileText className="size-3.5" aria-hidden="true" />
+      )}
+      {done ? t("gaia.files.convertedToNote") : failed ? t("gaia.files.convertFailed") : t("gaia.files.convertToNote")}
+    </Button>
   );
 }

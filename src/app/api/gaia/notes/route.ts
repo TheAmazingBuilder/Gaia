@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/shared/auth/session";
+import { requireUserId } from "@/shared/auth/api-key";
 import { apiError } from "@/shared/http/api";
 import { createNote } from "@/modules/notes/services/notes-write";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
@@ -12,9 +12,9 @@ import { listNotes } from "@/modules/notes/services/notes-read";
  */
 export async function GET(req: Request) {
   try {
-    const session = await requireUser();
+    const userId = await requireUserId(req, "read");
     const url = new URL(req.url);
-    const result = await listNotes(session.user.id, {
+    const result = await listNotes(userId, {
       view: url.searchParams.get("view") ?? undefined,
       folderId: url.searchParams.get("folderId") ?? undefined,
       tagId: url.searchParams.get("tagId") ?? undefined,
@@ -40,9 +40,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const session = await requireUser();
+    const userId = await requireUserId(req, "write");
     const body = await req.json().catch(() => null);
-    const result = await createNote(session.user.id, body);
+    const result = await createNote(userId, body);
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
     return gaiaErrorResponse(error) ?? apiError(error, "gaia/notes");

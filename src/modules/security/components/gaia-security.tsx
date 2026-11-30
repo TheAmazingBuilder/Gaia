@@ -6,7 +6,7 @@
  * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
  */
 import * as React from "react";
-import { KeyRound, MonitorSmartphone, ScrollText, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { KeyRound, MonitorSmartphone, Plug, ScrollText, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  useCreateGaiaApiKey,
   useDeleteGaiaAccount,
+  useGaiaApiKeys,
+  useRevokeGaiaApiKey,
   useDisableGaiaTotp,
   useEnableGaiaTotp,
   useGaiaTotpStatus,
@@ -65,6 +68,12 @@ export function SecurityPanel() {
   const [recoveryCodes, setRecoveryCodes] = React.useState<string[] | null>(null);
   const [disablePassword, setDisablePassword] = React.useState("");
   const [totpError, setTotpError] = React.useState<string | null>(null);
+  const apiKeysQuery = useGaiaApiKeys();
+  const createApiKey = useCreateGaiaApiKey();
+  const revokeApiKey = useRevokeGaiaApiKey();
+  const [apiKeyName, setApiKeyName] = React.useState("");
+  const [apiKeyWrite, setApiKeyWrite] = React.useState(false);
+  const [newApiKey, setNewApiKey] = React.useState<string | null>(null);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6">
@@ -250,6 +259,69 @@ export function SecurityPanel() {
           </div>
         ) : null}
         {totpError ? <p className="mt-2 text-sm text-destructive">{totpError}</p> : null}
+      </section>
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Plug className="h-4 w-4" /> {tr("gaia.security.apiKeysTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.apiKeysHint")}</p>
+        <ul className="mb-3 space-y-2">
+          {(apiKeysQuery.data?.keys ?? []).map((key) => (
+            <li key={key.id} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">
+                  {key.name} <code className="text-xs text-muted-foreground">{key.prefix}…</code>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {key.scopes.join(", ")}
+                  {key.lastUsedAt ? ` · ${tr("gaia.security.lastSeen")} ${formatDate(key.lastUsedAt)}` : ""}
+                </p>
+              </div>
+              <Button size="sm" variant="ghost" disabled={revokeApiKey.isPending} onClick={() => revokeApiKey.mutate(key.id)}>
+                <Trash2 className="mr-1 h-3.5 w-3.5" /> {tr("gaia.security.revoke")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            value={apiKeyName}
+            onChange={(event) => setApiKeyName(event.target.value)}
+            placeholder={tr("gaia.security.apiKeyNamePlaceholder")}
+            className="max-w-xs"
+          />
+          <label className="flex items-center gap-1.5 text-sm">
+            <input type="checkbox" checked={apiKeyWrite} onChange={(event) => setApiKeyWrite(event.target.checked)} />
+            {tr("gaia.security.apiKeyWriteScope")}
+          </label>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={createApiKey.isPending || apiKeyName.trim() === ""}
+            onClick={async () => {
+              const result = await createApiKey.mutateAsync({
+                name: apiKeyName.trim(),
+                scopes: apiKeyWrite ? ["read", "write"] : ["read"],
+              });
+              setNewApiKey(result.key);
+              setApiKeyName("");
+            }}
+          >
+            {tr("gaia.security.apiKeyCreate")}
+          </Button>
+        </div>
+        {newApiKey ? (
+          <div className="mt-3 rounded-lg border p-3">
+            <p className="mb-1 text-sm font-medium">{tr("gaia.security.apiKeyShownOnce")}</p>
+            <code className="block break-all rounded bg-muted px-2 py-1 text-xs">{newApiKey}</code>
+          </div>
+        ) : null}
+        <p className="mt-2 text-xs text-muted-foreground">
+          <a className="underline" href="/api/v1/openapi.json" target="_blank" rel="noreferrer">
+            {tr("gaia.security.apiDocsLink")}
+          </a>
+        </p>
       </section>
 
       <section className="rounded-lg border border-destructive/40 p-4">

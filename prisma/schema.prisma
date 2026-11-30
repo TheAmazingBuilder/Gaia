@@ -45,6 +45,11 @@ model User {
   authSessions AuthSession[]
   /// Module 9 — SEC09 : journal d'audit des opérations sensibles.
   auditLogs    AuditLog[]
+  /// Module 8 — intégrations.
+  apiKeys      ApiKey[]
+  webhooks     Webhook[]
+  feeds        Feed[]
+  mcpServers   McpServerConfig[]
   /// Module 9 — SEC05 : authentification à deux facteurs (TOTP).
   totpSecret   String?  @map("totp_secret")
   totpEnabledAt DateTime? @map("totp_enabled_at")
@@ -566,4 +571,110 @@ model RateLimitBucket {
 
   @@index([expiresAt])
   @@map("rate_limit_buckets")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Module 8 — Import, Export & Integrations
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// I14 — clé API personnelle (hash SHA-256 stocké, jamais la clé en clair).
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  name       String
+  keyHash    String    @unique @map("key_hash")
+  /// Préfixe affichable (ex. « gaia_ab12 ») pour identifier la clé.
+  prefix     String
+  /// Portées JSON : ["read"] ou ["read","write"].
+  scopes     String    @default("[\"read\"]")
+  lastUsedAt DateTime? @map("last_used_at")
+  expiresAt  DateTime? @map("expires_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("api_keys")
+}
+
+/// I17 — webhook sortant (événements signés HMAC-SHA256).
+model Webhook {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  url       String
+  secret    String
+  /// Événements JSON : ["note.created","note.updated",…].
+  events    String   @default("[]")
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([userId])
+  @@map("webhooks")
+}
+
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  webhookId  String   @map("webhook_id")
+  event      String
+  status     String
+  httpStatus Int?     @map("http_status")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, createdAt])
+  @@map("webhook_deliveries")
+}
+
+/// I18 — flux RSS/Atom suivi par l'utilisateur.
+model Feed {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  url           String
+  title         String    @default("")
+  lastFetchedAt DateTime? @map("last_fetched_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items FeedItem[]
+
+  @@index([userId])
+  @@map("feeds")
+}
+
+model FeedItem {
+  id          String    @id @default(cuid())
+  feedId      String    @map("feed_id")
+  guid        String
+  title       String    @default("")
+  link        String    @default("")
+  summary     String    @default("")
+  publishedAt DateTime? @map("published_at")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  feed Feed @relation(fields: [feedId], references: [id], onDelete: Cascade)
+
+  @@unique([feedId, guid])
+  @@index([feedId, publishedAt])
+  @@map("feed_items")
+}
+
+/// I16 — serveur MCP externe configuré par l'utilisateur (HTTP JSON-RPC).
+model McpServerConfig {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  name       String
+  url        String
+  /// En-tête d'autorisation optionnel (ex. « Bearer … »), stocké tel quel.
+  authHeader String?  @map("auth_header")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mcp_server_configs")
 }

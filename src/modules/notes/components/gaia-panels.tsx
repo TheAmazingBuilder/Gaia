@@ -1,4 +1,5 @@
 "use client";
+import { ImportButton } from "@/modules/notes/components/gaia-import";
 
 /**
  * Gaïa — tab panels: Overview, Folders, Templates, Trash, plus the compact
@@ -186,6 +187,7 @@ export function OverviewPanel({
           <Plus className="size-4" aria-hidden="true" />
           {t("gaia.overview.newNote")}
         </Button>
+        <ImportButton onOpenNote={onOpenNote} />
         <Button type="button" variant="outline" onClick={() => onGoTab("folders")}>
           <FolderPlus className="size-4" aria-hidden="true" />
           {t("gaia.overview.newFolder")}

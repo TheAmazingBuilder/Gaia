@@ -959,7 +959,10 @@
         "video": "Videos",
         "document": "Documents",
         "other": "Other"
-      }
+      },
+      "convertToNote": "Convert to note",
+      "convertedToNote": "Note created",
+      "convertFailed": "Conversion failed"
     },
     "security": {
       "sessionsTitle": "Active sessions",
@@ -990,7 +993,23 @@
       "totpDisable": "Disable",
       "totpError": "Something went wrong. Check the code or password and try again.",
       "recoveryTitle": "Recovery codes — save them now, they won't be shown again:",
-      "failedLoginsWarning": "Several failed sign-in attempts in the last 24 hours. If this wasn't you, revoke other sessions and enable two-factor authentication."
+      "failedLoginsWarning": "Several failed sign-in attempts in the last 24 hours. If this wasn't you, revoke other sessions and enable two-factor authentication.",
+      "apiKeysTitle": "API keys",
+      "apiKeysHint": "Personal keys for external tools and assistants. Use them as `Authorization: Bearer gaia_…`.",
+      "apiKeyNamePlaceholder": "Key name (e.g. My assistant)",
+      "apiKeyWriteScope": "Allow writing",
+      "apiKeyCreate": "Create key",
+      "apiKeyShownOnce": "Copy this key now — it won't be shown again:",
+      "apiDocsLink": "API documentation (OpenAPI)"
+    },
+    "import": {
+      "button": "Import",
+      "title": "Import notes",
+      "hint": "Markdown, HTML or text files become editable notes. A ZIP (Obsidian vault, Notion export) imports every document inside.",
+      "working": "Importing…",
+      "importedNotes": "note(s) imported",
+      "skippedFiles": "file(s) skipped",
+      "error": "Import failed. Check the file and try again."
     }
   },
   "common": {

@@ -1609,3 +1609,82 @@ export function useUploadEditorImage() {
     }
   };
 }
+
+// ── Module 8 — clés API (I14) ───────────────────────────────────────────────
+
+export interface GaiaApiKeyInfo {
+  id: string;
+  name: string;
+  prefix: string;
+  scopes: string[];
+  lastUsedAt: string | null;
+  createdAt: string;
+}
+
+export function useGaiaApiKeys() {
+  return useQuery({
+    queryKey: ["gaia", "api-keys"],
+    queryFn: () => apiFetch<{ keys: GaiaApiKeyInfo[] }>(`${GAIA_BASE}/api-keys`),
+  });
+}
+
+export function useCreateGaiaApiKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; scopes: string[] }) =>
+      apiFetch<{ id: string; key: string; prefix: string; name: string; scopes: string[] }>(
+        `${GAIA_BASE}/api-keys`,
+        { method: "POST", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "api-keys"] }),
+  });
+}
+
+export function useRevokeGaiaApiKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (keyId: string) =>
+      apiFetch<{ revoked: boolean }>(`${GAIA_BASE}/api-keys/${keyId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "api-keys"] }),
+  });
+}
+
+// ── Module 8 — imports (I01–I06) ────────────────────────────────────────────
+
+export function useImportGaiaContent() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: { kind: "markdown" | "html" | "text"; content: string; title?: string }) =>
+      apiFetch<{ noteId: string; title: string }>(`${GAIA_BASE}/import`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useImportGaiaZip() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return uploadForm<{ imported: Array<{ noteId: string; title: string }>; skipped: string[] }>(
+        `${GAIA_BASE}/import/zip`,
+        form,
+      );
+    },
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useConvertGaiaFileToNote() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (fileId: string) =>
+      apiFetch<{ noteId: string; title: string }>(`${GAIA_BASE}/files/${fileId}/convert-to-note`, {
+        method: "POST",
+      }),
+    onSuccess: () => invalidate(),
+  });
+}

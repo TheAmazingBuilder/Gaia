@@ -499,3 +499,35 @@ CREATE POLICY gaia_sync_propagation_pending_deny_direct_client_access ON gaia_sy
   FOR ALL
   USING (false)
   WITH CHECK (false);
+
+
+-- Module 8 — intégrations (clés API, webhooks, flux, serveurs MCP).
+ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS api_keys_deny_direct_client_access ON api_keys;
+CREATE POLICY api_keys_deny_direct_client_access ON api_keys
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE webhooks ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS webhooks_deny_direct_client_access ON webhooks;
+CREATE POLICY webhooks_deny_direct_client_access ON webhooks
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE webhook_deliveries ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS webhook_deliveries_deny_direct_client_access ON webhook_deliveries;
+CREATE POLICY webhook_deliveries_deny_direct_client_access ON webhook_deliveries
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE feeds ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS feeds_deny_direct_client_access ON feeds;
+CREATE POLICY feeds_deny_direct_client_access ON feeds
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE feed_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS feed_items_deny_direct_client_access ON feed_items;
+CREATE POLICY feed_items_deny_direct_client_access ON feed_items
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
+
+ALTER TABLE mcp_server_configs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS mcp_server_configs_deny_direct_client_access ON mcp_server_configs;
+CREATE POLICY mcp_server_configs_deny_direct_client_access ON mcp_server_configs
+  AS RESTRICTIVE FOR ALL USING (false) WITH CHECK (false);
