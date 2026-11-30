@@ -437,6 +437,16 @@ export function EmbedBlock({
           allowFullScreen
           className="aspect-video w-full"
         />
+      ) : /^https:\/\//i.test(src) ? (
+        <iframe
+          src={src}
+          title={src}
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"
+          allowFullScreen
+          className="h-[420px] w-full bg-card"
+        />
       ) : (
         <a
           href={src}
@@ -471,6 +481,11 @@ export function EmbedBlock({
           onClick={() => ops.updateText(block.id, "")}
         >
           {t("gaia.blocks.embedChange")}
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-7 w-7" asChild>
+          <a href={src} target="_blank" rel="noreferrer" aria-label={t("gaia.blocks.openExternal")} title={t("gaia.blocks.openExternal")}>
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </a>
         </Button>
         <Button
           type="button"
