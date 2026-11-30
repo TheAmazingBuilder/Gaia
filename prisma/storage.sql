@@ -6,10 +6,12 @@
 -- Applying this script is a separate operator action; no Supabase project is
 -- modified by this repository change.
 
--- Bucket (idempotent).
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('gaia-files', 'gaia-files', false)
-ON CONFLICT (id) DO NOTHING;
+-- Bucket (idempotent). file_size_limit mirrors GAIA_MAX_FILE_BYTES
+-- (25 MiB) so an oversized signed upload is rejected by Storage itself,
+-- not only at finalize time.
+INSERT INTO storage.buckets (id, name, public, file_size_limit)
+VALUES ('gaia-files', 'gaia-files', false, 26214400)
+ON CONFLICT (id) DO UPDATE SET file_size_limit = EXCLUDED.file_size_limit;
 
 -- storage.objects : direct anon/authenticated access is denied until an
 -- explicit Supabase Auth identity mapping exists.

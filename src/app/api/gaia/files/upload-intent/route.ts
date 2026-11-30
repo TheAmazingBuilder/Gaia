@@ -4,7 +4,7 @@ import { GAIA_MAX_FILE_BYTES, fileUploadError } from "@/modules/files/domain/fil
 import { apiError } from "@/shared/http/api";
 import { createSignedUploadUrl, getStorageClient, isStorageConfigured, storagePathFor } from "@/shared/storage/storage";
 import { requireUser } from "@/shared/auth/session";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/shared/http/rate-limit";
 import { db } from "@/shared/database/client";
 import { assertStorageQuotaWithinTransaction } from "@/modules/files/repositories/storage-quota";
 

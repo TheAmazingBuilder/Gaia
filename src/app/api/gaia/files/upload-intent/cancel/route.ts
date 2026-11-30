@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/shared/http/rate-limit";
 import { db } from "@/shared/database/client";
 import { getStorageClient, isStorageConfigured, removeFromStorage } from "@/shared/storage/storage";
 

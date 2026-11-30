@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { db } from "@/shared/database/client";
 import { verifyPassword, hashPassword } from "@/shared/auth/password";
 import { loginSchema, zodFieldErrors } from "@/shared/auth/validators";
-import { clientIpFromRequest, rateLimit } from "@/lib/rate-limit";
+import { clientIpFromRequest, rateLimit } from "@/shared/http/rate-limit";
 import { createSession, toSessionPayload } from "@/shared/auth/session";
 
 /** Precomputed hash so a missing account costs the same as a wrong password. */

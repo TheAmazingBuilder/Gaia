@@ -2,7 +2,7 @@ import "server-only";
 
 /**
  * Adaptateurs serveur publics des objectifs d'écriture du module Notes.
- * Les signatures historiques restent disponibles depuis @/server/gaia.
+ * Signatures historiques conservées pour les routes API.
  */
 import {
   getTodayWordsQuery,
