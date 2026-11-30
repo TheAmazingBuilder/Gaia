@@ -1,20 +1,20 @@
 import type { Note, NoteFolder, NoteTag, Prisma } from "@prisma/client";
-import { gaiaRefKindSchema } from "@/lib/gaia/block-schema";
-import { parseJsonBlocks } from "@/lib/gaia/block-serialization";
-import { flattenBlocks } from "@/lib/gaia/tree";
+import { gaiaRefKindSchema } from "@/modules/editor/domain/block-schema";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { flattenBlocks } from "@/modules/editor/domain/tree";
 import {
   countOpenTodos,
   excerptOf,
   textOfBlocks,
-} from "@/lib/gaia/text";
-import { parseJsonStringArray } from "@/lib/gaia/json";
+} from "@/modules/editor/domain/text";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
 import {
   buildTree,
   descendantIds,
   matchCollectionCriteria,
   type KnowledgeCollectionCriteria,
-} from "@/lib/gaia/knowledge";
-import { isMasteryLevel, isTimePeriod, periodOf, type TimePeriod } from "@/lib/gaia/spaced-repetition";
+} from "@/modules/knowledge/domain/knowledge";
+import { isMasteryLevel, isTimePeriod, periodOf, type TimePeriod } from "@/modules/knowledge/domain/spaced-repetition";
 import type { GaiaListQuery, GaiaNoteRow } from "@/modules/notes/types";
 import type { NoteListRow, NoteRowInput } from "@/modules/notes/types/list";
 import {

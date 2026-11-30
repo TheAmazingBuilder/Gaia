@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
 import {
   gaiaErrorResponse,
   replaceFile,
 } from "@/server/gaia";
-import { fileUploadError } from "@/lib/gaia/files";
-import { fileContentMatchesMime } from "@/server/file-validation";
+import { fileUploadError } from "@/modules/files/domain/files";
+import { fileContentMatchesMime } from "@/modules/files/services/file-validation";
 
 /** POST /api/gaia/files/[id]/versions : remplacer le contenu (nouvelle version). */
 export async function POST(

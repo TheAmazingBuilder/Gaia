@@ -21,13 +21,13 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
-import { parseInlineSegments } from "@/lib/gaia/inline";
+import { parseInlineSegments } from "@/modules/editor/domain/inline";
 import { parseHash, routeToPath } from "@/lib/routes";
 import {
   type MasteryLevel,
   type ReviewQuality,
   type TimePeriod,
-} from "@/lib/gaia/spaced-repetition";
+} from "@/modules/knowledge/domain/spaced-repetition";
 
 // ── Block model (mirrors the backend contract) ─────────────────────────────
 
@@ -1436,13 +1436,13 @@ export function useCreateGaiaWeeklyNote() {
 
 // ── Module 3 — File & Document Management (F01–F15) ─────────────────────
 
-export type { GaiaFileKind } from "@/lib/gaia/files";
+export type { GaiaFileKind } from "@/modules/files/domain/files";
 
 export interface GaiaFileDTO {
   id: string;
   name: string;
   mimeType: string;
-  kind: import("@/lib/gaia/files").GaiaFileKind;
+  kind: import("@/modules/files/domain/files").GaiaFileKind;
   size: number;
   folderId: string | null;
   folderName: string | null;
@@ -1485,14 +1485,14 @@ export interface GaiaStorageUsageDTO {
   totalBytes: number;
   quotaBytes: number;
   fileCount: number;
-  byKind: Array<{ kind: import("@/lib/gaia/files").GaiaFileKind; count: number; bytes: number }>;
+  byKind: Array<{ kind: import("@/modules/files/domain/files").GaiaFileKind; count: number; bytes: number }>;
   largest: Array<{ id: string; name: string; size: number; mimeType: string }>;
 }
 
 export interface GaiaFilesParams {
   q?: string;
   folderId?: string;
-  kind?: import("@/lib/gaia/files").GaiaFileKind;
+  kind?: import("@/modules/files/domain/files").GaiaFileKind;
   sort?: "newest" | "name" | "size";
 }
 

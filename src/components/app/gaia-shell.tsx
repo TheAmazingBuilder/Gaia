@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
-import { GaiaView } from "@/components/gaia/gaia-view";
-import { GaiaBrand } from "@/components/gaia/gaia-logo";
+import { GaiaView } from "@/components/app/gaia-view";
+import { GaiaBrand } from "@/components/app/gaia-logo";
 
 /**
  * Minimal shell: a slim top bar (brand + signed-in user + sign out) above

@@ -1,5 +1,5 @@
 import { loadKnowledgeTimelineData } from "@/modules/knowledge/repositories/timeline";
-import { isMasteryLevel } from "@/lib/gaia/spaced-repetition";
+import { isMasteryLevel } from "@/modules/knowledge/domain/spaced-repetition";
 import type { GaiaKnowledgeTimelineMonth } from "@/modules/knowledge/types";
 
 export async function getKnowledgeTimelineQuery(

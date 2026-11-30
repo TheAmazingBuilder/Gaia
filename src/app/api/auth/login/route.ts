@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { verifyPassword, hashPassword } from "@/lib/auth/password";
-import { loginSchema, zodFieldErrors } from "@/lib/auth/validators";
+import { verifyPassword, hashPassword } from "@/shared/auth/password";
+import { loginSchema, zodFieldErrors } from "@/shared/auth/validators";
 import { clientIpFromRequest, rateLimit } from "@/lib/rate-limit";
-import { createSession, toSessionPayload } from "@/server/session";
+import { createSession, toSessionPayload } from "@/shared/auth/session";
 
 /** Precomputed hash so a missing account costs the same as a wrong password. */
 const DUMMY_HASH = hashPassword("comparaison-temps-constant");

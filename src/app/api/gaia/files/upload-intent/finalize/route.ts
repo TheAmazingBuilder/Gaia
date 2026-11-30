@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
 import { getFile } from "@/server/gaia";
 import { rateLimit } from "@/lib/rate-limit";
 import { db } from "@/shared/database/client";
@@ -10,9 +10,9 @@ import {
   getStorageClient,
   isStorageConfigured,
   removeFromStorage,
-} from "@/server/storage";
-import { fileContentMatchesMime } from "@/server/file-validation";
-import { fileUploadError } from "@/lib/gaia/files";
+} from "@/shared/storage/storage";
+import { fileContentMatchesMime } from "@/modules/files/services/file-validation";
+import { fileUploadError } from "@/modules/files/domain/files";
 
 /** POST /api/gaia/files/upload-intent/finalize — validate and atomically commit an uploaded object. */
 export async function POST(req: Request) {

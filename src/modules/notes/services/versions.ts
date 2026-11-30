@@ -4,9 +4,9 @@ import {
   loadNoteVersions,
   restoreNoteVersion,
 } from "@/modules/notes/repositories/notes";
-import { parseJsonBlocks } from "@/lib/gaia/block-serialization";
-import { countWords } from "@/lib/gaia/text";
-import { sortVersionsNewestFirst } from "@/lib/gaia/versioning";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { countWords } from "@/modules/editor/domain/text";
+import { sortVersionsNewestFirst } from "@/modules/notes/domain/versioning";
 import type {
   GaiaNoteResponse,
   GaiaVersionDetail,

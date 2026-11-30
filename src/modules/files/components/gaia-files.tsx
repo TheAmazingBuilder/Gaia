@@ -47,7 +47,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { formatFileSize, fileKindOf, fileUploadError, GAIA_FILE_KINDS, GAIA_MAX_FILE_BYTES, type GaiaFileKind } from "@/lib/gaia/files";
+import { formatFileSize, fileKindOf, fileUploadError, GAIA_FILE_KINDS, GAIA_MAX_FILE_BYTES, type GaiaFileKind } from "@/modules/files/domain/files";
 import {
   gaiaFileDownloadUrl,
   gaiaErrorMessage,

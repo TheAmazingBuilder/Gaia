@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/server/session";
+import { getSession } from "@/shared/auth/session";
 
 /**
  * GET /api/auth/me — current session.

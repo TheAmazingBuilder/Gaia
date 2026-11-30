@@ -25,7 +25,7 @@ import {
   type GaiaNote,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
-import { extractHeadings } from "@/lib/gaia/tree";
+import { extractHeadings } from "@/modules/editor/domain/tree";
 
 type PrintHeadings = Array<{ id: string; level: 1 | 2 | 3; text: string }>;
 

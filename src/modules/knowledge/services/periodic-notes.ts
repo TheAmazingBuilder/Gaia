@@ -6,7 +6,7 @@ import {
   touchUserPeriodicNote,
 } from "@/modules/knowledge/repositories/periodic-notes";
 import { newBlockId, type GaiaBlock } from "@/lib/gaia/content";
-import { dailyNoteTitle, weeklyNoteTitle, weekStart } from "@/lib/gaia/knowledge";
+import { dailyNoteTitle, weeklyNoteTitle, weekStart } from "@/modules/knowledge/domain/knowledge";
 import type { GaiaNoteResponse } from "@/modules/notes/types";
 import type {
   NoteDTORecord,

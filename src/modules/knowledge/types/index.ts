@@ -49,14 +49,14 @@ export type GaiaKnowledgeTimelineMonth = {
   created: number;
   edited: number;
   relations: number;
-  notes: Array<{ id: string; title: string; mastery: import("@/lib/gaia/spaced-repetition").MasteryLevel; createdAt: string }>;
+  notes: Array<{ id: string; title: string; mastery: import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel; createdAt: string }>;
 };
 
 export type GaiaSmartCollectionDTO = {
   id: string;
   name: string;
   icon: string;
-  criteria: import("@/lib/gaia/knowledge").KnowledgeCollectionCriteria;
+  criteria: import("@/modules/knowledge/domain/knowledge").KnowledgeCollectionCriteria;
   noteCount: number;
   createdAt: string;
   updatedAt: string;
@@ -136,7 +136,7 @@ export type GaiaOverviewResponse = {
 export type GaiaMemoryGraphNode = {
   id: string;
   title: string;
-  mastery: import("@/lib/gaia/spaced-repetition").MasteryLevel;
+  mastery: import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel;
   folderId: string | null;
   orphan: boolean;
 };
@@ -164,7 +164,7 @@ export type GaiaMemoryHeatmapDay = {
 export type GaiaMemoryTimelineNote = {
   id: string;
   title: string;
-  mastery: import("@/lib/gaia/spaced-repetition").MasteryLevel;
+  mastery: import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel;
   createdAt: string;
 };
 
@@ -190,7 +190,7 @@ export type GaiaMemoryJournal = {
 export type GaiaMemoryStatsResponse = {
   totalNotes: number;
   dueCount: number;
-  countsByMastery: Record<import("@/lib/gaia/spaced-repetition").MasteryLevel, number>;
+  countsByMastery: Record<import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel, number>;
   score: number | null;
   scoreParts: {
     avgMastery: number;

@@ -1,5 +1,5 @@
 import { loadMemoryStatsNotes } from "@/modules/knowledge/repositories/memory-stats";
-import { isMasteryLevel, MASTERY_VALUE } from "@/lib/gaia/spaced-repetition";
+import { isMasteryLevel, MASTERY_VALUE } from "@/modules/knowledge/domain/spaced-repetition";
 import type {
   GaiaMemoryHeatmapDay,
   GaiaMemoryJournal,
@@ -7,7 +7,7 @@ import type {
   GaiaMemoryTimelineMonth,
   GaiaMemoryTimelineNote,
 } from "@/modules/knowledge/types";
-import type { MasteryLevel } from "@/lib/gaia/spaced-repetition";
+import type { MasteryLevel } from "@/modules/knowledge/domain/spaced-repetition";
 
 /**
  * Memory Score:

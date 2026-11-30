@@ -14,7 +14,7 @@ import "server-only";
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-import { GAIA_FILE_BUCKET, sanitizeFileName } from "@/lib/gaia/files";
+import { GAIA_FILE_BUCKET, sanitizeFileName } from "@/modules/files/domain/files";
 
 let cached: SupabaseClient | null | undefined;
 

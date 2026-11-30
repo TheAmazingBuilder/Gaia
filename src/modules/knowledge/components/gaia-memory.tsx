@@ -53,7 +53,7 @@ import {
   type MasteryLevel,
   type ReviewQuality,
   type TimePeriod,
-} from "@/lib/gaia/spaced-repetition";
+} from "@/modules/knowledge/domain/spaced-repetition";
 
 // ── Phase 2 — Temporal Kanban: one icon per time bucket (lucide only,
 //    never emoji). The mastery columns keep their colored dot instead.

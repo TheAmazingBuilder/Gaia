@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
-import { GaiaLockup } from "@/components/gaia/gaia-logo";
+import { GaiaLockup } from "@/components/app/gaia-logo";
 
 /**
  * Sign-in / sign-up screen, shown when there is no session.

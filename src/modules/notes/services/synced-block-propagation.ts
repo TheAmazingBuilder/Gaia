@@ -1,4 +1,4 @@
-import type { GaiaBlock } from "@/lib/gaia/block-schema";
+import type { GaiaBlock } from "@/modules/editor/domain/block-schema";
 
 export type SyncedBlockTarget = {
   id: string;

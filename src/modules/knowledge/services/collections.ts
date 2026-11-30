@@ -16,7 +16,7 @@ import {
   descendantIds,
   matchCollectionCriteria,
   type KnowledgeCollectionCriteria,
-} from "@/lib/gaia/knowledge";
+} from "@/modules/knowledge/domain/knowledge";
 import {
   collectionInputSchema,
   gaiaCollectionCriteriaSchema,

@@ -1,7 +1,7 @@
 import { loadNoteLinkCandidates } from "@/modules/knowledge/repositories/links";
-import { flattenBlocks } from "@/lib/gaia/tree";
-import { parseJsonBlocks } from "@/lib/gaia/block-serialization";
-import { excerptOf, searchSnippet, textOfBlocks } from "@/lib/gaia/text";
+import { flattenBlocks } from "@/modules/editor/domain/tree";
+import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
+import { excerptOf, searchSnippet, textOfBlocks } from "@/modules/editor/domain/text";
 import type { GaiaNoteLinksResponse } from "@/modules/knowledge/types";
 import type {
   NoteFolderMappingRecord,

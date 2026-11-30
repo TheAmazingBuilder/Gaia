@@ -1,4 +1,4 @@
-import { GAIA_MAX_FILE_BYTES } from "@/lib/gaia/files";
+import { GAIA_MAX_FILE_BYTES } from "@/modules/files/domain/files";
 import { fileAnnotationToDTO, fileToDTO } from "@/modules/files/mappers";
 import type { fileAnnotationInputSchema, fileTextInputSchema } from "@/modules/files/schemas";
 import type {

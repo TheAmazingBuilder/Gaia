@@ -15,7 +15,7 @@ import {
 import { folderInputSchema, tagInputSchema } from "@/modules/knowledge/schemas";
 import type { GaiaFolderDTO, GaiaTagDTO } from "@/modules/knowledge/types";
 import { parseJsonStringArray } from "@/lib/gaia/content";
-import { isDescendantOf } from "@/lib/gaia/knowledge";
+import { isDescendantOf } from "@/modules/knowledge/domain/knowledge";
 import {
   conflictError,
   notFound,

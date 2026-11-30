@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { GAIA_STORAGE_QUOTA_BYTES } from "@/lib/gaia/files";
+import { GAIA_STORAGE_QUOTA_BYTES } from "@/modules/files/domain/files";
 
 /**
  * Serialize every file-byte reservation/commit for one user and enforce the

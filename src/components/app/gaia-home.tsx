@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getSession } from "@/server/session";
+import { getSession } from "@/shared/auth/session";
 import { AuthScreen } from "./auth-screen";
 import { GaiaShell } from "./gaia-shell";
 

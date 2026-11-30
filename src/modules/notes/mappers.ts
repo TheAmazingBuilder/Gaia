@@ -12,8 +12,8 @@ import {
   parseJsonBlocks,
   parseJsonStringArray,
 } from "@/lib/gaia/content";
-import { resolveNoteRefs } from "@/lib/gaia/refs";
-import { isMasteryLevel } from "@/lib/gaia/spaced-repetition";
+import { resolveNoteRefs } from "@/modules/knowledge/repositories/refs";
+import { isMasteryLevel } from "@/modules/knowledge/domain/spaced-repetition";
 import { gaiaNotePropertySchema } from "@/modules/notes/schemas";
 import type {
   GaiaNoteDTO,

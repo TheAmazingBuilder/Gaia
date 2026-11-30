@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { destroySession } from "@/server/session";
+import { destroySession } from "@/shared/auth/session";
 
 /**
  * POST /api/auth/logout — revokes the DB session and clears the cookie.

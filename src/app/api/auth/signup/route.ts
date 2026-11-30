@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { hashPassword } from "@/lib/auth/password";
-import { signupSchema, zodFieldErrors } from "@/lib/auth/validators";
+import { hashPassword } from "@/shared/auth/password";
+import { signupSchema, zodFieldErrors } from "@/shared/auth/validators";
 import { clientIpFromRequest, rateLimit } from "@/lib/rate-limit";
-import { createSession, toSessionPayload } from "@/server/session";
+import { createSession, toSessionPayload } from "@/shared/auth/session";
 
 /**
  * POST /api/auth/signup

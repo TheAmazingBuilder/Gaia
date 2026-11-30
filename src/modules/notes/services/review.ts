@@ -1,13 +1,13 @@
 import type { GaiaNoteResponse } from "@/modules/notes/types";
 import type { NoteDTORecord } from "@/modules/notes/types/list";
-import type { MasteryLevel, ReviewQuality, TimePeriod } from "@/lib/gaia/spaced-repetition";
+import type { MasteryLevel, ReviewQuality, TimePeriod } from "@/modules/knowledge/domain/spaced-repetition";
 import {
   applyReview,
   isMasteryLevel,
   isTimePeriod,
   moveToMastery,
   moveToPeriod,
-} from "@/lib/gaia/spaced-repetition";
+} from "@/modules/knowledge/domain/spaced-repetition";
 import { z } from "zod";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
 

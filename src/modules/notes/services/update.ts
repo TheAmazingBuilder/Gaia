@@ -10,8 +10,8 @@ import {
 } from "@/modules/notes/repositories/notes";
 import { noteUpdateInputSchema } from "@/modules/notes/schemas";
 import type { GaiaNoteResponse, GaiaNoteProperty } from "@/modules/notes/types";
-import type { GaiaBlock, GaiaBlockInput } from "@/lib/gaia/block-schema";
-import { collectSyncedTexts, syncTextAcross } from "@/lib/gaia/tree";
+import type { GaiaBlock, GaiaBlockInput } from "@/modules/editor/domain/block-schema";
+import { collectSyncedTexts, syncTextAcross } from "@/modules/editor/domain/tree";
 import { propagateSyncedBlocks } from "@/modules/notes/services/synced-block-propagation";
 import type { Note } from "@prisma/client";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";

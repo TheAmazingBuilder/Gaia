@@ -73,7 +73,7 @@ import {
   type GaiaTag,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
-import { buildTree, type KnowledgeTreeNode } from "@/lib/gaia/knowledge";
+import { buildTree, type KnowledgeTreeNode } from "@/modules/knowledge/domain/knowledge";
 import { blockTypeLabel } from "@/modules/editor/components/gaia-blocks";
 
 // ── Compact row ──────────────────────────────────────────────────────────────

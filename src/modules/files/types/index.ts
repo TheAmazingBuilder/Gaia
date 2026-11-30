@@ -1,4 +1,4 @@
-import type { GaiaFileKind } from "@/lib/gaia/files";
+import type { GaiaFileKind } from "@/modules/files/domain/files";
 
 /** Structural persistence records consumed by Files DTO mappers and services. */
 export type FileDTORecord = {

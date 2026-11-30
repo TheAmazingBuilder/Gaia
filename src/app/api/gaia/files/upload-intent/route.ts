@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { GAIA_MAX_FILE_BYTES, fileUploadError } from "@/lib/gaia/files";
-import { apiError } from "@/server/api";
-import { createSignedUploadUrl, getStorageClient, isStorageConfigured, storagePathFor } from "@/server/storage";
-import { requireUser } from "@/server/session";
+import { GAIA_MAX_FILE_BYTES, fileUploadError } from "@/modules/files/domain/files";
+import { apiError } from "@/shared/http/api";
+import { createSignedUploadUrl, getStorageClient, isStorageConfigured, storagePathFor } from "@/shared/storage/storage";
+import { requireUser } from "@/shared/auth/session";
 import { rateLimit } from "@/lib/rate-limit";
 import { db } from "@/shared/database/client";
 import { assertStorageQuotaWithinTransaction } from "@/modules/files/repositories/storage-quota";

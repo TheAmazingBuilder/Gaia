@@ -63,7 +63,7 @@ import {
   type GaiaRefKind,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
-import { formatFileSize } from "@/lib/gaia/files";
+import { formatFileSize } from "@/modules/files/domain/files";
 import { FileKindIcon, GaiaFilePicker } from "@/modules/files/components/gaia-files";
 import {
   CommentsPanel,
@@ -73,8 +73,8 @@ import {
   MermaidBlock,
   TocBlock,
 } from "@/modules/editor/components/gaia-advanced-blocks";
-import type { BlockListId } from "@/lib/gaia/tree";
-import { displayCellValue } from "@/lib/gaia/table";
+import type { BlockListId } from "@/modules/editor/domain/tree";
+import { displayCellValue } from "@/modules/editor/domain/table";
 
 // ── Block operations (implemented by the editor) ─────────────────────────────
 

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { listRefs, type GaiaRefHit } from "@/lib/gaia/refs";
+import { listRefs, type GaiaRefHit } from "@/modules/knowledge/repositories/refs";
 
 export type { GaiaRefHit };
 

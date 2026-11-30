@@ -92,7 +92,7 @@ import {
   type EditorStats,
   type FormatKind,
 } from "@/modules/editor/components/gaia-editor-panels";
-import { stripInlineMarkers } from "@/lib/gaia/inline";
+import { stripInlineMarkers } from "@/modules/editor/domain/inline";
 import { LinksPanel } from "@/modules/notes/components/gaia-links-panel";
 import { PropertiesPanel } from "@/modules/notes/components/gaia-properties";
 import { AttachmentsPanel } from "@/modules/files/components/gaia-files";
@@ -113,7 +113,7 @@ import {
   updateList,
   visibleFlatBlocks,
   type BlockListId,
-} from "@/lib/gaia/tree";
+} from "@/modules/editor/domain/tree";
 import { IconPicker, RefPickerDialog, VersionsDialog } from "@/modules/editor/components/gaia-editor-dialogs";
 import { NotePrintDialog } from "@/modules/editor/components/gaia-print";
 

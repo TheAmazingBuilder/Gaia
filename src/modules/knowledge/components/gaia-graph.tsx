@@ -56,11 +56,11 @@ import {
   type GaiaMemoryGraphEdge,
   type GaiaMemoryGraphNode,
 } from "@/modules/editor/components/gaia-shared";
-import { layoutGraph } from "@/lib/gaia/graph-layout";
+import { layoutGraph } from "@/modules/knowledge/domain/graph-layout";
 import {
   MASTERY_LEVELS,
   type MasteryLevel,
-} from "@/lib/gaia/spaced-repetition";
+} from "@/modules/knowledge/domain/spaced-repetition";
 
 /** Hex twins of the Phase 1 mastery dots (for MiniMap + edge colors). */
 const MASTERY_HEX: Record<MasteryLevel, string> = {

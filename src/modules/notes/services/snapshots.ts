@@ -2,7 +2,7 @@ import {
   shouldSnapshot,
   sortVersionsNewestFirst,
   versionsBeyondCap,
-} from "@/lib/gaia/versioning";
+} from "@/modules/notes/domain/versioning";
 
 type NoteSnapshotRecord = {
   id: string;

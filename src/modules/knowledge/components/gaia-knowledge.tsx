@@ -76,9 +76,9 @@ import {
   type GaiaSmartCollection,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
-import { buildTree, type KnowledgeTreeNode } from "@/lib/gaia/knowledge";
-import { layoutGraph } from "@/lib/gaia/graph-layout";
-import { MASTERY_LEVELS, type MasteryLevel } from "@/lib/gaia/spaced-repetition";
+import { buildTree, type KnowledgeTreeNode } from "@/modules/knowledge/domain/knowledge";
+import { layoutGraph } from "@/modules/knowledge/domain/graph-layout";
+import { MASTERY_LEVELS, type MasteryLevel } from "@/modules/knowledge/domain/spaced-repetition";
 
 const MASTERY_HEX: Record<MasteryLevel, string> = {
   forgotten: "#6B7280",

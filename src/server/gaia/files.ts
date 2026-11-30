@@ -73,7 +73,7 @@ import {
   removeFromStorage,
   storagePathFor,
   uploadToStorage,
-} from "@/server/storage";
+} from "@/shared/storage/storage";
 
 export type {
   GaiaFileAnnotationDTO,

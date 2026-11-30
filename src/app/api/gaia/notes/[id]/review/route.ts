@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse, reviewNote } from "@/server/gaia";
 
 /** POST /api/gaia/notes/[id]/review { quality: 0|1|2|3 } : grade a review

@@ -4,7 +4,7 @@ import {
   parseJsonStringArray,
   textOfBlocks,
 } from "@/lib/gaia/content";
-import { suggestLinks } from "@/lib/gaia/knowledge";
+import { suggestLinks } from "@/modules/knowledge/domain/knowledge";
 import type { GaiaLinkSuggestion } from "@/modules/knowledge/types";
 import type { NoteRowInput } from "@/modules/notes/types/list";
 

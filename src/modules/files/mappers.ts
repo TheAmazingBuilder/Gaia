@@ -1,4 +1,4 @@
-import { fileKindOf } from "@/lib/gaia/files";
+import { fileKindOf } from "@/modules/files/domain/files";
 import type {
   FileAnnotationDTORecord,
   FileDTORecord,

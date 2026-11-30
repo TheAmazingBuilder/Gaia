@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse, scheduleNote } from "@/server/gaia";
 
 /** POST /api/gaia/notes/[id]/schedule { period: "today"|"week"|"month"|
