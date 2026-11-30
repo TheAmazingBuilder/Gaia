@@ -87,3 +87,27 @@ test("empty query short-circuits without touching the database", async () => {
   assert.deepEqual(result.results, []);
   assert.equal(calls.length, 0);
 });
+
+test("operators filter by tag name and favorite (S04)", async () => {
+  const tags = [
+    { id: "t1", name: "Cuisine" },
+    { id: "t2", name: "Trading" },
+  ];
+  const fav = { ...note("n1", "Soupe", "soupe", ["t1"]), favorite: true };
+  const plain = note("n2", "Soupe 2", "soupe", ["t1"]);
+  const other = { ...note("n3", "Soupe 3", "soupe", ["t2"]), favorite: true };
+  const { deps } = fakeDeps([fav, plain, other], tags);
+  const byTag = await searchNotesQuery("u1", "soupe tag:cuisine", deps);
+  assert.deepEqual(byTag.results.map((r) => r.id), ["n1", "n2"]);
+  const byFav = await searchNotesQuery("u1", "soupe is:favorite", deps);
+  assert.deepEqual(byFav.results.map((r) => r.id), ["n1", "n3"]);
+});
+
+test("operator-only query returns filtered notes without free text (S04)", async () => {
+  const tags = [{ id: "t1", name: "Cuisine" }];
+  const a = note("n1", "Plat", "texte", ["t1"]);
+  const b = note("n2", "Autre", "texte", []);
+  const { deps } = fakeDeps([a, b], tags);
+  const result = await searchNotesQuery("u1", "tag:cuisine", deps);
+  assert.deepEqual(result.results.map((r) => r.id), ["n1"]);
+});

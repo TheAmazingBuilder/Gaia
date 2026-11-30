@@ -162,7 +162,14 @@
       "filesSection": "Files",
       "resultCount": "{count} result(s)",
       "noResults": "No results.",
-      "loadMore": "Load more"
+      "loadMore": "Load more",
+      "filterFolder": "Filter by folder",
+      "filterTag": "Filter by tag",
+      "allTags": "All tags",
+      "favoritesOnly": "Favorites only",
+      "after": "After",
+      "before": "Before",
+      "operatorsHint": "Operators: tag:name, folder:\"name\", after:2026-01-01, before:2026-12-31, is:favorite, mastery:mastered"
     },
     "notes": {
       "searchPlaceholder": "Search notes, content, tags…",

@@ -16,12 +16,15 @@ import { Input } from "@/components/ui/input";
 import {
   gaiaRelativeTime,
   useGaiaFiles,
+  useGaiaFolders,
   useGaiaSearch,
+  useGaiaTags,
   type GaiaTab,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 import { FileKindIcon } from "@/modules/files/components/gaia-files";
 import { formatFileSize } from "@/modules/files/domain/files";
+import { parseSearchQuery } from "@/modules/notes/domain/search-query";
 
 /** Surligne les occurrences de `query` dans `text` (S08). */
 export function HighlightedText({ text, query }: { text: string; query: string }) {
@@ -60,6 +63,11 @@ export function SearchPanel({
   const [q, setQ] = React.useState("");
   const [debouncedQ, setDebouncedQ] = React.useState("");
   const [page, setPage] = React.useState(1);
+  const [folderFilter, setFolderFilter] = React.useState("");
+  const [tagFilter, setTagFilter] = React.useState("");
+  const [favoriteOnly, setFavoriteOnly] = React.useState(false);
+  const [afterDate, setAfterDate] = React.useState("");
+  const [beforeDate, setBeforeDate] = React.useState("");
 
   React.useEffect(() => {
     const handle = setTimeout(() => {
@@ -69,13 +77,31 @@ export function SearchPanel({
     return () => clearTimeout(handle);
   }, [q]);
 
-  const searchQuery = useGaiaSearch(debouncedQ, page);
-  const filesQuery = useGaiaFiles({ q: debouncedQ });
+  const foldersQuery = useGaiaFolders();
+  const tagsQuery = useGaiaTags();
+  const folders = foldersQuery.data?.folders ?? [];
+  const tags = tagsQuery.data?.tags ?? [];
+
+  // Filtres avancés (S03) traduits en opérateurs (S04) ajoutés à la requête.
+  const operatorSuffix = [
+    folderFilter ? `folder:"${folderFilter}"` : "",
+    tagFilter ? `tag:"${tagFilter}"` : "",
+    favoriteOnly ? "is:favorite" : "",
+    afterDate ? `after:${afterDate}` : "",
+    beforeDate ? `before:${beforeDate}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const effectiveQuery = [debouncedQ.trim(), operatorSuffix].filter(Boolean).join(" ");
+  const highlightQuery = parseSearchQuery(effectiveQuery).text;
+
+  const searchQuery = useGaiaSearch(effectiveQuery, page);
+  const filesQuery = useGaiaFiles({ q: highlightQuery });
   const results = searchQuery.data?.results ?? [];
   const total = searchQuery.data?.total ?? 0;
   const pageSize = searchQuery.data?.pageSize ?? 30;
   const files = (filesQuery.data?.files ?? []).slice(0, 8);
-  const searching = debouncedQ.trim() !== "";
+  const searching = effectiveQuery.trim() !== "";
 
   return (
     <div data-testid="gaia-search-panel" className="space-y-4">
@@ -93,6 +119,65 @@ export function SearchPanel({
           className="h-11 pl-10 text-base"
           autoFocus
         />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={folderFilter}
+          onChange={(e) => setFolderFilter(e.target.value)}
+          aria-label={tr("gaia.search.filterFolder")}
+          className="h-9 rounded-md border bg-card px-2 text-xs"
+        >
+          <option value="">{tr("gaia.files.allFolders")}</option>
+          {folders.map((f) => (
+            <option key={f.id} value={f.name}>
+              {f.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={tagFilter}
+          onChange={(e) => setTagFilter(e.target.value)}
+          aria-label={tr("gaia.search.filterTag")}
+          className="h-9 rounded-md border bg-card px-2 text-xs"
+        >
+          <option value="">{tr("gaia.search.allTags")}</option>
+          {tags.map((tag) => (
+            <option key={tag.id} value={tag.name}>
+              {tag.name}
+            </option>
+          ))}
+        </select>
+        <label className="flex h-9 items-center gap-1.5 rounded-md border bg-card px-2 text-xs">
+          <input
+            type="checkbox"
+            checked={favoriteOnly}
+            onChange={(e) => setFavoriteOnly(e.target.checked)}
+            className="size-3.5 accent-brand-coral"
+          />
+          {tr("gaia.search.favoritesOnly")}
+        </label>
+        <label className="flex h-9 items-center gap-1.5 rounded-md border bg-card px-2 text-xs text-muted-foreground">
+          {tr("gaia.search.after")}
+          <input
+            type="date"
+            value={afterDate}
+            onChange={(e) => setAfterDate(e.target.value)}
+            aria-label={tr("gaia.search.after")}
+            className="bg-transparent text-xs text-foreground outline-none"
+          />
+        </label>
+        <label className="flex h-9 items-center gap-1.5 rounded-md border bg-card px-2 text-xs text-muted-foreground">
+          {tr("gaia.search.before")}
+          <input
+            type="date"
+            value={beforeDate}
+            onChange={(e) => setBeforeDate(e.target.value)}
+            aria-label={tr("gaia.search.before")}
+            className="bg-transparent text-xs text-foreground outline-none"
+          />
+        </label>
+        <p className="w-full text-[11px] text-muted-foreground">{tr("gaia.search.operatorsHint")}</p>
       </div>
 
       {!searching ? (
@@ -133,11 +218,11 @@ export function SearchPanel({
                         <span className="block truncate text-sm font-medium">
                           <HighlightedText
                             text={note.title === "" ? tr("gaia.shared.untitledNote") : note.title}
-                            query={debouncedQ}
+                            query={highlightQuery}
                           />
                         </span>
                         <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                          <HighlightedText text={note.snippet} query={debouncedQ} />
+                          <HighlightedText text={note.snippet} query={highlightQuery} />
                         </span>
                         <span className="mt-1 block text-[11px] text-muted-foreground">
                           {note.folderName ? `${note.folderName} · ` : ""}
@@ -186,7 +271,7 @@ export function SearchPanel({
                       <FileKindIcon kind={f.kind} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">
-                          <HighlightedText text={f.name} query={debouncedQ} />
+                          <HighlightedText text={f.name} query={highlightQuery} />
                         </span>
                         <span className="block text-xs text-muted-foreground">
                           {formatFileSize(f.size)}
