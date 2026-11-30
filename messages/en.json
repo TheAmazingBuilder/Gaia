@@ -582,7 +582,8 @@
       "copyTitle": "Copy as synced block to note",
       "body": "Pick the destination note. The block is appended at the end.",
       "movedToast": "Block moved",
-      "copiedToast": "Synced block copied"
+      "copiedToast": "Synced block copied",
+      "dropHint": "Drop the block on a note to move it there"
     },
     "knowledge": {
       "explorerTitle": "Relations explorer",

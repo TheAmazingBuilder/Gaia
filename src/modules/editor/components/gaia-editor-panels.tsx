@@ -639,6 +639,65 @@ export function MoveToNoteDialog({
   );
 }
 
+/**
+ * E04 : barre de dépôt inter-notes. Visible pendant un glisser de bloc :
+ * déposer le bloc sur une note le déplace à la fin de cette note.
+ */
+export function NoteDropBar({
+  excludeNoteId,
+  onDropOnNote,
+  t,
+}: {
+  excludeNoteId: string;
+  onDropOnNote: (noteId: string) => void;
+  t: GaiaT;
+}) {
+  const notesQuery = useGaiaNotes({ ...GAIA_DEFAULT_PARAMS, pageSize: 9 });
+  const notes = (notesQuery.data?.notes ?? [])
+    .filter((n) => n.id !== excludeNoteId)
+    .slice(0, 8);
+  const [overId, setOverId] = React.useState<string | null>(null);
+
+  if (notes.length === 0) return null;
+
+  return (
+    <div
+      data-testid="gaia-note-drop-bar"
+      className="sticky top-2 z-20 mb-3 rounded-xl border border-dashed border-brand-cyan/60 bg-card/95 p-3 shadow-sm backdrop-blur"
+    >
+      <p className="text-xs font-medium text-muted-foreground">{t("gaia.moveToNote.dropHint")}</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {notes.map((n) => (
+          <span
+            key={n.id}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "move";
+              setOverId(n.id);
+            }}
+            onDragLeave={() => setOverId((prev) => (prev === n.id ? null : prev))}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOverId(null);
+              onDropOnNote(n.id);
+            }}
+            className={`flex max-w-44 items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs ${
+              overId === n.id
+                ? "border-brand-cyan bg-brand-cyan/15 font-medium"
+                : "bg-card text-muted-foreground"
+            }`}
+          >
+            <span aria-hidden="true">{n.icon ?? "📄"}</span>
+            <span className="truncate">
+              {n.title === "" ? t("gaia.shared.untitledNote") : n.title}
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Commandes slash personnalisées (E03) ─────────────────────────────────────
 
 const CUSTOM_SLASH_KEY = "gaia-custom-slash-commands";

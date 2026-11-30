@@ -84,6 +84,7 @@ import {
   FormatToolbar,
   loadCustomSlashCommands,
   MoveToNoteDialog,
+  NoteDropBar,
   MultiSelectBar,
   OutlinePanel,
   saveCustomSlashCommands,
@@ -971,13 +972,12 @@ export function GaiaEditor({
   );
 
   // ── Module 1 : déplacement / copie vers une note (E04/E08) ─────────────
-  const executeMoveDialog = React.useCallback(
-    async (targetNoteId: string) => {
+  const moveBlocksToNote = React.useCallback(
+    async (targetNoteId: string, blockIds: string[], mode: "move" | "copySynced") => {
       const d = draftRef.current;
-      if (!d || moveDialog.blockIds.length === 0) return;
-      const mode = moveDialog.mode;
+      if (!d || blockIds.length === 0) return;
       const flat = flattenBlocks(d.blocks);
-      const moving = moveDialog.blockIds
+      const moving = blockIds
         .map((id) => flat.find((b) => b.id === id))
         .filter((b): b is GaiaBlock => !!b);
       if (moving.length === 0) return;
@@ -1007,11 +1007,17 @@ export function GaiaEditor({
         });
       } catch (err) {
         toast({ variant: "destructive", title: gaiaErrorMessage(err) });
-      } finally {
-        setMoveDialog({ open: false, mode: "move", blockIds: [] });
       }
     },
-    [moveDialog, queryClient, toast, t],
+    [queryClient, toast, t],
+  );
+
+  const executeMoveDialog = React.useCallback(
+    async (targetNoteId: string) => {
+      await moveBlocksToNote(targetNoteId, moveDialog.blockIds, moveDialog.mode);
+      setMoveDialog({ open: false, mode: "move", blockIds: [] });
+    },
+    [moveBlocksToNote, moveDialog],
   );
 
   // ── Module 1 : sélection multiple (E20) ────────────────────────────────
@@ -1334,6 +1340,17 @@ export function GaiaEditor({
           />
         ) : null}
         <div className="min-w-0 flex-1">
+      {dragState.dragId ? (
+        <NoteDropBar
+          excludeNoteId={noteId}
+          onDropOnNote={(targetNoteId) => {
+            const dragId = dragState.dragId;
+            setDragState({ dragId: null, overId: null, overListId: null, position: null });
+            if (dragId) void moveBlocksToNote(targetNoteId, [dragId], "move");
+          }}
+          t={tr}
+        />
+      ) : null}
       <div className="overflow-hidden rounded-xl border bg-card">
         <CoverBar
           coverStored={draft.cover}
