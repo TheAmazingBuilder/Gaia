@@ -46,6 +46,12 @@ export function SecurityPanel() {
 
   const sessions = sessionsQuery.data?.sessions ?? [];
   const logs = auditQuery.data?.logs ?? [];
+  // SEC14 : signalement des tentatives suspectes (échecs de connexion récents).
+  const recentFailedLogins = logs.filter(
+    (log) =>
+      log.action === "auth.login_failed" &&
+      Date.now() - new Date(log.createdAt).getTime() < 24 * 60 * 60 * 1000,
+  ).length;
   const deleteAccount = useDeleteGaiaAccount();
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [deletePassword, setDeletePassword] = React.useState("");
@@ -62,6 +68,12 @@ export function SecurityPanel() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6">
+      {recentFailedLogins >= 3 ? (
+        <p className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm">
+          {tr("gaia.security.failedLoginsWarning")} ({recentFailedLogins})
+        </p>
+      ) : null}
+
       <section>
         <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
           <MonitorSmartphone className="h-4 w-4" /> {tr("gaia.security.sessionsTitle")}

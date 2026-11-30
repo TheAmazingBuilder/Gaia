@@ -989,7 +989,8 @@
       "totpConfirm": "Confirm and enable",
       "totpDisable": "Disable",
       "totpError": "Something went wrong. Check the code or password and try again.",
-      "recoveryTitle": "Recovery codes — save them now, they won't be shown again:"
+      "recoveryTitle": "Recovery codes — save them now, they won't be shown again:",
+      "failedLoginsWarning": "Several failed sign-in attempts in the last 24 hours. If this wasn't you, revoke other sessions and enable two-factor authentication."
     }
   },
   "common": {

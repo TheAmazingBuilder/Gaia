@@ -489,3 +489,13 @@ CREATE POLICY gaia_bookmarks_deny_direct_client_access ON gaia_bookmarks
   FOR ALL
   USING (false)
   WITH CHECK (false);
+
+-- Table de propagation des blocs synchronisés (LOT C3) : oubliée lors de
+-- l'audit Module 9 (22/23 tables couvertes) — ajoutée ici.
+ALTER TABLE gaia_sync_propagation_pending ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gaia_sync_propagation_pending_deny_direct_client_access ON gaia_sync_propagation_pending;
+CREATE POLICY gaia_sync_propagation_pending_deny_direct_client_access ON gaia_sync_propagation_pending
+  AS RESTRICTIVE
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
