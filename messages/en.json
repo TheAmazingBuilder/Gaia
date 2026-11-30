@@ -203,7 +203,19 @@
       "dailyGoal": "Daily goal",
       "dailyGoalPlaceholder": "e.g. 300",
       "today": "today",
-      "todayHint": "Words in notes created or edited today."
+      "todayHint": "Words in notes created or edited today.",
+      "newPlaceholder": "New goal…",
+      "target": "Target",
+      "unit": "Unit",
+      "deadline": "Deadline",
+      "add": "Add goal",
+      "empty": "No goals yet.",
+      "decrease": "Decrease progress",
+      "increase": "Increase progress",
+      "delete": "Delete goal",
+      "loading": "Loading goals…",
+      "markDone": "Mark as done",
+      "reopen": "Reopen"
     },
     "bookmarks": {
       "url": "URL",
