@@ -55,6 +55,12 @@ model User {
   gaiaCollections SmartCollection[]
   gaiaCanvases    KnowledgeCanvas[]
   gaiaInbox       InboxItem[]
+  // Module 6 — Productivity & Personal Workspace.
+  gaiaTasks      GaiaTask[]
+  gaiaHabits     Habit[]
+  gaiaHabitChecks HabitCheck[]
+  gaiaGoals      Goal[]
+  gaiaBookmarks  Bookmark[]
   // Module 3 — File & Document Management.
   gaiaFiles           GaiaFile[]
   gaiaFileAnnotations FileAnnotation[]
@@ -421,6 +427,105 @@ model NoteVersion {
   @@index([userId, noteId])
   @@index([noteId, savedAt])
   @@map("gaia_versions")
+}
+
+/// Module 6 — tâche indépendante des checklists de l'éditeur (P01–P03, P07).
+model GaiaTask {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  title       String
+  description String    @default("")
+  /// todo | doing | done
+  status      String    @default("todo")
+  /// low | medium | high
+  priority    String    @default("medium")
+  dueAt       DateTime? @map("due_at")
+  /// none | daily | weekly | monthly
+  recurrence  String    @default("none")
+  noteId      String?   @map("note_id")
+  position    Int       @default(0)
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([userId, dueAt])
+  @@map("gaia_tasks")
+}
+
+/// Module 6 — habitude suivie (P08).
+model Habit {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String
+  icon      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checks HabitCheck[]
+
+  @@index([userId])
+  @@map("gaia_habits")
+}
+
+/// Module 6 — check-in quotidien d'une habitude (P08).
+model HabitCheck {
+  id      String @id @default(cuid())
+  userId  String @map("user_id")
+  habitId String @map("habit_id")
+  /// Jour local au format YYYY-MM-DD.
+  date    String
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+  @@map("gaia_habit_checks")
+}
+
+/// Module 6 — objectif personnel (P11).
+model Goal {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  title       String
+  description String    @default("")
+  /// Cible numérique optionnelle (ex. 100) et progression courante.
+  target      Float?
+  progress    Float     @default(0)
+  unit        String    @default("")
+  deadline    DateTime?
+  /// active | done
+  status      String    @default("active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("gaia_goals")
+}
+
+/// Module 6 — signet / lecture sauvegardée (P12/P13).
+model Bookmark {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  url         String
+  title       String    @default("")
+  description String    @default("")
+  /// bookmark | reading
+  kind        String    @default("bookmark")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+  @@map("gaia_bookmarks")
 }
 
 /// Shared PostgreSQL-backed fixed-window rate limits for all app instances.

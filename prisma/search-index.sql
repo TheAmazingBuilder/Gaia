@@ -13,3 +13,11 @@ CREATE INDEX IF NOT EXISTS gaia_notes_title_trgm_idx
 
 CREATE INDEX IF NOT EXISTS gaia_notes_blocks_trgm_idx
   ON gaia_notes USING gin (blocks gin_trgm_ops);
+
+-- Module 5 (S12) : index fichiers — la recherche fichiers (F12) fait des
+-- contains sur le nom et le texte extrait (OCR).
+CREATE INDEX IF NOT EXISTS gaia_files_name_trgm_idx
+  ON gaia_files USING gin (name gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS gaia_files_ocr_trgm_idx
+  ON gaia_files USING gin (ocr_text gin_trgm_ops);
