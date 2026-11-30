@@ -1539,3 +1539,41 @@ export function useDeleteGaiaAccount() {
       }),
   });
 }
+
+export function useGaiaTotpStatus() {
+  return useQuery({
+    queryKey: ["auth", "totp"],
+    queryFn: () => apiFetch<{ enabled: boolean }>("/api/auth/totp"),
+  });
+}
+
+export function useSetupGaiaTotp() {
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<{ secret: string; otpauthUrl: string }>("/api/auth/totp/setup", { method: "POST" }),
+  });
+}
+
+export function useEnableGaiaTotp() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      apiFetch<{ enabled: boolean; recoveryCodes: string[] }>("/api/auth/totp/enable", {
+        method: "POST",
+        body: JSON.stringify({ code }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "totp"] }),
+  });
+}
+
+export function useDisableGaiaTotp() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (password: string) =>
+      apiFetch<{ disabled: boolean }>("/api/auth/totp/disable", {
+        method: "POST",
+        body: JSON.stringify({ password }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "totp"] }),
+  });
+}

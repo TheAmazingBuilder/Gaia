@@ -20,6 +20,9 @@ export function AuthScreen() {
   const [displayName, setDisplayName] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  // SEC05 : étape 2FA après un mot de passe correct.
+  const [needsTotp, setNeedsTotp] = React.useState(false);
+  const [totpCode, setTotpCode] = React.useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,7 +32,11 @@ export function AuthScreen() {
       if (mode === "login") {
         await apiFetch("/api/auth/login", {
           method: "POST",
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({
+            email,
+            password,
+            ...(needsTotp && totpCode !== "" ? { totpCode } : {}),
+          }),
         });
       } else {
         await apiFetch("/api/auth/signup", {
@@ -43,7 +50,10 @@ export function AuthScreen() {
       }
       router.refresh();
     } catch (err) {
-      if (err instanceof ApiClientError) {
+      if (err instanceof ApiClientError && err.code === "TOTP_REQUIRED") {
+        setNeedsTotp(true);
+        setError("Enter the 6-digit code from your authenticator app (or a recovery code).");
+      } else if (err instanceof ApiClientError) {
         setError(err.message);
       } else {
         setError("An error occurred. Please try again.");

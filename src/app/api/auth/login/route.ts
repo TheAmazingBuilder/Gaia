@@ -6,6 +6,7 @@ import { clientIpFromRequest, rateLimitDetailed } from "@/shared/http/rate-limit
 import { rateLimitedResponse } from "@/shared/http/api";
 import { createSession, toSessionPayload } from "@/shared/auth/session";
 import { recordAudit } from "@/shared/auth/audit";
+import { hashRecoveryCode, verifyTotpCode } from "@/shared/auth/totp";
 
 /** Precomputed hash so a missing account costs the same as a wrong password. */
 const DUMMY_HASH = hashPassword("comparaison-temps-constant");
@@ -56,6 +57,35 @@ export async function POST(req: Request) {
         },
         { status: 401 },
       );
+    }
+
+    // SEC05 : si la 2FA est active, exiger un code TOTP ou de récupération.
+    if (user.totpEnabledAt && user.totpSecret) {
+      const totpCode =
+        typeof body === "object" && body !== null && "totpCode" in body
+          ? String((body as { totpCode?: unknown }).totpCode ?? "")
+          : "";
+      let totpOk = totpCode !== "" && verifyTotpCode(user.totpSecret, totpCode);
+      if (!totpOk && totpCode !== "") {
+        // Code de récupération à usage unique.
+        const stored: string[] = (() => {
+          try { return JSON.parse(user.recoveryCodes ?? "[]") as string[]; } catch { return []; }
+        })();
+        const hash = hashRecoveryCode(totpCode);
+        if (stored.includes(hash)) {
+          totpOk = true;
+          await db.user.update({
+            where: { id: user.id },
+            data: { recoveryCodes: JSON.stringify(stored.filter((h) => h !== hash)) },
+          });
+        }
+      }
+      if (!totpOk) {
+        return NextResponse.json(
+          { error: "TOTP_REQUIRED", message: "Enter your two-factor code." },
+          { status: 401 },
+        );
+      }
     }
 
     await createSession(user.id, { ip: clientIp, userAgent: req.headers.get("user-agent") });

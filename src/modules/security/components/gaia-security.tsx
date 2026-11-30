@@ -6,7 +6,7 @@
  * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
  */
 import * as React from "react";
-import { MonitorSmartphone, ScrollText, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { KeyRound, MonitorSmartphone, ScrollText, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,10 @@ import {
 } from "@/components/ui/dialog";
 import {
   useDeleteGaiaAccount,
+  useDisableGaiaTotp,
+  useEnableGaiaTotp,
+  useGaiaTotpStatus,
+  useSetupGaiaTotp,
   useGaiaAuditLogs,
   useGaiaSessions,
   useRevokeGaiaSession,
@@ -46,6 +50,15 @@ export function SecurityPanel() {
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [deletePassword, setDeletePassword] = React.useState("");
   const [deleteError, setDeleteError] = React.useState<string | null>(null);
+  const totpStatus = useGaiaTotpStatus();
+  const setupTotp = useSetupGaiaTotp();
+  const enableTotp = useEnableGaiaTotp();
+  const disableTotp = useDisableGaiaTotp();
+  const [totpSecret, setTotpSecret] = React.useState<string | null>(null);
+  const [totpCode, setTotpCode] = React.useState("");
+  const [recoveryCodes, setRecoveryCodes] = React.useState<string[] | null>(null);
+  const [disablePassword, setDisablePassword] = React.useState("");
+  const [totpError, setTotpError] = React.useState<string | null>(null);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6">
@@ -127,6 +140,106 @@ export function SecurityPanel() {
           </ul>
         )}
       </section>
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <KeyRound className="h-4 w-4" /> {tr("gaia.security.totpTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.totpHint")}</p>
+        {totpStatus.data?.enabled ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-primary">{tr("gaia.security.totpEnabled")}</p>
+            <div className="flex gap-2">
+              <Input
+                type="password"
+                value={disablePassword}
+                onChange={(event) => setDisablePassword(event.target.value)}
+                placeholder={tr("gaia.security.passwordPlaceholder")}
+                autoComplete="current-password"
+                className="max-w-xs"
+              />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={disableTotp.isPending || disablePassword === ""}
+                onClick={async () => {
+                  setTotpError(null);
+                  try {
+                    await disableTotp.mutateAsync(disablePassword);
+                    setDisablePassword("");
+                  } catch {
+                    setTotpError(tr("gaia.security.totpError"));
+                  }
+                }}
+              >
+                {tr("gaia.security.totpDisable")}
+              </Button>
+            </div>
+          </div>
+        ) : totpSecret ? (
+          <div className="space-y-2">
+            <p className="text-sm">{tr("gaia.security.totpSecretHint")}</p>
+            <code className="block break-all rounded bg-muted px-2 py-1 text-xs">{totpSecret}</code>
+            <div className="flex gap-2">
+              <Input
+                value={totpCode}
+                onChange={(event) => setTotpCode(event.target.value)}
+                placeholder={tr("gaia.security.totpCodePlaceholder")}
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                className="max-w-xs"
+              />
+              <Button
+                size="sm"
+                disabled={enableTotp.isPending || totpCode === ""}
+                onClick={async () => {
+                  setTotpError(null);
+                  try {
+                    const result = await enableTotp.mutateAsync(totpCode);
+                    setRecoveryCodes(result.recoveryCodes);
+                    setTotpSecret(null);
+                    setTotpCode("");
+                  } catch {
+                    setTotpError(tr("gaia.security.totpError"));
+                  }
+                }}
+              >
+                {tr("gaia.security.totpConfirm")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={setupTotp.isPending}
+            onClick={async () => {
+              setTotpError(null);
+              try {
+                const result = await setupTotp.mutateAsync();
+                setTotpSecret(result.secret);
+              } catch {
+                setTotpError(tr("gaia.security.totpError"));
+              }
+            }}
+          >
+            {tr("gaia.security.totpSetup")}
+          </Button>
+        )}
+        {recoveryCodes ? (
+          <div className="mt-3 rounded-lg border p-3">
+            <p className="mb-2 text-sm font-medium">{tr("gaia.security.recoveryTitle")}</p>
+            <ul className="grid grid-cols-2 gap-1 text-sm">
+              {recoveryCodes.map((code) => (
+                <li key={code}>
+                  <code>{code}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {totpError ? <p className="mt-2 text-sm text-destructive">{totpError}</p> : null}
+      </section>
+
       <section className="rounded-lg border border-destructive/40 p-4">
         <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-destructive">
           <TriangleAlert className="h-4 w-4" /> {tr("gaia.security.deleteTitle")}

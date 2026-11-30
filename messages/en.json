@@ -979,7 +979,17 @@
       "deleteConfirm": "Enter your password to confirm. All your data will be permanently deleted.",
       "passwordPlaceholder": "Your password",
       "deleteError": "Incorrect password or deletion failed.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "totpTitle": "Two-factor authentication",
+      "totpHint": "Add a one-time code from an authenticator app (Google Authenticator, 1Password…) at sign-in.",
+      "totpEnabled": "Two-factor authentication is enabled.",
+      "totpSetup": "Set up two-factor authentication",
+      "totpSecretHint": "Add this secret to your authenticator app, then enter the 6-digit code:",
+      "totpCodePlaceholder": "6-digit code",
+      "totpConfirm": "Confirm and enable",
+      "totpDisable": "Disable",
+      "totpError": "Something went wrong. Check the code or password and try again.",
+      "recoveryTitle": "Recovery codes — save them now, they won't be shown again:"
     }
   },
   "common": {
