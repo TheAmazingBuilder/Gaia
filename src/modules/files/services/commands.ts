@@ -1,5 +1,5 @@
-import { GAIA_MAX_FILE_BYTES } from "@/modules/files/domain/files";
-import { fileAnnotationToDTO, fileToDTO } from "@/modules/files/mappers";
+import { GAIA_MAX_FILE_BYTES } from "../domain/files.ts";
+import { fileAnnotationToDTO, fileToDTO } from "../mappers.ts";
 import type { fileAnnotationInputSchema, fileTextInputSchema } from "@/modules/files/schemas";
 import type {
   FileAnnotationDTORecord,

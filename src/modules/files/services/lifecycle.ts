@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { GAIA_MAX_FILE_BYTES } from "@/modules/files/domain/files";
-import { fileToDTO } from "@/modules/files/mappers";
+import { GAIA_MAX_FILE_BYTES } from "../domain/files.ts";
+import { fileToDTO } from "../mappers.ts";
 import type { FileLifecycleDependencies, GaiaFileDTO } from "@/modules/files/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 

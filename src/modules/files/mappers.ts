@@ -1,4 +1,4 @@
-import { fileKindOf } from "@/modules/files/domain/files";
+import { fileKindOf } from "./domain/files.ts";
 import type {
   FileAnnotationDTORecord,
   FileDTORecord,

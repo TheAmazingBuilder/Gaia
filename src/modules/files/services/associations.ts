@@ -1,4 +1,4 @@
-import { fileToDTO } from "@/modules/files/mappers";
+import { fileToDTO } from "../mappers.ts";
 import type { FileAssociationRecord, GaiaFileDTO } from "@/modules/files/types";
 
 type OwnedFileLookup = {
