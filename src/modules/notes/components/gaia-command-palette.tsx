@@ -13,6 +13,7 @@ import {
   CalendarDays,
   CalendarRange,
   FileText,
+  History,
   LayoutDashboard,
   Plus,
   Search,
@@ -33,9 +34,17 @@ import {
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 import { HighlightedText } from "@/modules/notes/components/gaia-search";
+import { loadSearchHistory } from "@/modules/notes/domain/search-history";
 
 type PaletteItem =
-  | { kind: "action"; id: string; label: string; icon: React.ReactNode; run: () => void }
+  | {
+      kind: "action";
+      id: string;
+      label: string;
+      icon: React.ReactNode;
+      run: () => void;
+      keepOpen?: boolean;
+    }
   | { kind: "note"; id: string; title: string; icon: string | null; meta: string };
 
 export function CommandPalette({
@@ -57,6 +66,11 @@ export function CommandPalette({
   const [q, setQ] = React.useState("");
   const [debouncedQ, setDebouncedQ] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [history, setHistory] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    if (open) setHistory(loadSearchHistory());
+  }, [open]);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -131,9 +145,20 @@ export function CommandPalette({
   ];
 
   const query = debouncedQ.trim().toLowerCase();
+  const historyActions: PaletteItem[] =
+    query === ""
+      ? history.slice(0, 5).map((entry) => ({
+          kind: "action" as const,
+          id: `history-${entry}`,
+          label: entry,
+          icon: <History className="size-4" aria-hidden="true" />,
+          run: () => setQ(entry),
+          keepOpen: true,
+        }))
+      : [];
   const visibleActions =
     query === ""
-      ? actions
+      ? [...historyActions, ...actions]
       : actions.filter((a) => a.kind === "action" && a.label.toLowerCase().includes(query));
 
   const noteItems: PaletteItem[] = (
@@ -151,6 +176,11 @@ export function CommandPalette({
   const items: PaletteItem[] = [...visibleActions, ...noteItems];
 
   const runItem = (item: PaletteItem) => {
+    if (item.kind === "action" && item.keepOpen) {
+      item.run();
+      setActiveIndex(0);
+      return;
+    }
     setOpen(false);
     if (item.kind === "action") item.run();
     else onOpenNote(item.id);

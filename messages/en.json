@@ -169,7 +169,15 @@
       "favoritesOnly": "Favorites only",
       "after": "After",
       "before": "Before",
-      "operatorsHint": "Operators: tag:name, folder:\"name\", after:2026-01-01, before:2026-12-31, is:favorite, mastery:mastered"
+      "operatorsHint": "Operators: tag:name, folder:\"name\", after:2026-01-01, before:2026-12-31, is:favorite, mastery:mastered",
+      "recentSearches": "Recent searches",
+      "clearHistory": "Clear",
+      "removeFromHistory": "Remove from history",
+      "saveSearch": "Save this search",
+      "saveSearchTitle": "Save this search",
+      "saveSearchBody": "The search becomes a smart collection that stays up to date on its own.",
+      "saveSearchName": "Collection name",
+      "savedSearch": "Search saved as a collection"
     },
     "notes": {
       "searchPlaceholder": "Search notes, content, tags…",

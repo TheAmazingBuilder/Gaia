@@ -9,22 +9,40 @@
  * renvoient vers l'onglet Files.
  */
 import * as React from "react";
-import { FileText, Loader2, Search } from "lucide-react";
+import { BookmarkPlus, FileText, History, Loader2, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import {
+  gaiaErrorMessage,
   gaiaRelativeTime,
+  useCreateGaiaCollection,
   useGaiaFiles,
   useGaiaFolders,
   useGaiaSearch,
   useGaiaTags,
+  type GaiaCollectionCriteria,
   type GaiaTab,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 import { FileKindIcon } from "@/modules/files/components/gaia-files";
 import { formatFileSize } from "@/modules/files/domain/files";
 import { parseSearchQuery } from "@/modules/notes/domain/search-query";
+import {
+  clearSearchHistory,
+  loadSearchHistory,
+  recordSearch,
+  removeSearchFromHistory,
+} from "@/modules/notes/domain/search-history";
 
 /** Surligne les occurrences de `query` dans `text` (S08). */
 export function HighlightedText({ text, query }: { text: string; query: string }) {
@@ -68,6 +86,15 @@ export function SearchPanel({
   const [favoriteOnly, setFavoriteOnly] = React.useState(false);
   const [afterDate, setAfterDate] = React.useState("");
   const [beforeDate, setBeforeDate] = React.useState("");
+  const [history, setHistory] = React.useState<string[]>([]);
+  const [saveOpen, setSaveOpen] = React.useState(false);
+  const [saveName, setSaveName] = React.useState("");
+  const { toast } = useToast();
+  const createCollection = useCreateGaiaCollection();
+
+  React.useEffect(() => {
+    setHistory(loadSearchHistory());
+  }, []);
 
   React.useEffect(() => {
     const handle = setTimeout(() => {
@@ -76,6 +103,13 @@ export function SearchPanel({
     }, 300);
     return () => clearTimeout(handle);
   }, [q]);
+
+  // Historique (S06) : on enregistre la requête stabilisée.
+  React.useEffect(() => {
+    if (debouncedQ.trim() !== "") {
+      setHistory(recordSearch(debouncedQ));
+    }
+  }, [debouncedQ]);
 
   const foldersQuery = useGaiaFolders();
   const tagsQuery = useGaiaTags();
@@ -178,13 +212,114 @@ export function SearchPanel({
           />
         </label>
         <p className="w-full text-[11px] text-muted-foreground">{tr("gaia.search.operatorsHint")}</p>
+        {searching ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setSaveName(effectiveQuery);
+              setSaveOpen(true);
+            }}
+          >
+            <BookmarkPlus className="size-4" aria-hidden="true" /> {tr("gaia.search.saveSearch")}
+          </Button>
+        ) : null}
       </div>
 
+      <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{tr("gaia.search.saveSearchTitle")}</DialogTitle>
+            <DialogDescription>{tr("gaia.search.saveSearchBody")}</DialogDescription>
+          </DialogHeader>
+          <Input
+            value={saveName}
+            onChange={(e) => setSaveName(e.target.value)}
+            placeholder={tr("gaia.search.saveSearchName")}
+            aria-label={tr("gaia.search.saveSearchName")}
+          />
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setSaveOpen(false)}>
+              {tr("common.cancel")}
+            </Button>
+            <Button
+              type="button"
+              disabled={saveName.trim() === "" || createCollection.isPending}
+              onClick={() => {
+                const parsed = parseSearchQuery(effectiveQuery);
+                const criteria: GaiaCollectionCriteria = {};
+                if (parsed.text) criteria.q = parsed.text;
+                if (parsed.favorite) criteria.favorite = true;
+                if (parsed.mastery) criteria.mastery = parsed.mastery;
+                const tagIds = parsed.tags
+                  .map((name) => tags.find((tag) => tag.name.toLowerCase() === name)?.id)
+                  .filter((id): id is string => Boolean(id));
+                if (tagIds.length > 0) criteria.tagIds = tagIds;
+                const folder = parsed.folders
+                  .map((name) => folders.find((f) => f.name.toLowerCase() === name))
+                  .find(Boolean);
+                if (folder) criteria.folderId = folder.id;
+                void createCollection
+                  .mutateAsync({ name: saveName.trim(), criteria })
+                  .then(
+                    () => {
+                      setSaveOpen(false);
+                      toast({ title: tr("gaia.search.savedSearch") });
+                    },
+                    (err: unknown) =>
+                      toast({ variant: "destructive", title: gaiaErrorMessage(err) }),
+                  );
+              }}
+            >
+              {tr("gaia.files.save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {!searching ? (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
-          <Search className="size-8 text-muted-foreground" aria-hidden="true" />
-          <p className="text-sm font-medium">{tr("gaia.search.emptyTitle")}</p>
-          <p className="max-w-sm text-xs text-muted-foreground">{tr("gaia.search.emptyBody")}</p>
+        <div className="space-y-4">
+          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
+            <Search className="size-8 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm font-medium">{tr("gaia.search.emptyTitle")}</p>
+            <p className="max-w-sm text-xs text-muted-foreground">{tr("gaia.search.emptyBody")}</p>
+          </div>
+          {history.length > 0 ? (
+            <section className="rounded-xl border bg-card p-4">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <History className="size-4 text-brand-cyan-deep dark:text-brand-cyan" aria-hidden="true" />
+                {tr("gaia.search.recentSearches")}
+                <button
+                  type="button"
+                  onClick={() => setHistory(clearSearchHistory())}
+                  className="ml-auto text-xs font-normal text-muted-foreground hover:text-foreground"
+                >
+                  {tr("gaia.search.clearHistory")}
+                </button>
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {history.map((entry) => (
+                  <span
+                    key={entry}
+                    className="inline-flex items-center gap-1 rounded-full border bg-muted/50 py-1 pl-3 pr-1.5 text-xs"
+                  >
+                    <button type="button" onClick={() => setQ(entry)} className="max-w-56 truncate">
+                      {entry}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={tr("gaia.search.removeFromHistory")}
+                      onClick={() => setHistory(removeSearchFromHistory(entry))}
+                      className="rounded-full p-0.5 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
       ) : searchQuery.isLoading ? (
         <p className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
