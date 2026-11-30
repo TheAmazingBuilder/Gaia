@@ -30,7 +30,7 @@
     "xlsx": "^0.18.5",
     "zod": "^4.0.2"
   },
-  "description": "Ga\u00efa \u2014 personal knowledge workspace (notes, ideas, research and documentation), extracted from Promethe's Ga\u00efa module.",
+  "description": "Gaïa — personal knowledge workspace (notes, ideas, research and documentation), extracted from Promethe's Gaïa module.",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.65.1",
@@ -41,6 +41,7 @@
     "@types/turndown": "^5.0.6",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "prisma": "^6.11.1",
     "server-only": "^0.0.1",
     "tailwindcss": "^4",

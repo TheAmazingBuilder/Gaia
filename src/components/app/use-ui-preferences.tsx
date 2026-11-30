@@ -37,6 +37,22 @@ function applyToDocument(prefs: UiPreferences): void {
   const preset = ACCENT_PRESETS[prefs.accent];
   root.style.setProperty("--primary", preset.primary);
   root.style.setProperty("--ring", preset.primary);
+  // UX09 : hooks d'accessibilité de globals.css.
+  const a11y = prefs.a11y;
+  if (a11y.focusRing === "enhanced") root.setAttribute("data-focus-ring", "enhanced");
+  else root.removeAttribute("data-focus-ring");
+  if (a11y.touchTargets === "large") root.setAttribute("data-touch", "large");
+  else root.removeAttribute("data-touch");
+  if (a11y.font !== "default") root.setAttribute("data-font", a11y.font);
+  else root.removeAttribute("data-font");
+  if (a11y.lineHeight === "relaxed") root.style.setProperty("--a11y-line-height", "1.8");
+  else root.style.removeProperty("--a11y-line-height");
+  if (a11y.letterSpacing === "wide") root.style.setProperty("--a11y-letter-spacing", "0.04em");
+  else root.style.removeProperty("--a11y-letter-spacing");
+  if (a11y.underlineLinks) root.setAttribute("data-underline-links", "1");
+  else root.removeAttribute("data-underline-links");
+  if (a11y.tabularNums) root.setAttribute("data-tabular-nums", "1");
+  else root.removeAttribute("data-tabular-nums");
 }
 
 interface UiPreferencesContextValue {

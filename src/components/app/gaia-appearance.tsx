@@ -1,14 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Monitor, Moon, Palette, Sun } from "lucide-react";
+import { Accessibility, ArrowDown, ArrowUp, Download, Monitor, Moon, Palette, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useUiPreferences } from "@/components/app/use-ui-preferences";
+import { useInstallPrompt } from "@/components/app/pwa-registrar";
 import {
   ACCENT_PRESETS,
+  OVERVIEW_WIDGETS,
   UI_ACCENTS,
   UI_PALETTES,
+  resolveOverviewWidgets,
   type UiAccent,
   type UiDensity,
   type UiPalette,
@@ -44,6 +47,7 @@ const TAB_IDS = [
 export function AppearancePanel() {
   const t = useTranslations();
   const { preferences, update } = useUiPreferences();
+  const { canInstall, install } = useInstallPrompt();
 
   return (
     <section className="mx-auto w-full max-w-3xl space-y-6 px-1 py-2">
@@ -52,6 +56,25 @@ export function AppearancePanel() {
           <Palette className="h-4 w-4" aria-hidden="true" /> {t("gaia.appearance.title")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("gaia.appearance.hint")}</p>
+      </div>
+
+      {canInstall ? (
+        <Button type="button" variant="outline" onClick={() => void install()}>
+          <Download className="size-4" aria-hidden="true" /> {t("gaia.appearance.installApp")}
+        </Button>
+      ) : null}
+
+      <div className="space-y-2">
+        <p className="text-sm font-medium">{t("gaia.appearance.languageLabel")}</p>
+        <select
+          className="h-9 rounded-md border bg-background px-2 text-sm"
+          value={preferences.language}
+          onChange={(e) => update({ language: e.target.value as "en" | "fr" })}
+          aria-label={t("gaia.appearance.languageLabel")}
+        >
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
       </div>
 
       <div className="space-y-2">
@@ -144,6 +167,51 @@ export function AppearancePanel() {
       </div>
 
       <div className="space-y-2">
+        <p className="text-sm font-medium">{t("gaia.appearance.widgetsLabel")}</p>
+        <p className="text-xs text-muted-foreground">{t("gaia.appearance.widgetsHint")}</p>
+        <ul className="space-y-1">
+          {OVERVIEW_WIDGETS.map((widget) => {
+            const order = resolveOverviewWidgets(preferences.overviewWidgets);
+            const index = order.indexOf(widget);
+            const visible = index !== -1;
+            const move = (delta: number) => {
+              const next = [...order];
+              const target = index + delta;
+              if (target < 0 || target >= next.length) return;
+              [next[index], next[target]] = [next[target], next[index]];
+              update({ overviewWidgets: next });
+            };
+            return (
+              <li key={widget} className="flex items-center justify-between gap-2 rounded-md border px-2 py-1.5">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={visible}
+                    onChange={(e) =>
+                      update({
+                        overviewWidgets: e.target.checked
+                          ? [...order, widget]
+                          : order.filter((w) => w !== widget),
+                      })
+                    }
+                  />
+                  {t(`gaia.appearance.widget.${widget}`)}
+                </label>
+                <span className="flex gap-1">
+                  <Button type="button" variant="ghost" size="sm" disabled={!visible || index === 0} onClick={() => move(-1)} aria-label={t("gaia.appearance.moveUp")}>
+                    <ArrowUp className="size-3.5" aria-hidden="true" />
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" disabled={!visible || index === order.length - 1} onClick={() => move(1)} aria-label={t("gaia.appearance.moveDown")}>
+                    <ArrowDown className="size-3.5" aria-hidden="true" />
+                  </Button>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="space-y-2">
         <p className="text-sm font-medium">{t("gaia.appearance.visibleTabsLabel")}</p>
         <p className="text-xs text-muted-foreground">{t("gaia.appearance.visibleTabsHint")}</p>
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
@@ -163,6 +231,57 @@ export function AppearancePanel() {
                   }
                 />
                 {t(`gaia.view.tabs.${tab}`)}
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-3 border-t pt-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Accessibility className="h-4 w-4" aria-hidden="true" /> {t("gaia.appearance.a11yTitle")}
+        </h3>
+        <div className="space-y-2">
+          <p className="text-sm font-medium">{t("gaia.appearance.a11yFont")}</p>
+          <select
+            className="h-9 rounded-md border bg-background px-2 text-sm"
+            value={preferences.a11y.font}
+            onChange={(e) => update({ a11y: { ...preferences.a11y, font: e.target.value as typeof preferences.a11y.font } })}
+            aria-label={t("gaia.appearance.a11yFont")}
+          >
+            <option value="default">{t("gaia.appearance.a11yFontDefault")}</option>
+            <option value="dyslexia-friendly">{t("gaia.appearance.a11yFontDyslexia")}</option>
+            <option value="mono-numbers">{t("gaia.appearance.a11yFontMono")}</option>
+          </select>
+        </div>
+        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+          {(
+            [
+              ["focusRing", "enhanced", t("gaia.appearance.a11yFocusRing")],
+              ["touchTargets", "large", t("gaia.appearance.a11yTouch")],
+              ["lineHeight", "relaxed", t("gaia.appearance.a11yLineHeight")],
+              ["letterSpacing", "wide", t("gaia.appearance.a11yLetterSpacing")],
+              ["underlineLinks", true, t("gaia.appearance.a11yUnderline")],
+              ["tabularNums", true, t("gaia.appearance.a11yTabular")],
+            ] as const
+          ).map(([key, onValue, label]) => {
+            const current = preferences.a11y[key];
+            const checked = typeof onValue === "boolean" ? current === true : current === onValue;
+            return (
+              <label key={key} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={(e) =>
+                    update({
+                      a11y: {
+                        ...preferences.a11y,
+                        [key]: typeof onValue === "boolean" ? e.target.checked : e.target.checked ? onValue : "default",
+                      },
+                    })
+                  }
+                />
+                {label}
               </label>
             );
           })}

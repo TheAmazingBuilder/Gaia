@@ -30,6 +30,7 @@ import {
   useUpdateGaiaTask,
   type GaiaTask,
   type GaiaT,
+  GaiaEmptyState,
 } from "@/modules/editor/components/gaia-shared";
 
 const STATUSES = ["todo", "doing", "done"] as const;
@@ -255,9 +256,11 @@ export function TasksPanel() {
       {tasksQuery.isLoading ? (
         <p className="py-8 text-sm text-muted-foreground">{tr("gaia.tasks.loading")}</p>
       ) : tasks.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {tr("gaia.tasks.empty")}
-        </p>
+        <GaiaEmptyState
+          icon={<ListTodo className="size-8" aria-hidden="true" />}
+          title={tr("gaia.tasks.emptyTitle")}
+          body={tr("gaia.tasks.emptyBody")}
+        />
       ) : view === "list" ? (
         <div className="space-y-4">
           {STATUSES.map((status) => {

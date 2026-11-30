@@ -8,6 +8,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
+import { OfflineQueuedError, enqueueNoteUpdate, isNetworkError } from "@/lib/offline-sync";
 import type {
   MasteryLevel,
   ReviewQuality,
@@ -346,17 +347,28 @@ export function useCreateGaiaNote() {
 export function useUpdateGaiaNote() {
   const invalidate = useGaiaInvalidate();
   return useMutation({
-    mutationFn: ({ noteId, patch }: { noteId: string; patch: GaiaNoteUpdateInput }) =>
-      apiFetch<{
-        note: GaiaNote;
-        folderName: string | null;
-        tagNames: string[];
-        syncPropagationPendingNoteIds?: string[];
-        syncPropagationFailed?: boolean;
-      }>(
-        `${GAIA_BASE}/notes/${noteId}`,
-        { method: "PATCH", body: JSON.stringify(patch) },
-      ),
+    mutationFn: async ({ noteId, patch }: { noteId: string; patch: GaiaNoteUpdateInput }) => {
+      // UX03 : hors ligne → file locale, rejeu à la reconnexion.
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        await enqueueNoteUpdate(noteId, patch as unknown as Record<string, unknown>);
+        throw new OfflineQueuedError();
+      }
+      try {
+        return await apiFetch<{
+          note: GaiaNote;
+          folderName: string | null;
+          tagNames: string[];
+          syncPropagationPendingNoteIds?: string[];
+          syncPropagationFailed?: boolean;
+        }>(`${GAIA_BASE}/notes/${noteId}`, { method: "PATCH", body: JSON.stringify(patch) });
+      } catch (error) {
+        if (isNetworkError(error) && !(error instanceof ApiClientError)) {
+          await enqueueNoteUpdate(noteId, patch as unknown as Record<string, unknown>);
+          throw new OfflineQueuedError();
+        }
+        throw error;
+      }
+    },
     onSuccess: () => invalidate(),
   });
 }
@@ -2090,5 +2102,25 @@ export function useShareGaiaCollection() {
         method: "POST",
         body: JSON.stringify({ email }),
       }),
+  });
+}
+
+// ── Module 10 — UX12 : statistiques d'utilisation ──────────────────────────
+
+export interface GaiaUsageStatsInfo {
+  heatmap: Array<{ date: string; created: number; edited: number }>;
+  writingStreak: number;
+  activeDays30: number;
+  thisWeek: { created: number; edited: number };
+  lastWeek: { created: number; edited: number };
+  wordsToday: number;
+  dailyWordGoal: number;
+  totals: { notes: number; files: number; tasksDoneThisWeek: number };
+}
+
+export function useGaiaUsageStats() {
+  return useQuery({
+    queryKey: ["gaia", "usage", "stats"],
+    queryFn: () => apiFetch<GaiaUsageStatsInfo>(`${GAIA_BASE}/usage/stats`),
   });
 }

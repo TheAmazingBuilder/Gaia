@@ -1,6 +1,7 @@
 "use client";
 
 import { useGlobalShortcut } from "@/components/app/use-shortcuts";
+import { markPaletteUsed } from "@/components/app/gaia-onboarding";
 
 /**
  * Gaïa — palette de commandes (Module 5, S02) + quick switcher (S11).
@@ -71,7 +72,10 @@ export function CommandPalette({
   const [history, setHistory] = React.useState<string[]>([]);
 
   React.useEffect(() => {
-    if (open) setHistory(loadSearchHistory());
+    if (open) {
+      setHistory(loadSearchHistory());
+      markPaletteUsed();
+    }
   }, [open]);
 
   useGlobalShortcut("mod+k", () => setOpen((prev) => !prev));

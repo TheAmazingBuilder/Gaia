@@ -62,7 +62,10 @@
       "tagline": "Learn → think → write → document → research → connect → apply. Your personal trading knowledge workspace: notes, ideas, research and documentation, connected to your trades and strategies.",
       "focusHint": "Focus mode: navigation is hidden while you write. Use the minimize button to come back.",
       "lastEdited": "last edited",
-      "favoritesEmptyTitle": "No favorite notes yet."
+      "favoritesEmptyTitle": "No favorite notes yet.",
+      "mobileNavLabel": "Main navigation",
+      "moreTabs": "More",
+      "allTabs": "All sections"
     },
     "overview": {
       "statNotes": "Notes",
@@ -186,7 +189,9 @@
         "daily": "Daily",
         "weekly": "Weekly",
         "monthly": "Monthly"
-      }
+      },
+      "emptyTitle": "No tasks yet",
+      "emptyBody": "Tasks are things to do — separate from your notes. Add your first one above, give it a due date, and it will show up here, in the planner and in the calendar."
     },
     "habits": {
       "newPlaceholder": "New habit…",
@@ -195,7 +200,9 @@
       "loading": "Loading habits…",
       "empty": "No habits yet. Add your first one above.",
       "streak": "{current}-day streak · best {best}",
-      "delete": "Delete habit"
+      "delete": "Delete habit",
+      "emptyTitle": "No habits yet",
+      "emptyBody": "Habits are small daily actions you want to repeat. Create one above, then check it off each day to build your streak."
     },
     "goals": {
       "noteGoal": "Goal for this note",
@@ -215,7 +222,9 @@
       "delete": "Delete goal",
       "loading": "Loading goals…",
       "markDone": "Mark as done",
-      "reopen": "Reopen"
+      "reopen": "Reopen",
+      "emptyTitle": "No goals yet",
+      "emptyBody": "Goals track a target over time — pages read, words written, anything countable. Add one above with a target and unit, then log progress as you go."
     },
     "bookmarks": {
       "url": "URL",
@@ -232,7 +241,9 @@
       "read": "read",
       "markRead": "Mark read",
       "markUnread": "Mark unread",
-      "delete": "Delete link"
+      "delete": "Delete link",
+      "emptyTitle": "No saved links yet",
+      "emptyBody": "Save articles and pages to read later. Paste a URL above, or use the web clipper in Settings to turn a page into a note."
     },
     "planner": {
       "today": "Today",
@@ -763,7 +774,11 @@
       "monthStats": "{created} created · {edited} edited · {relations} relations",
       "timelineCreated": "Created",
       "timelineEdited": "Edited",
-      "timelineRelations": "Relations"
+      "timelineRelations": "Relations",
+      "explorerEmptyTitle": "Explore your knowledge graph",
+      "explorerEmptyBody": "Pick a note above to see everything connected to it — links, tags and related ideas.",
+      "timelineEmptyTitle": "Nothing on the timeline yet",
+      "timelineEmptyBody": "Notes you create will appear here over time, so you can watch your knowledge grow."
     },
     "collections": {
       "title": "Smart collections",
@@ -1163,7 +1178,33 @@
       },
       "defaultTabLabel": "Default tab",
       "visibleTabsLabel": "Visible tabs",
-      "visibleTabsHint": "Hidden tabs disappear from the tab bar. Settings always stays visible."
+      "visibleTabsHint": "Hidden tabs disappear from the tab bar. Settings always stays visible.",
+      "widgetsLabel": "Dashboard widgets",
+      "widgetsHint": "Choose which sections appear on the Overview and in which order.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "widget": {
+        "stats": "Statistics",
+        "actions": "Quick actions",
+        "usage": "Your usage",
+        "shared": "Shared with me",
+        "notifications": "Notifications",
+        "activity": "Activity",
+        "recent": "Recent & library"
+      },
+      "a11yTitle": "Accessibility",
+      "a11yFont": "Font",
+      "a11yFontDefault": "Default",
+      "a11yFontDyslexia": "Dyslexia-friendly",
+      "a11yFontMono": "Monospace numbers",
+      "a11yFocusRing": "Enhanced focus ring",
+      "a11yTouch": "Larger touch targets",
+      "a11yLineHeight": "Relaxed line height",
+      "a11yLetterSpacing": "Wide letter spacing",
+      "a11yUnderline": "Underline links",
+      "a11yTabular": "Tabular numbers",
+      "languageLabel": "Language",
+      "installApp": "Install the app"
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
@@ -1185,6 +1226,38 @@
       "lightboxPrev": "Previous image",
       "lightboxNext": "Next image",
       "close": "Close dialog"
+    },
+    "onboarding": {
+      "title": "Getting started",
+      "progress": "{done} of {total} steps done",
+      "dismiss": "Dismiss",
+      "allDone": "All set — you have explored the essentials. Enjoy Gaïa!",
+      "stepNote": "Create your first note",
+      "stepNoteAction": "New note",
+      "stepFolder": "Create a folder to organize notes",
+      "stepFolderAction": "Folders",
+      "stepTask": "Add a task in Productivity",
+      "stepTaskAction": "Tasks",
+      "stepFile": "Upload a file",
+      "stepFileAction": "Files",
+      "stepPalette": "Open the command palette (Ctrl+K)",
+      "stepPaletteAction": "Try it",
+      "stepAppearance": "Make it yours: theme & colors",
+      "stepAppearanceAction": "Settings"
+    },
+    "usage": {
+      "title": "Your usage",
+      "streakDays": "day writing streak",
+      "activeDays": "active days (30d)",
+      "thisWeek": "Notes touched this week:",
+      "vsLastWeek": "vs last week",
+      "wordsToday": "words today",
+      "tasksDone": "tasks done this week",
+      "heatmapLabel": "Activity over the last 182 days"
+    },
+    "offline": {
+      "offline": "You're offline — {count, plural, =0 {changes will sync when you reconnect} other {# change(s) waiting to sync}}",
+      "syncing": "Syncing {count} change(s)…"
     }
   },
   "common": {

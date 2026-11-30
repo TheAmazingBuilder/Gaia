@@ -5,6 +5,8 @@ import { signupSchema, zodFieldErrors } from "@/shared/auth/validators";
 import { clientIpFromRequest, rateLimit } from "@/shared/http/rate-limit";
 import { recordAudit } from "@/shared/auth/audit";
 import { createSession, toSessionPayload } from "@/shared/auth/session";
+import { createNote } from "@/modules/notes/services/notes-write";
+import { newBlockId } from "@/modules/editor/domain/block-ids";
 
 /**
  * POST /api/auth/signup
@@ -71,6 +73,26 @@ export async function POST(req: Request) {
         timezone,
       },
     });
+    // UX14 : note de bienvenue (best-effort, ne bloque jamais l'inscription).
+    try {
+      const block = (type: string, text: string) => ({ id: newBlockId(), type, text });
+      await createNote(user.id, {
+        title: "Welcome to Gaïa",
+        blocks: [
+          block("h1", "Welcome to Gaïa"),
+          block("paragraph", "This is your personal knowledge workspace. Everything here is a note made of blocks — paragraphs, headings, lists, images, code and more. Type / in a note to insert any block type."),
+          block("h2", "The basics"),
+          block("bullet", "Notes live in folders and can carry tags. Link notes together with [[double brackets]] to build your knowledge graph."),
+          block("bullet", "The Memory tab schedules reviews of what you learn, so knowledge sticks."),
+          block("bullet", "Productivity keeps tasks, habits and goals separate from your notes."),
+          block("bullet", "Press Ctrl+K anywhere for the command palette, and ? for all keyboard shortcuts."),
+          block("bullet", "Your data is yours: export everything anytime from Settings, and import Markdown, HTML or ZIP vaults from the Overview."),
+          block("paragraph", "Delete this note whenever you are ready — or keep it as your first reference."),
+        ],
+      });
+    } catch (welcomeError) {
+      console.error("[api/auth/signup] welcome note failed:", welcomeError);
+    }
     await createSession(user.id, { ip: clientIpFromRequest(req), userAgent: req.headers.get("user-agent") });
     await recordAudit(user.id, "auth.signup", undefined, clientIpFromRequest(req));
 

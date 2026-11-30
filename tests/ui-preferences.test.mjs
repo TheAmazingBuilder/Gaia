@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import {
   ACCENT_PRESETS,
   DEFAULT_UI_PREFERENCES,
+  OVERVIEW_WIDGETS,
   mergeUiPreferences,
   parseUiPreferences,
+  resolveOverviewWidgets,
+  parseA11yPreferences,
 } from "../src/shared/ui/ui-preferences-domain.ts";
 
 test("parseUiPreferences: defaults on empty/invalid input", () => {
@@ -41,4 +44,31 @@ test("ACCENT_PRESETS: every accent has a primary value and swatch", () => {
     assert.ok(preset.primary.startsWith("oklch("), name);
     assert.ok(preset.swatch.startsWith("#"), name);
   }
+});
+
+test("resolveOverviewWidgets: empty → default order", () => {
+  assert.deepEqual(resolveOverviewWidgets([]), [...OVERVIEW_WIDGETS]);
+});
+
+test("resolveOverviewWidgets: filters unknown and duplicates, keeps order", () => {
+  assert.deepEqual(resolveOverviewWidgets(["recent", "bogus", "stats", "recent"]), ["recent", "stats"]);
+});
+
+test("parseUiPreferences: overviewWidgets parsed and validated", () => {
+  const prefs = parseUiPreferences({ overviewWidgets: ["usage", 42, "stats"] });
+  assert.deepEqual(prefs.overviewWidgets, ["usage", "stats"]);
+});
+
+test("parseA11yPreferences: defaults and validation", () => {
+  const a = parseA11yPreferences({ focusRing: "enhanced", font: "bogus", underlineLinks: true });
+  assert.equal(a.focusRing, "enhanced");
+  assert.equal(a.font, "default");
+  assert.equal(a.underlineLinks, true);
+  assert.equal(a.tabularNums, false);
+});
+
+test("mergeUiPreferences: a11y deep-merge keeps other a11y fields", () => {
+  const merged = mergeUiPreferences(DEFAULT_UI_PREFERENCES, { a11y: { touchTargets: "large" } });
+  assert.equal(merged.a11y.touchTargets, "large");
+  assert.equal(merged.a11y.focusRing, "default");
 });

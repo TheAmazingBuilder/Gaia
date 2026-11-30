@@ -19,6 +19,7 @@ import {
   useGaiaHabits,
   useSetGaiaHabitCheck,
   type GaiaT,
+  GaiaEmptyState,
 } from "@/modules/editor/components/gaia-shared";
 
 function dateKey(date: Date): string {
@@ -91,9 +92,11 @@ export function HabitsPanel() {
       {habitsQuery.isLoading ? (
         <p className="py-8 text-sm text-muted-foreground">{tr("gaia.habits.loading")}</p>
       ) : habits.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {tr("gaia.habits.empty")}
-        </p>
+        <GaiaEmptyState
+          icon={<Flame className="size-8" aria-hidden="true" />}
+          title={tr("gaia.habits.emptyTitle")}
+          body={tr("gaia.habits.emptyBody")}
+        />
       ) : (
         <div className="space-y-2">
           {habits.map((habit) => (

@@ -1,15 +1,14 @@
 /**
- * Typed message catalog — English only. The EN file defines the shape.
- *
- * Copied verbatim from Promethe src/i18n/dictionaries.ts. In Gaïa,
- * messages/en.json only contains the `gaia` subtree (+ `common.cancel` /
- * `common.retry`, the only two common.* keys the Gaïa components use).
+ * Typed message catalogs. The EN file defines the shape; FR mirrors it
+ * (parité des clés vérifiée par tests/i18n-parity.test.mjs).
  */
 import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
 import type { AppLocale } from "./config";
 
 export type Messages = typeof en;
 
 export const MESSAGES: Record<AppLocale, Messages> = {
   en,
+  fr: fr as Messages,
 };

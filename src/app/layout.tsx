@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Gaïa — Personal knowledge workspace",
+  manifest: "/manifest.webmanifest",
   description:
     "Gaïa — your personal knowledge workspace: notes, ideas, research and documentation, linked to your notes.",
 };
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
   themeColor: "#0A0A12",
 };
 
-/** App locale — English only (same decision as Promethe, 17 Nov 2026). */
+/** App locale — en/fr (Module 10, UX10), applied client-side by I18nProvider. */
 export default function RootLayout({
   children,
 }: Readonly<{

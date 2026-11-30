@@ -22,6 +22,7 @@ import {
   useUpdateGaiaBookmark,
   type GaiaBookmark,
   type GaiaT,
+  GaiaEmptyState,
 } from "@/modules/editor/components/gaia-shared";
 
 function hostOf(url: string): string {
@@ -147,9 +148,11 @@ export function BookmarksPanel() {
       {bookmarksQuery.isLoading ? (
         <p className="py-8 text-sm text-muted-foreground">{tr("gaia.bookmarks.loading")}</p>
       ) : bookmarks.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {tr("gaia.bookmarks.empty")}
-        </p>
+        <GaiaEmptyState
+          icon={<Bookmark className="size-8" aria-hidden="true" />}
+          title={tr("gaia.bookmarks.emptyTitle")}
+          body={tr("gaia.bookmarks.emptyBody")}
+        />
       ) : (
         <div className="space-y-4">
           {reading.length > 0 ? (

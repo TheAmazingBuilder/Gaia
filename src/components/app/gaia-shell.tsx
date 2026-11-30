@@ -9,6 +9,7 @@ import { GaiaView } from "@/components/app/gaia-view";
 import { GaiaBrand } from "@/components/app/gaia-logo";
 import { ThemeToggleButton } from "@/components/app/gaia-appearance";
 import { NotificationsBell } from "@/modules/sharing/components/gaia-notifications-bell";
+import { OfflineBanner } from "@/components/app/offline-banner";
 
 /**
  * Minimal shell: a slim top bar (brand + signed-in user + sign out) above
@@ -37,6 +38,12 @@ export function GaiaShell({
 
   return (
     <div className="min-h-dvh">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+      >
+        Skip to content
+      </a>
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
@@ -64,7 +71,8 @@ export function GaiaShell({
           </div>
         </div>
       </header>
-      <main className="px-4 py-4 sm:px-6">
+      <OfflineBanner />
+      <main id="main-content" className="px-4 py-4 pb-24 sm:px-6 sm:pb-4">
         <GaiaView />
       </main>
     </div>

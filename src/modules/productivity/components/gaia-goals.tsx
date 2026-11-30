@@ -20,6 +20,7 @@ import {
   useGaiaGoals,
   useUpdateGaiaGoal,
   type GaiaT,
+  GaiaEmptyState,
 } from "@/modules/editor/components/gaia-shared";
 
 export function GoalsPanel() {
@@ -100,9 +101,11 @@ export function GoalsPanel() {
       {goalsQuery.isLoading ? (
         <p className="py-8 text-sm text-muted-foreground">{tr("gaia.goals.loading")}</p>
       ) : goals.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {tr("gaia.goals.empty")}
-        </p>
+        <GaiaEmptyState
+          icon={<Target className="size-8" aria-hidden="true" />}
+          title={tr("gaia.goals.emptyTitle")}
+          body={tr("gaia.goals.emptyBody")}
+        />
       ) : (
         <div className="grid gap-2 sm:grid-cols-2">
           {goals.map((goal) => {

@@ -64,6 +64,7 @@ import { ProductivityPanel } from "@/modules/productivity/components/gaia-produc
 import { SecurityPanel } from "@/modules/security/components/gaia-security";
 import { AppearancePanel } from "@/components/app/gaia-appearance";
 import { ShortcutsHelpDialog } from "@/components/app/gaia-shortcuts-help";
+import { MobileNav } from "@/components/app/gaia-mobile-nav";
 import { useGlobalShortcut } from "@/components/app/use-shortcuts";
 import { useUiPreferences } from "@/components/app/use-ui-preferences";
 import { GaiaEditor } from "@/modules/editor/components/gaia-editor";
@@ -319,7 +320,7 @@ export function GaiaView() {
         </div>
       ) : (
         <Tabs value={activeTab} onValueChange={setTab}>
-          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1 sm:w-fit">
+          <TabsList className="hidden h-auto w-full justify-start gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1 sm:flex sm:w-fit">
             {TABS.filter((tab) => !uiPrefs.hiddenTabs.includes(tab.id)).map((tab) => (
               <TabsTrigger
                 key={tab.id}
@@ -411,6 +412,12 @@ export function GaiaView() {
           </div>
         </Tabs>
       )}
+
+      <MobileNav
+        activeTab={activeTab}
+        allTabs={TABS.filter((tab) => !uiPrefs.hiddenTabs.includes(tab.id))}
+        onGoTab={(tab) => onGoTab(tab)}
+      />
     </div>
   );
 }

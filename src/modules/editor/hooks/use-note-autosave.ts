@@ -8,6 +8,7 @@
  * expectedUpdatedAt, conflit multi-sessions remonté via onConflict (LOT C2).
  */
 import * as React from "react";
+import { OfflineQueuedError } from "@/lib/offline-sync";
 import type { useTranslations } from "next-intl";
 import { ApiClientError } from "@/lib/api-client";
 import type { useToast } from "@/hooks/use-toast";
@@ -119,7 +120,11 @@ export function useNoteAutosave({
         dirtyRef.current = true;
         saveErrorRef.current = true;
         setStatus("error");
-        if (err instanceof ApiClientError && err.code === "NOTE_EDIT_CONFLICT") {
+        if (err instanceof OfflineQueuedError) {
+          // UX03 : sauvegarde mise en file locale, rejouée à la reconnexion.
+          saveErrorRef.current = false;
+          setStatus("dirty");
+        } else if (err instanceof ApiClientError && err.code === "NOTE_EDIT_CONFLICT") {
           // Conflit multi-sessions (LOT C2) : le brouillon local est conservé,
           // l'utilisateur choisit via le bandeau (recharger ou écraser).
           onConflict();
@@ -139,6 +144,15 @@ export function useNoteAutosave({
       await flushSaveRef.current();
     }
   }, [noteId, toast, updateNote, draftRef, setStatus, setSavedAt, t, onConflict]);
+
+  // UX03 : au retour de la connexion, tenter de sauvegarder le brouillon.
+  React.useEffect(() => {
+    const onOnline = () => {
+      if (dirtyRef.current) void flushSaveRef.current();
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, []);
 
   const flushSaveRef = React.useRef(flushSave);
   React.useEffect(() => {

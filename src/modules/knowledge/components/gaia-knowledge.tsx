@@ -37,6 +37,7 @@ import {
   Waypoints,
   X,
   Share2,
+  History,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -686,9 +687,13 @@ export function KnowledgePanel({
             </p>
           </div>
         ) : (
-          <p className="mt-3 rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-            {t("gaia.knowledge.explorerEmpty")}
-          </p>
+          <div className="mt-3">
+            <GaiaEmptyState
+              icon={<Compass className="size-8" aria-hidden="true" />}
+              title={t("gaia.knowledge.explorerEmptyTitle")}
+              body={t("gaia.knowledge.explorerEmptyBody")}
+            />
+          </div>
         )}
       </section>
 
@@ -808,7 +813,13 @@ export function KnowledgePanel({
         </h2>
         <p className="text-xs text-muted-foreground">{t("gaia.knowledge.timelineHint")}</p>
         {timeline.length === 0 ? (
-          <p className="mt-3 text-xs text-muted-foreground">{t("gaia.knowledge.timelineEmpty")}</p>
+          <div className="mt-3">
+            <GaiaEmptyState
+              icon={<History className="size-8" aria-hidden="true" />}
+              title={t("gaia.knowledge.timelineEmptyTitle")}
+              body={t("gaia.knowledge.timelineEmptyBody")}
+            />
+          </div>
         ) : (
           <>
           <TimelineChart
