@@ -472,8 +472,7 @@ export function GaiaEditor({
 
     const revision = draftRevisionRef.current;
     setStatus("saving");
-    let savePromise!: Promise<void>;
-    savePromise = (async () => {
+    const savePromise: Promise<void> = (async () => {
       try {
         const res = await updateNote.mutateAsync({
           noteId,
@@ -1502,6 +1501,22 @@ export function GaiaEditor({
     }
   };
 
+  // Module 2 (K03/K14) : insère un bloc ref vers la note cible à la fin
+  // de la note (transforme une mention non liée / une suggestion en lien).
+  const insertRefBlock = React.useCallback(
+    (targetNoteId: string) => {
+      const block: GaiaBlock = {
+        id: newBlockId(),
+        type: "ref",
+        text: "",
+        ref: { kind: "NOTE", id: targetNoteId },
+      };
+      applyDraft((d) => ({ ...d, blocks: [...d.blocks, block] }));
+      toast({ title: t("gaia.links.linkInserted") });
+    },
+    [applyDraft, toast, t],
+  );
+
   if (noteQuery.isLoading || !draft) {
     return (
       <div data-testid="gaia-editor-loading" className="w-full space-y-3">
@@ -1557,22 +1572,6 @@ export function GaiaEditor({
     pendingFocusRef.current = { id: block.id, at: "start" };
     applyDraft((d) => ({ ...d, blocks: [...d.blocks, block] }));
   };
-
-  // Module 2 (K03/K14) : insère un bloc ref vers la note cible à la fin
-  // de la note (transforme une mention non liée / une suggestion en lien).
-  const insertRefBlock = React.useCallback(
-    (targetNoteId: string) => {
-      const block: GaiaBlock = {
-        id: newBlockId(),
-        type: "ref",
-        text: "",
-        ref: { kind: "NOTE", id: targetNoteId },
-      };
-      applyDraft((d) => ({ ...d, blocks: [...d.blocks, block] }));
-      toast({ title: t("gaia.links.linkInserted") });
-    },
-    [applyDraft, toast, t],
-  );
 
   return (
     <div
