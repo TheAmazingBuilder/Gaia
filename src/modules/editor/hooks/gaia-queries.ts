@@ -1529,3 +1529,13 @@ export function useGaiaAuditLogs() {
     queryFn: () => apiFetch<{ logs: GaiaAuditEntry[] }>(`${GAIA_BASE}/audit`),
   });
 }
+
+export function useDeleteGaiaAccount() {
+  return useMutation({
+    mutationFn: (password: string) =>
+      apiFetch<{ deleted: boolean }>("/api/auth/account", {
+        method: "DELETE",
+        body: JSON.stringify({ password }),
+      }),
+  });
+}

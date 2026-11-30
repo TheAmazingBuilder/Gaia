@@ -972,7 +972,14 @@
       "auditTitle": "Security activity",
       "auditHint": "Sensitive operations on your account (sign-ins, revocations…).",
       "auditEmpty": "No activity recorded yet.",
-      "loading": "Loading…"
+      "loading": "Loading…",
+      "deleteTitle": "Delete account",
+      "deleteHint": "Permanently delete your account and all your data (notes, files, tasks…). This cannot be undone.",
+      "deleteButton": "Delete my account",
+      "deleteConfirm": "Enter your password to confirm. All your data will be permanently deleted.",
+      "passwordPlaceholder": "Your password",
+      "deleteError": "Incorrect password or deletion failed.",
+      "cancel": "Cancel"
     }
   },
   "common": {

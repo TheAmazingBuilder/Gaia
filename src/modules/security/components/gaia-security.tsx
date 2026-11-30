@@ -5,10 +5,21 @@
  * journal d'audit (SEC09). Les sections 2FA (SEC05) et suppression de
  * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
  */
-import { MonitorSmartphone, ScrollText, ShieldCheck, Trash2 } from "lucide-react";
+import * as React from "react";
+import { MonitorSmartphone, ScrollText, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  useDeleteGaiaAccount,
   useGaiaAuditLogs,
   useGaiaSessions,
   useRevokeGaiaSession,
@@ -31,6 +42,10 @@ export function SecurityPanel() {
 
   const sessions = sessionsQuery.data?.sessions ?? [];
   const logs = auditQuery.data?.logs ?? [];
+  const deleteAccount = useDeleteGaiaAccount();
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [deletePassword, setDeletePassword] = React.useState("");
+  const [deleteError, setDeleteError] = React.useState<string | null>(null);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6">
@@ -112,6 +127,52 @@ export function SecurityPanel() {
           </ul>
         )}
       </section>
+      <section className="rounded-lg border border-destructive/40 p-4">
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-destructive">
+          <TriangleAlert className="h-4 w-4" /> {tr("gaia.security.deleteTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.deleteHint")}</p>
+        <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
+          {tr("gaia.security.deleteButton")}
+        </Button>
+      </section>
+
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{tr("gaia.security.deleteTitle")}</DialogTitle>
+            <DialogDescription>{tr("gaia.security.deleteConfirm")}</DialogDescription>
+          </DialogHeader>
+          <Input
+            type="password"
+            value={deletePassword}
+            onChange={(event) => setDeletePassword(event.target.value)}
+            placeholder={tr("gaia.security.passwordPlaceholder")}
+            autoComplete="current-password"
+          />
+          {deleteError ? <p className="text-sm text-destructive">{deleteError}</p> : null}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteOpen(false)}>
+              {tr("gaia.security.cancel")}
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deleteAccount.isPending || deletePassword === ""}
+              onClick={async () => {
+                setDeleteError(null);
+                try {
+                  await deleteAccount.mutateAsync(deletePassword);
+                  window.location.href = "/";
+                } catch {
+                  setDeleteError(tr("gaia.security.deleteError"));
+                }
+              }}
+            >
+              {tr("gaia.security.deleteButton")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
