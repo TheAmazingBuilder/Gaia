@@ -6,7 +6,7 @@ import {
   descendantIds,
   isDescendantOf,
   matchCollectionCriteria,
-} from "../src/lib/gaia/knowledge.ts";
+} from "../src/modules/knowledge/domain/knowledge.ts";
 
 test("buildTree preserves hierarchy, sorts siblings, and assigns depth", () => {
   const tree = buildTree([
@@ -116,7 +116,7 @@ import {
   tokenize,
   weekStart,
   weeklyNoteTitle,
-} from "../src/lib/gaia/knowledge.ts";
+} from "../src/modules/knowledge/domain/knowledge.ts";
 
 test("tokenize removes accents, stopwords and duplicate terms", () => {
   assert.deepEqual(
