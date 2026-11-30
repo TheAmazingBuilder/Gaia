@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { getFile } from "@/server/gaia/files";
+import { getFile } from "@/modules/files/services/files-api";
 import { rateLimit } from "@/lib/rate-limit";
 import { db } from "@/shared/database/client";
 import { assertStorageQuotaWithinTransaction } from "@/modules/files/repositories/storage-quota";

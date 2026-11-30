@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
-import { saveFileText } from "@/server/gaia/files";
+import { saveFileText } from "@/modules/files/services/files-api";
 
 /** POST /api/gaia/files/[id]/text : enregistrer le texte extrait (PDF / OCR). */
 export async function POST(

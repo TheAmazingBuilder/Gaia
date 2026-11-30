@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { deleteFileAnnotation } from "@/server/gaia/files";
+import { deleteFileAnnotation } from "@/modules/files/services/files-api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** DELETE /api/gaia/files/[id]/annotations/[annotationId]. */

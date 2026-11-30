@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { deleteCanvas, getCanvas, updateCanvas } from "@/server/gaia/canvas";
+import { deleteCanvas, getCanvas, updateCanvas } from "@/modules/knowledge/services/canvas-api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** GET /api/gaia/canvases/[id]. */

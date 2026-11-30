@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { convertInboxItem } from "@/server/gaia/inbox";
+import { convertInboxItem } from "@/modules/knowledge/services/inbox-api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** POST /api/gaia/inbox/[id]/convert : idée → note (201). */

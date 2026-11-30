@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
-import { getVersion } from "@/server/gaia/versions";
+import { getVersion } from "@/modules/notes/services/versions-api";
 
 /** GET /api/gaia/notes/[id]/versions/[versionId] : une version (blocs complets). */
 type Ctx = { params: Promise<{ id: string; versionId: string }> };

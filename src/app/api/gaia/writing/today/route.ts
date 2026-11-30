@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
-import { getTodayWords } from "@/server/gaia/writing";
+import { getTodayWords } from "@/modules/notes/services/writing-api";
 
 /** GET /api/gaia/writing/today : mots écrits aujourd'hui (Module 1, E12). */
 export async function GET() {

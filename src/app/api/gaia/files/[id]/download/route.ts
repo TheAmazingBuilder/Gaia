@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { downloadFile } from "@/server/gaia/files";
+import { downloadFile } from "@/modules/files/services/files-api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** GET /api/gaia/files/[id]/download : binaire en proxy (?download=1 = pièce jointe). */

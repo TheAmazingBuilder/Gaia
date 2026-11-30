@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { deleteCollection, updateCollection } from "@/server/gaia/collections";
+import { deleteCollection, updateCollection } from "@/modules/knowledge/services/collections-api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** PATCH /api/gaia/collections/[id] : nom / icône / critères. */

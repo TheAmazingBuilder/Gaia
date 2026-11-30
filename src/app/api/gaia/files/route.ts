@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { createFileRecord, listFiles } from "@/server/gaia/files";
+import { createFileRecord, listFiles } from "@/modules/files/services/files-api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 import { fileUploadError } from "@/modules/files/domain/files";
 import { fileContentMatchesMime } from "@/modules/files/services/file-validation";

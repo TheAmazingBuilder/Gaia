@@ -20,25 +20,25 @@ import {
   listCollectionNotes as listCollectionNotesAdapter,
   listCollections as listCollectionsAdapter,
   updateCollection as updateCollectionAdapter,
-} from "@/server/gaia/collections";
+} from "@/modules/knowledge/services/collections-api";
 import {
   createCanvas as createCanvasAdapter,
   deleteCanvas as deleteCanvasAdapter,
   getCanvas as getCanvasAdapter,
   listCanvases as listCanvasesAdapter,
   updateCanvas as updateCanvasAdapter,
-} from "@/server/gaia/canvas";
+} from "@/modules/knowledge/services/canvas-api";
 import {
   convertInboxItem as convertInboxItemAdapter,
   createInboxItem as createInboxItemAdapter,
   deleteInboxItem as deleteInboxItemAdapter,
   listInbox as listInboxAdapter,
   toggleInboxItem as toggleInboxItemAdapter,
-} from "@/server/gaia/inbox";
+} from "@/modules/knowledge/services/inbox-api";
 import {
   getOrCreateDailyNote as getOrCreateDailyNoteAdapter,
   getOrCreateWeeklyNote as getOrCreateWeeklyNoteAdapter,
-} from "@/server/gaia/periodic-notes";
+} from "@/modules/notes/services/periodic-notes";
 import type {
   GaiaNoteProperty,
   GaiaNotePropertyType,
@@ -62,7 +62,7 @@ export type {
   GaiaFileVersionDTO,
   GaiaStorageUsageDTO,
   ListFilesParams,
-} from "@/server/gaia/files";
+} from "@/modules/files/services/files-api";
 export {
   listFiles,
   getFile,
@@ -80,7 +80,7 @@ export {
   listNoteFiles,
   listFileNotes,
   getStorageUsage,
-} from "@/server/gaia/files";
+} from "@/modules/files/services/files-api";
 
 import type {
   GaiaNoteRelationDTO,
@@ -110,29 +110,29 @@ import {
   getNoteLinks as getNoteLinksAdapter,
   getOrphanNotes as getOrphanNotesAdapter,
   listNoteRelations as listNoteRelationsAdapter,
-} from "@/server/gaia/knowledge-navigation";
-import { getOverview as getOverviewAdapter } from "@/server/gaia/overview";
+} from "@/modules/knowledge/services/knowledge-navigation";
+import { getOverview as getOverviewAdapter } from "@/modules/knowledge/services/overview-api";
 import {
   purgeNote,
   restoreNote,
   trashNote,
-} from "@/server/gaia/notes-lifecycle";
+} from "@/modules/notes/services/notes-lifecycle";
 import {
   createNote as createNoteAdapter,
   updateNote as updateNoteAdapter,
   duplicateNote as duplicateNoteAdapter,
-} from "@/server/gaia/notes-write";
+} from "@/modules/notes/services/notes-write";
 import {
   createTemplate,
   instantiateTemplate as instantiateTemplateAdapter,
   listTemplates,
-} from "@/server/gaia/templates";
+} from "@/modules/notes/services/templates-api";
 
 import {
   getNote as getNoteAdapter,
   listNotes as listNotesAdapter,
   searchNotes as searchNotesAdapter,
-} from "@/server/gaia/notes-read";
+} from "@/modules/notes/services/notes-read";
 
 import type { GaiaListQuery } from "@/modules/notes/types";
 export type { GaiaListQuery } from "@/modules/notes/types";
@@ -141,12 +141,12 @@ import {
   moveNoteToMastery,
   reviewNote,
   scheduleNote,
-} from "@/server/gaia/notes-review";
+} from "@/modules/notes/services/notes-review";
 import { gaiaBlocksInputSchema, gaiaRefKindSchema } from "@/modules/editor/domain/block-schema";
 import { normalizeBlocks } from "@/modules/editor/domain/block-serialization";
 import type { GaiaRefKind } from "@/modules/editor/domain/block-schema";
-export { listGaiaRefs } from "@/server/gaia/references";
-export type { GaiaRefHit } from "@/server/gaia/references";
+export { listGaiaRefs } from "@/modules/knowledge/services/references";
+export type { GaiaRefHit } from "@/modules/knowledge/services/references";
 
 
 
@@ -229,8 +229,8 @@ export async function updateNote(
 
 /* ── Module 1 — Objectifs d'écriture (E12) ─────────────────────────────── */
 
-export type { GaiaWritingSettings, GaiaTodayWords } from "@/server/gaia/writing";
-export { getWritingSettings, updateWritingSettings, getTodayWords } from "@/server/gaia/writing";
+export type { GaiaWritingSettings, GaiaTodayWords } from "@/modules/notes/services/writing-api";
+export { getWritingSettings, updateWritingSettings, getTodayWords } from "@/modules/notes/services/writing-api";
 
 export { trashNote, restoreNote, purgeNote };
 
@@ -248,7 +248,7 @@ export { reviewNote, moveNoteToMastery, scheduleNote };
 
 /* ── Phase 2 — Knowledge graph ─────────────────────────────────────────── */
 
-export { getMemoryGraph, getMemoryStats, getKnowledgeTimeline } from "@/server/gaia/knowledge-insights";
+export { getMemoryGraph, getMemoryStats, getKnowledgeTimeline } from "@/modules/knowledge/services/knowledge-insights";
 
 /**
  * Memory Score — transparent formula (also documented in the README):
@@ -272,7 +272,7 @@ export { getMemoryGraph, getMemoryStats, getKnowledgeTimeline } from "@/server/g
 
 /* ── Versions ────────────────────────────────────────────────────────── */
 
-export { listVersions, getVersion, restoreVersion } from "@/server/gaia/versions";
+export { listVersions, getVersion, restoreVersion } from "@/modules/notes/services/versions-api";
 
 
 
@@ -287,7 +287,7 @@ export {
   createTag,
   updateTag,
   deleteTag,
-} from "@/server/gaia/taxonomy";
+} from "@/modules/knowledge/services/taxonomy";
 
 /* ── Modèles ─────────────────────────────────────────────────────────── */
 

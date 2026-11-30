@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
-import { getNote } from "@/server/gaia/notes-read";
-import { trashNote } from "@/server/gaia/notes-lifecycle";
-import { updateNote } from "@/server/gaia/notes-write";
+import { getNote } from "@/modules/notes/services/notes-read";
+import { trashNote } from "@/modules/notes/services/notes-lifecycle";
+import { updateNote } from "@/modules/notes/services/notes-write";
 
 /**
  * GET    /api/gaia/notes/[id] : note complète (touche lastViewedAt).

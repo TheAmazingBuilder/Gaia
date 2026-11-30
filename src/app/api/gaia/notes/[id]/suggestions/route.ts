@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
-import { getLinkSuggestions } from "@/server/gaia/knowledge-navigation";
+import { getLinkSuggestions } from "@/modules/knowledge/services/knowledge-navigation";
 
 /** GET /api/gaia/notes/[id]/suggestions : notes à relier (contenu). */
 export async function GET(

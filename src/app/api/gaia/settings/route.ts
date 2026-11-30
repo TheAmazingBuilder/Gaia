@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
-import { getWritingSettings, updateWritingSettings } from "@/server/gaia/writing";
+import { getWritingSettings, updateWritingSettings } from "@/modules/notes/services/writing-api";
 
 /**
  * GET /api/gaia/settings : objectifs d'écriture (Module 1, E12).

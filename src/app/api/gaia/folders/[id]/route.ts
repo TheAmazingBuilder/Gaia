@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { deleteFolder, updateFolder } from "@/server/gaia/taxonomy";
+import { deleteFolder, updateFolder } from "@/modules/knowledge/services/taxonomy";
 import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /**
