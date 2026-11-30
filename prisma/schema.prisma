@@ -59,6 +59,7 @@ model User {
   gaiaFiles           GaiaFile[]
   gaiaFileAnnotations FileAnnotation[]
   gaiaUploadIntents    FileUploadIntent[]
+  syncPropagationsPending SyncPropagationPending[]
 
   @@map("users")
 }
@@ -294,6 +295,28 @@ model FileVersion {
   @@unique([fileId, version])
   @@index([fileId, version])
   @@map("gaia_file_versions")
+}
+
+/// Propagation de bloc synchronisé en attente (LOT C3) : quand le CAS borné
+/// de propagateSyncedBlocks n'aboutit pas (éditions concurrentes répétées),
+/// la paire (source, cible) et les textes à synchroniser sont persistés ici
+/// pour être retentés plus tard au lieu d'être perdus.
+model SyncPropagationPending {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  sourceNoteId String   @map("source_note_id")
+  targetNoteId String   @map("target_note_id")
+  /// JSON : paires [syncId, texte] à appliquer à la cible.
+  syncedTexts  String   @map("synced_texts")
+  attempts     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceNoteId, targetNoteId])
+  @@index([userId, updatedAt])
+  @@map("gaia_sync_propagation_pending")
 }
 
 /// Temporary, owner-scoped reservation for a direct browser-to-Storage upload.

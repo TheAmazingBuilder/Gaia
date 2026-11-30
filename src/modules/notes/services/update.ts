@@ -13,6 +13,7 @@ import type { GaiaNoteResponse, GaiaNoteProperty } from "@/modules/notes/types";
 import type { GaiaBlock, GaiaBlockInput } from "@/modules/editor/domain/block-schema";
 import { collectSyncedTexts, syncTextAcross } from "@/modules/editor/domain/tree";
 import { propagateSyncedBlocks } from "@/modules/notes/services/synced-block-propagation";
+import { recordPendingPropagations } from "@/modules/notes/repositories/sync-pending";
 import type { Note } from "@prisma/client";
 import { parseOrThrow } from "@/shared/validation/parse-or-throw";
 
@@ -157,6 +158,18 @@ export async function updateNoteCommand(
             syncTextAcross,
           },
         );
+        if (syncPropagationPendingNoteIds.length > 0) {
+          // Persiste les cibles non résolues pour retenter plus tard (LOT C3),
+          // au lieu de les perdre après le toast « sync pending ».
+          await recordPendingPropagations(userId, note.id, syncPropagationPendingNoteIds, synced).catch(
+            (persistError) => {
+              console.error("Gaia could not persist pending synced-block propagation.", {
+                sourceNoteId: note.id,
+                error: persistError,
+              });
+            },
+          );
+        }
       } catch (error) {
         // The source note is already persisted. A propagation outage must not
         // make the client believe that its primary save failed.
