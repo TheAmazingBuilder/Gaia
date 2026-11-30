@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
-import { createTemplate, gaiaErrorResponse, listTemplates } from "@/server/gaia";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
+import { createTemplate, listTemplates } from "@/modules/notes/services/templates-api";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /**
  * GET  /api/gaia/templates : modèles built-in + modèles de l'utilisateur.

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
-import { gaiaErrorResponse, instantiateTemplate } from "@/server/gaia";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { instantiateTemplate } from "@/modules/notes/services/templates-api";
 
 /** POST /api/gaia/templates/instantiate : nouvelle note depuis un modèle (201). */
 export async function POST(req: Request) {

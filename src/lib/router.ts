@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useMemo } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   parseHash,
   parsePathname,
@@ -14,7 +14,7 @@ export { parseHash, parsePathname, resolveNavigationTarget, routeToPath };
 export type { AppRoute };
 
 /**
- * Client-side navigation — minimal Gaïa-only equivalent of Promethe
+ * Client-side navigation - minimal Gaïa-only equivalent of Promethe
  * src/lib/router.ts.
  *
  * `navigate()` is a plain function (it cannot call the `useRouter` hook
@@ -38,7 +38,7 @@ export function registerAppRouter(router: AppRouterLike | null): void {
   appRouter = router;
 }
 
-/** Programmatic navigation — accepts "/gaia?...", "#/gaia?..." or "gaia". */
+/** Programmatic navigation - accepts "/gaia?...", "#/gaia?..." or "gaia". */
 export function navigate(to: string): void {
   const target = resolveNavigationTarget(to);
   if (typeof window === "undefined") return;
@@ -52,33 +52,26 @@ export function navigate(to: string): void {
   window.location.assign(target);
 }
 
-/** Current route, derived from the Next.js pathname + query string. */
+/**
+ * Current route, derived from the Next.js pathname + search params.
+ *
+ * Previously this tracked `window.location.search` by hand and synced it on
+ * `popstate` + a custom event dispatched by `navigate()`. That broke when
+ * `router.push()` committed the URL asynchronously (tab clicks changed the
+ * URL but the panel stayed - e.g. Templates kept showing Folders): the sync
+ * ran before the URL had actually changed, and pushState fires no event to
+ * catch up. `useSearchParams()` is reactive to router navigation by
+ * construction, so the tab always follows the URL. Requires the Suspense
+ * boundary around <GaiaShell /> in gaia-home.tsx.
+ */
 export function useRoute(): AppRoute {
   const pathname = usePathname();
-  const [search, setSearch] = useState<string>(() =>
-    typeof window === "undefined" ? "" : window.location.search,
-  );
-
-  useEffect(() => {
-    const sync = () => setSearch(window.location.search);
-    sync();
-    window.addEventListener("popstate", sync);
-    window.addEventListener(ROUTE_CHANGE_EVENT, sync);
-    return () => {
-      window.removeEventListener("popstate", sync);
-      window.removeEventListener(ROUTE_CHANGE_EVENT, sync);
-    };
-  }, []);
-
+  const searchParams = useSearchParams();
   return useMemo(
-    () =>
-      parsePathname(
-        pathname ?? "/",
-        new URLSearchParams(search.startsWith("?") ? search.slice(1) : search),
-      ),
-    [pathname, search],
+    () => parsePathname(pathname ?? "/", searchParams),
+    [pathname, searchParams],
   );
 }
 
-/** Backwards-compatible alias — the hash is gone, this reads the pathname. */
+/** Backwards-compatible alias - the hash is gone, this reads the pathname. */
 export const useHashRoute = useRoute;

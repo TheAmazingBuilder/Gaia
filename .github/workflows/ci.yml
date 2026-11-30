@@ -1,0 +1,69 @@
+name: Gaia CI
+
+on:
+  push:
+    branches:
+      - Features-gaia
+  pull_request:
+    branches:
+      - Features-gaia
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gaia-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gaia_ci
+          POSTGRES_PASSWORD: gaia_ci
+          POSTGRES_DB: gaia_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gaia_ci -d gaia_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://gaia_ci:gaia_ci@localhost:5432/gaia_ci?schema=public
+      DIRECT_URL: postgresql://gaia_ci:gaia_ci@localhost:5432/gaia_ci?schema=public
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply Prisma schema to ephemeral CI database
+        run: npx prisma db push --skip-generate
+
+      - name: Knowledge Management regression tests
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript validation
+        run: npm run typecheck
+
+      - name: Production build
+        run: npm run build

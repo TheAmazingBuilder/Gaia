@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
-import { gaiaErrorResponse, getOverview } from "@/server/gaia";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { getOverview } from "@/modules/knowledge/services/overview-api";
 
 /** GET /api/gaia/overview : agrégats du workspace. */
 export async function GET() {

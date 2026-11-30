@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { NotebookText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
+import { GaiaLockup } from "@/components/app/gaia-logo";
 
 /**
  * Sign-in / sign-up screen, shown when there is no session.
@@ -20,6 +20,9 @@ export function AuthScreen() {
   const [displayName, setDisplayName] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  // SEC05 : étape 2FA après un mot de passe correct.
+  const [needsTotp, setNeedsTotp] = React.useState(false);
+  const [totpCode, setTotpCode] = React.useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,7 +32,11 @@ export function AuthScreen() {
       if (mode === "login") {
         await apiFetch("/api/auth/login", {
           method: "POST",
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({
+            email,
+            password,
+            ...(needsTotp && totpCode !== "" ? { totpCode } : {}),
+          }),
         });
       } else {
         await apiFetch("/api/auth/signup", {
@@ -43,7 +50,10 @@ export function AuthScreen() {
       }
       router.refresh();
     } catch (err) {
-      if (err instanceof ApiClientError) {
+      if (err instanceof ApiClientError && err.code === "TOTP_REQUIRED") {
+        setNeedsTotp(true);
+        setError("Enter the 6-digit code from your authenticator app (or a recovery code).");
+      } else if (err instanceof ApiClientError) {
         setError(err.message);
       } else {
         setError("An error occurred. Please try again.");
@@ -55,15 +65,11 @@ export function AuthScreen() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10">
+      <div className="mb-6 flex justify-center">
+        <GaiaLockup className="h-12 w-auto" />
+      </div>
       <div className="rounded-xl border bg-card p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2">
-          <NotebookText
-            className="size-7 text-emerald-600 dark:text-emerald-400"
-            aria-hidden="true"
-          />
-          <h1 className="text-2xl font-bold tracking-tight">Gaïa</h1>
-        </div>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Your personal knowledge workspace: notes, ideas, research and
           documentation, linked to your notes.
         </p>
@@ -151,7 +157,7 @@ export function AuthScreen() {
         </form>
       </div>
       <p className="mt-4 text-center text-xs text-muted-foreground">
-        Your notes are private — each account only ever sees its own notes.
+        Your notes are private - each account only ever sees its own notes.
       </p>
     </div>
   );

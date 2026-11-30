@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
-import { createFolder, gaiaErrorResponse, listFolders } from "@/server/gaia";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
+import { createFolder, listFolders } from "@/modules/knowledge/services/taxonomy";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /**
  * GET  /api/gaia/folders : dossiers + noteCount.

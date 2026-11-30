@@ -37,17 +37,57 @@ model User {
   displayName  String   @default("") @map("display_name")
   /// IANA timezone, e.g. "America/Toronto" (Promethe: Profile.timezone).
   timezone     String   @default("UTC")
+  /// Module 1 — objectif d'écriture quotidien (mots), 0 = aucun.
+  dailyWordGoal Int     @default(0) @map("daily_word_goal")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   authSessions AuthSession[]
+  /// Module 9 — SEC09 : journal d'audit des opérations sensibles.
+  auditLogs    AuditLog[]
+  /// Module 7 — collaboration.
+  noteSharesReceived NoteShare[] @relation("NoteShareRecipient")
+  workspacesOwned    Workspace[] @relation("WorkspaceOwner")
+  workspaceMembers   WorkspaceMember[]
+  notifications      Notification[]
+  activityLogs       ActivityLog[]
+  /// SEC15 — réglages de confidentialité (JSON).
+  privacySettings    String @default("{}") @map("privacy_settings")
+  /// Module 10 — UX13/UX07 : préférences d'interface (JSON).
+  uiPreferences      String @default("{}") @map("ui_preferences")
+  /// Module 8 — intégrations.
+  apiKeys      ApiKey[]
+  webhooks     Webhook[]
+  feeds        Feed[]
+  mcpServers   McpServerConfig[]
+  /// Module 9 — SEC05 : authentification à deux facteurs (TOTP).
+  totpSecret   String?  @map("totp_secret")
+  totpEnabledAt DateTime? @map("totp_enabled_at")
+  /// Codes de récupération : tableau JSON de hash SHA-256 (usage unique).
+  recoveryCodes String? @map("recovery_codes")
 
   // ── Gaïa — workspace de notes ──
-  gaiaNotes     Note[]
-  gaiaFolders   NoteFolder[]
-  gaiaTags      NoteTag[]
-  gaiaTemplates NoteTemplate[]
-  gaiaVersions  NoteVersion[]
+  gaiaNotes       Note[]
+  gaiaFolders     NoteFolder[]
+  gaiaTags        NoteTag[]
+  gaiaTemplates   NoteTemplate[]
+  gaiaVersions    NoteVersion[]
+  // Module 2 — Knowledge Management System.
+  gaiaRelations   NoteRelation[]
+  gaiaCollections SmartCollection[]
+  gaiaCanvases    KnowledgeCanvas[]
+  gaiaInbox       InboxItem[]
+  // Module 6 — Productivity & Personal Workspace.
+  gaiaTasks      GaiaTask[]
+  gaiaHabits     Habit[]
+  gaiaHabitChecks HabitCheck[]
+  gaiaGoals      Goal[]
+  gaiaBookmarks  Bookmark[]
+  // Module 3 — File & Document Management.
+  gaiaFiles           GaiaFile[]
+  gaiaFileAnnotations FileAnnotation[]
+  gaiaUploadIntents    FileUploadIntent[]
+  syncPropagationsPending SyncPropagationPending[]
 
   @@map("users")
 }
@@ -58,12 +98,33 @@ model AuthSession {
   userId    String   @map("user_id")
   expiresAt DateTime @map("expires_at")
   createdAt DateTime @default(now()) @map("created_at")
+  /// Module 9 — SEC04 : contexte de la session (affichage « appareils »).
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("auth_sessions")
 }
+
+/// Module 9 — SEC09 : historique des opérations sensibles (connexions,
+/// révocations, suppressions…). Best-effort : ne doit jamais bloquer l'action.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  action    String
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Gaïa — workspace de notes (verbatim from Promethe)
@@ -74,6 +135,10 @@ model AuthSession {
 
 /// Une note Gaïa : titre, dossier, tags, blocs JSON (voir src/lib/gaia/content.ts).
 model Note {
+  shares       NoteShare[]
+  shareLinks   NoteShareLink[]
+  workspaceNotes WorkspaceNote[]
+
   id           String    @id @default(cuid())
   userId       String    @map("user_id")
   title        String    @default("")
@@ -85,47 +150,295 @@ model Note {
   templateId   String?   @map("template_id")
   /// JSON GaiaBlock[] (contenu éditorial, jamais de HTML brut).
   blocks       String    @default("[]")
+  /// Module 7 — visibilité : "private" | "link" | "public".
+  visibility   String    @default("private")
+  /// Module 7 — slug de la page publique (/p/<slug>), null si non publié.
+  publicSlug   String?   @unique @map("public_slug")
+  /// Module 1 — couverture : JSON { kind: "image" | "gradient", value: string }.
+  cover        String?
+  /// Module 1 — objectif d'écriture de cette note (mots), null = aucun.
+  wordGoal     Int?      @map("word_goal")
+  /// Module 2 (K13) — propriétés : JSON GaiaNoteProperty[] (clé/valeur typée).
+  properties   String    @default("[]")
   lastViewedAt DateTime? @map("last_viewed_at")
   deletedAt    DateTime? @map("deleted_at")
+  // ── Phase 1 — Memory (Heat Memory System + spaced repetition, 18 Nov 2026).
+  // Mastery is a plain String (no Prisma enum, same convention as the
+  // other status-like values): "forgotten" | "fragile" | "medium" |
+  // "mastered", validated by Zod at the edge (src/lib/gaia/spaced-repetition.ts).
+  // nextReviewAt is null for notes created before this feature — null means
+  // "never reviewed", i.e. due for review.
+  mastery       String    @default("fragile")
+  lastReviewedAt DateTime? @map("last_reviewed_at")
+  nextReviewAt  DateTime? @map("next_review_at")
+  reviewCount   Int       @default(0) @map("review_count")
+  easeFactor    Float     @default(2.5) @map("ease_factor")
+  intervalDays  Int       @default(0) @map("interval_days")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
   user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   folder   NoteFolder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
   versions NoteVersion[]
+  // Module 3 — fichiers attachés à cette note (F06/F15).
+  files    NoteFile[]
 
   @@index([userId])
   @@index([userId, folderId])
+  @@index([userId, nextReviewAt])
   @@map("gaia_notes")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).
+/// Module 2 (K05) : dossiers imbriqués via parentId (null = racine).
 model NoteFolder {
   id        String   @id @default(cuid())
   userId    String   @map("user_id")
   name      String
+  parentId  String?  @map("parent_id")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  notes Note[]
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent   NoteFolder?  @relation("FolderChildren", fields: [parentId], references: [id], onDelete: SetNull)
+  children NoteFolder[] @relation("FolderChildren")
+  notes    Note[]
+  // Module 3 — fichiers rangés dans ce dossier (F03).
+  files    GaiaFile[]
 
   @@index([userId])
+  @@index([userId, parentId])
   @@map("gaia_folders")
 }
 
 /// Tag de notes (nom unique par utilisateur, insensible à la casse, "#" retiré).
+/// Module 2 (K07) : tags hiérarchiques via parentId + relations explicites
+/// (JSON string[] d'ids de tags, ex. synonymes / tags liés).
 model NoteTag {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  name       String
+  parentId   String?  @map("parent_id")
+  relatedIds String   @default("[]") @map("related_ids")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent   NoteTag?  @relation("TagChildren", fields: [parentId], references: [id], onDelete: SetNull)
+  children NoteTag[] @relation("TagChildren")
+
+  @@index([userId])
+  @@index([userId, parentId])
+  @@map("gaia_tags")
+}
+
+/// Module 2 (K08) — relation personnalisée entre deux notes.
+/// `type` est un libellé libre ("relates to", "contradicts", "inspired by"…).
+/// Une paire (from, to, type) est unique ; la relation est orientée mais
+/// lisible dans les deux sens (le graphe et l'explorateur l'affichent
+/// des deux côtés).
+model NoteRelation {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  fromNoteId String   @map("from_note_id")
+  toNoteId   String   @map("to_note_id")
+  type       String   @default("relates to")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, fromNoteId, toNoteId, type])
+  @@index([userId, fromNoteId])
+  @@index([userId, toNoteId])
+  @@map("gaia_note_relations")
+}
+
+/// Module 2 (K06) — collection dynamique : une requête sauvegardée.
+/// `criteria` est un JSON GaiaCollectionCriteria (dossier, tags, mastery,
+/// favori, recherche texte, propriétés). Évaluée à la lecture.
+model SmartCollection {
+  shares CollectionShare[]
   id        String   @id @default(cuid())
   userId    String   @map("user_id")
   name      String
+  icon      String   @default("📁")
+  criteria  String   @default("{}")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@map("gaia_tags")
+  @@map("gaia_smart_collections")
+}
+
+/// Module 2 (K09) — canvas de connaissances : des cartes (notes) posées
+/// librement sur un plan. `items` est un JSON GaiaCanvasItem[].
+model KnowledgeCanvas {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String
+  items     String   @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("gaia_knowledge_canvases")
+}
+
+/// Module 2 (K12) — boîte de réception : capture rapide d'idées.
+/// `noteId` est rempli à la conversion en note ; `doneAt` quand traitée.
+model InboxItem {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  text      String
+  doneAt    DateTime? @map("done_at")
+  noteId    String?   @map("note_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, doneAt])
+  @@map("gaia_inbox_items")
+}
+
+/// Module 3 (F01–F15) — fichier stocké dans Supabase Storage (bucket
+/// privé `gaia-files`, chemin `<userId>/<fileId>/v<version>/<nom>`).
+/// Le binaire vit dans Storage ; ici ne vivent que les métadonnées.
+/// `ocrText` : texte extrait (calque texte PDF ou OCR) — sert à la
+/// recherche (F12). `folderId` réutilise les dossiers de notes (F03).
+model GaiaFile {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  name        String
+  mimeType    String   @map("mime_type")
+  size        Int
+  /// Chemin Storage de la version courante.
+  storagePath String   @map("storage_path")
+  folderId    String?  @map("folder_id")
+  /// Texte extrait (PDF text layer ou OCR), "" = aucun.
+  ocrText     String   @default("") @map("ocr_text")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folder      NoteFolder?      @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  versions    FileVersion[]
+  annotations FileAnnotation[]
+  notes       NoteFile[]
+
+  @@index([userId])
+  @@index([userId, folderId])
+  @@index([userId, mimeType])
+  @@map("gaia_files")
+}
+
+/// Module 3 (F13) — version d'un fichier : chaque remplacement crée une
+/// nouvelle version ; les anciens binaires sont conservés dans Storage,
+/// la restauration crée une version qui pointe vers l'ancien binaire.
+model FileVersion {
+  id          String   @id @default(cuid())
+  fileId      String   @map("file_id")
+  version     Int
+  storagePath String   @map("storage_path")
+  size        Int
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  file GaiaFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([fileId, version])
+  @@index([fileId, version])
+  @@map("gaia_file_versions")
+}
+
+/// Propagation de bloc synchronisé en attente (LOT C3) : quand le CAS borné
+/// de propagateSyncedBlocks n'aboutit pas (éditions concurrentes répétées),
+/// la paire (source, cible) et les textes à synchroniser sont persistés ici
+/// pour être retentés plus tard au lieu d'être perdus.
+model SyncPropagationPending {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  sourceNoteId String   @map("source_note_id")
+  targetNoteId String   @map("target_note_id")
+  /// JSON : paires [syncId, texte] à appliquer à la cible.
+  syncedTexts  String   @map("synced_texts")
+  attempts     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceNoteId, targetNoteId])
+  @@index([userId, updatedAt])
+  @@map("gaia_sync_propagation_pending")
+}
+
+/// Temporary, owner-scoped reservation for a direct browser-to-Storage upload.
+/// The binary is not considered a GaiaFile until the server validates and finalizes it.
+model FileUploadIntent {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  storagePath String    @unique @map("storage_path")
+  name        String
+  mimeType    String    @map("mime_type")
+  size        Int
+  folderId    String?   @map("folder_id")
+  status      String    @default("pending")
+  expiresAt   DateTime  @map("expires_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([expiresAt, status])
+  @@map("gaia_file_upload_intents")
+}
+
+/// Module 3 (F05) — annotation sur un document (PDF) : punaise de note ou
+/// surlignage. `page` est 1-based ; x/y/width/height sont relatifs (0–1)
+/// à la page, pour survivre au zoom.
+model FileAnnotation {
+  id        String   @id @default(cuid())
+  fileId    String   @map("file_id")
+  userId    String   @map("user_id")
+  page      Int
+  x         Float
+  y         Float
+  width     Float?
+  height    Float?
+  /// "note" (punaise + texte) | "highlight" (rectangle surligné).
+  type      String   @default("note")
+  text      String   @default("")
+  color     String   @default("#FF6B5B")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  file GaiaFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([fileId, page])
+  @@map("gaia_file_annotations")
+}
+
+/// Lien fichier ↔ note (F06 pièces jointes, F15 références multiples).
+/// Un fichier peut être attaché à plusieurs notes ; une note peut porter
+/// plusieurs fichiers. Les blocs `file` de l'éditeur référencent aussi
+/// le fichier par son id, sans passer par cette table.
+model NoteFile {
+  fileId    String   @map("file_id")
+  noteId    String   @map("note_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  file GaiaFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  note Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@id([fileId, noteId])
+  @@index([noteId])
+  @@map("gaia_note_files")
 }
 
 /// Modèle de note créé par l'utilisateur. Les 5 modèles built-in (tpl-...)
@@ -166,4 +479,358 @@ model NoteVersion {
   @@index([userId, noteId])
   @@index([noteId, savedAt])
   @@map("gaia_versions")
+}
+
+/// Module 6 — tâche indépendante des checklists de l'éditeur (P01–P03, P07).
+model GaiaTask {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  title       String
+  description String    @default("")
+  /// todo | doing | done
+  status      String    @default("todo")
+  /// low | medium | high
+  priority    String    @default("medium")
+  dueAt       DateTime? @map("due_at")
+  /// none | daily | weekly | monthly
+  recurrence  String    @default("none")
+  noteId      String?   @map("note_id")
+  position    Int       @default(0)
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([userId, dueAt])
+  @@map("gaia_tasks")
+}
+
+/// Module 6 — habitude suivie (P08).
+model Habit {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String
+  icon      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checks HabitCheck[]
+
+  @@index([userId])
+  @@map("gaia_habits")
+}
+
+/// Module 6 — check-in quotidien d'une habitude (P08).
+model HabitCheck {
+  id      String @id @default(cuid())
+  userId  String @map("user_id")
+  habitId String @map("habit_id")
+  /// Jour local au format YYYY-MM-DD.
+  date    String
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+  @@map("gaia_habit_checks")
+}
+
+/// Module 6 — objectif personnel (P11).
+model Goal {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  title       String
+  description String    @default("")
+  /// Cible numérique optionnelle (ex. 100) et progression courante.
+  target      Float?
+  progress    Float     @default(0)
+  unit        String    @default("")
+  deadline    DateTime?
+  /// active | done
+  status      String    @default("active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("gaia_goals")
+}
+
+/// Module 6 — signet / lecture sauvegardée (P12/P13).
+model Bookmark {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  url         String
+  title       String    @default("")
+  description String    @default("")
+  /// bookmark | reading
+  kind        String    @default("bookmark")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+  @@map("gaia_bookmarks")
+}
+
+/// Shared PostgreSQL-backed fixed-window rate limits for all app instances.
+/// Keys are one-way digests of the route + account/IP identifier.
+model RateLimitBucket {
+  key       String   @id
+  count     Int
+  expiresAt DateTime @map("expires_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Module 8 — Import, Export & Integrations
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// I14 — clé API personnelle (hash SHA-256 stocké, jamais la clé en clair).
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  name       String
+  keyHash    String    @unique @map("key_hash")
+  /// Préfixe affichable (ex. « gaia_ab12 ») pour identifier la clé.
+  prefix     String
+  /// Portées JSON : ["read"] ou ["read","write"].
+  scopes     String    @default("[\"read\"]")
+  lastUsedAt DateTime? @map("last_used_at")
+  expiresAt  DateTime? @map("expires_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("api_keys")
+}
+
+/// I17 — webhook sortant (événements signés HMAC-SHA256).
+model Webhook {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  url       String
+  secret    String
+  /// Événements JSON : ["note.created","note.updated",…].
+  events    String   @default("[]")
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([userId])
+  @@map("webhooks")
+}
+
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  webhookId  String   @map("webhook_id")
+  event      String
+  status     String
+  httpStatus Int?     @map("http_status")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, createdAt])
+  @@map("webhook_deliveries")
+}
+
+/// I18 — flux RSS/Atom suivi par l'utilisateur.
+model Feed {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  url           String
+  title         String    @default("")
+  lastFetchedAt DateTime? @map("last_fetched_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items FeedItem[]
+
+  @@index([userId])
+  @@map("feeds")
+}
+
+model FeedItem {
+  id          String    @id @default(cuid())
+  feedId      String    @map("feed_id")
+  guid        String
+  title       String    @default("")
+  link        String    @default("")
+  summary     String    @default("")
+  publishedAt DateTime? @map("published_at")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  feed Feed @relation(fields: [feedId], references: [id], onDelete: Cascade)
+
+  @@unique([feedId, guid])
+  @@index([feedId, publishedAt])
+  @@map("feed_items")
+}
+
+/// I16 — serveur MCP externe configuré par l'utilisateur (HTTP JSON-RPC).
+model McpServerConfig {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  name       String
+  url        String
+  /// En-tête d'autorisation optionnel (ex. « Bearer … »), stocké tel quel.
+  authHeader String?  @map("auth_header")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mcp_server_configs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Module 7 — Collaboration & Sharing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// C03/C04 — partage privé d'une note avec un utilisateur précis.
+model NoteShare {
+  id         String   @id @default(cuid())
+  noteId     String   @map("note_id")
+  /// Destinataire du partage.
+  userId     String   @map("user_id")
+  /// "view" | "comment" | "edit"
+  permission String   @default("view")
+  createdBy  String   @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  note      Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  recipient User @relation("NoteShareRecipient", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, userId])
+  @@index([userId])
+  @@map("note_shares")
+}
+
+/// C01 — lien de partage révocable (jeton haché SHA-256).
+model NoteShareLink {
+  id         String    @id @default(cuid())
+  noteId     String    @map("note_id")
+  tokenHash  String    @unique @map("token_hash")
+  /// Préfixe affichable du jeton.
+  prefix     String
+  /// "view" | "comment" | "edit"
+  permission String    @default("view")
+  expiresAt  DateTime? @map("expires_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+  @@map("note_share_links")
+}
+
+/// C09 — espace de travail partagé.
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  ownerId   String   @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  owner   User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members WorkspaceMember[]
+  notes   WorkspaceNote[]
+
+  @@index([ownerId])
+  @@map("gaia_workspaces")
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String   @map("workspace_id")
+  userId      String   @map("user_id")
+  /// "owner" | "admin" | "member"
+  role        String   @default("member")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model WorkspaceNote {
+  id          String   @id @default(cuid())
+  workspaceId String   @map("workspace_id")
+  noteId      String   @map("note_id")
+  addedBy     String   @map("added_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  note      Note      @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, noteId])
+  @@index([noteId])
+  @@map("workspace_notes")
+}
+
+/// C10 — collection partagée avec un utilisateur (lecture).
+model CollectionShare {
+  id           String   @id @default(cuid())
+  collectionId String   @map("collection_id")
+  userId       String   @map("user_id")
+  createdBy    String   @map("created_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  collection SmartCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, userId])
+  @@index([userId])
+  @@map("collection_shares")
+}
+
+/// C08 — notifications (mentions, partages, commentaires).
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  /// "note.shared" | "comment.added" | "mention" | "workspace.invited"
+  kind      String
+  /// JSON : { noteId?, noteTitle?, actorName?, text? }
+  payload   String    @default("{}")
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// C11 — flux d'activité des collaborateurs.
+model ActivityLog {
+  id        String   @id @default(cuid())
+  /// Auteur de l'action.
+  userId    String   @map("user_id")
+  noteId    String?  @map("note_id")
+  /// "note.shared" | "note.edited" | "comment.added" | "workspace.note_added" …
+  action    String
+  detail    String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([noteId, createdAt])
+  @@map("activity_logs")
 }

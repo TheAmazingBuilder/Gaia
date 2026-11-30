@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
-import { deleteFolder, gaiaErrorResponse, updateFolder } from "@/server/gaia";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
+import { deleteFolder, updateFolder } from "@/modules/knowledge/services/taxonomy";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /**
  * PATCH  /api/gaia/folders/[id] : renommer un dossier.

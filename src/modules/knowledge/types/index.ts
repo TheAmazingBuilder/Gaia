@@ -1,0 +1,204 @@
+import type { GaiaTemplateDTO, GaiaNoteRow } from "@/modules/notes/types";
+
+/**
+ * Contrat de réponse public du module Knowledge.
+ * Ces DTO restent indépendants des modèles Prisma et peuvent être consommés
+ * sans importer le client de base de données.
+ */
+export type GaiaNoteRelationDTO = {
+  id: string;
+  fromNoteId: string;
+  toNoteId: string;
+  type: string;
+  /** "outgoing" = from the queried note; "incoming" = towards it. */
+  direction: "outgoing" | "incoming";
+  otherNoteId: string;
+  otherTitle: string;
+  createdAt: string;
+};
+
+export type GaiaNoteLinkItem = {
+  id: string;
+  title: string;
+  via: "ref" | "relation";
+  relationType?: string;
+};
+
+export type GaiaUnlinkedMention = {
+  id: string;
+  title: string;
+  snippet: string;
+};
+
+export type GaiaNoteLinksResponse = {
+  outgoing: GaiaNoteLinkItem[];
+  backlinks: GaiaNoteRow[];
+  unlinkedMentions: GaiaUnlinkedMention[];
+  relations: GaiaNoteRelationDTO[];
+};
+
+export type GaiaLinkSuggestion = {
+  id: string;
+  title: string;
+  score: number;
+  sharedWords: string[];
+};
+
+export type GaiaKnowledgeTimelineMonth = {
+  month: string;
+  created: number;
+  edited: number;
+  relations: number;
+  notes: Array<{ id: string; title: string; mastery: import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel; createdAt: string }>;
+};
+
+export type GaiaSmartCollectionDTO = {
+  id: string;
+  name: string;
+  icon: string;
+  criteria: import("@/modules/knowledge/domain/knowledge").KnowledgeCollectionCriteria;
+  noteCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type GaiaCanvasItemDTO = {
+  noteId: string;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+};
+
+export type GaiaCanvasDTO = {
+  id: string;
+  name: string;
+  items: GaiaCanvasItemDTO[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type GaiaInboxItemDTO = {
+  id: string;
+  text: string;
+  doneAt: string | null;
+  noteId: string | null;
+  createdAt: string;
+};
+
+/** Public folder shape returned by Knowledge overview endpoints. */
+export type GaiaFolderDTO = {
+  id: string;
+  userId: string;
+  name: string;
+  parentId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  noteCount: number;
+};
+
+/** Public tag shape returned by Knowledge overview endpoints. */
+export type GaiaTagDTO = {
+  id: string;
+  userId: string;
+  name: string;
+  parentId: string | null;
+  relatedIds: string;
+  createdAt: Date;
+  updatedAt: Date;
+  noteCount: number;
+};
+
+export type GaiaActivityWeek = {
+  weekStart: string;
+  created: number;
+  edited: number;
+};
+
+export type GaiaOverviewResponse = {
+  totals: {
+    notes: number;
+    createdThisWeek: number;
+    favorites: number;
+    folders: number;
+    tags: number;
+    trashed: number;
+  };
+  recentEdited: GaiaNoteRow[];
+  recentViewed: GaiaNoteRow[];
+  favorites: GaiaNoteRow[];
+  folders: GaiaFolderDTO[];
+  topTags: GaiaTagDTO[];
+  activity: GaiaActivityWeek[];
+  templates: GaiaTemplateDTO[];
+};
+
+export type GaiaMemoryGraphNode = {
+  id: string;
+  title: string;
+  mastery: import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel;
+  folderId: string | null;
+  orphan: boolean;
+};
+
+export type GaiaMemoryGraphEdge = {
+  from: string;
+  to: string;
+  kind: "ref" | "tag" | "relation";
+  tagName?: string;
+  label?: string;
+};
+
+export type GaiaMemoryGraphResponse = {
+  nodes: GaiaMemoryGraphNode[];
+  edges: GaiaMemoryGraphEdge[];
+  relationTypes: string[];
+};
+
+export type GaiaMemoryHeatmapDay = {
+  date: string;
+  reviews: number;
+  created: number;
+};
+
+export type GaiaMemoryTimelineNote = {
+  id: string;
+  title: string;
+  mastery: import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel;
+  createdAt: string;
+};
+
+export type GaiaMemoryTimelineMonth = {
+  month: string;
+  count: number;
+  notes: GaiaMemoryTimelineNote[];
+};
+
+export type GaiaMemoryJournal = {
+  today: {
+    created: number;
+    reviewed: number;
+    dueRemaining: number;
+    newlyMastered: number;
+  };
+  week: {
+    created: number;
+    reviewed: number;
+  };
+};
+
+export type GaiaMemoryStatsResponse = {
+  totalNotes: number;
+  dueCount: number;
+  countsByMastery: Record<import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel, number>;
+  score: number | null;
+  scoreParts: {
+    avgMastery: number;
+    dueClearance: number;
+    streakFactor: number;
+  };
+  streakDays: number;
+  heatmap: GaiaMemoryHeatmapDay[];
+  timeline: GaiaMemoryTimelineMonth[];
+  journal: GaiaMemoryJournal;
+};

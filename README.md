@@ -1,158 +1,176 @@
-# Gaïa — Personal knowledge workspace
+![Gaïa - Your personal knowledge workspace](public/brand/gaia-banner.png)
 
-Gaïa is a standalone notes workspace: a mini-Notion for writing notes, ideas,
-research and documentation, with a block editor, folders, tags, templates,
-versions and links between notes.
+<h1 align="center">Gaïa</h1>
 
-- **Code name:** `gaia` (repo / package) — **display name:** Gaïa (in the UI).
-- **Stack:** Next.js 16, React 19, Tailwind CSS 4, Prisma 6, TypeScript, shadcn/ui.
-- **Language:** English only (same decision as Promethe, 17 Nov 2026).
-- **Theme:** dark emerald/teal by default (same palette as Promethe), light
-  mode available via the theme provider.
-- **Tagline:** "Your personal knowledge workspace: notes, ideas, research and
-  documentation, linked to your notes."
+<p align="center"><strong>Your personal knowledge workspace.</strong></p>
 
-## Where it comes from
+<p align="center">
+ Write, organize and connect everything you learn - notes, ideas, research
+ and documentation, in one place that stays yours.
+ <br />
+ <a href="https://gaia-bay-beta.vercel.app">Live app</a>
+</p>
 
-Extracted from the **Gaïa module of [Promethe](https://github.com/TheAmazingBuilder/Promethe)**
-(the trading journal), branch `Features-promethe`, head `b859140`
-(18 Nov 2026). Gaïa in Promethe was itself a replica of Euforia's `Nofy`
-notes workspace.
+<p align="center">
+ <img src="https://img.shields.io/badge/Next.js-000000?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js" />
+ <img src="https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB" alt="React" />
+ <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
+ <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+ <img src="https://img.shields.io/badge/Prisma-2D3748?style=flat&logo=prisma&logoColor=white" alt="Prisma" />
+ <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=flat&logo=supabase&logoColor=white" alt="Supabase" />
+ <img src="https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white" alt="Vercel" />
+ <img src="https://img.shields.io/badge/License-MIT-10B981?style=flat" alt="License: MIT" />
+</p>
 
-**Reproduced exactly (verbatim copies):**
+---
 
-- `src/server/gaia.ts` (1,191 lines) — all data access, userId-scoped.
-- `src/lib/gaia/content.ts` (14 block types, Zod contracts, `normalizeBlocks`,
-  `isSafeImageSrc`, projections), `templates.ts` (the 5 built-in templates),
-  `versioning.ts` (snapshot throttle 3 min, cap 12).
-- `src/components/gaia/` — all 9 components: block editor (20 slash commands,
-  900 ms autosave with visible status), notes browser (debounced search
-  300 ms, 4 sorts, list/grid), panels (overview with top tags, folders,
-  templates, trash), editor dialogs (RefPicker, Versions, IconPicker with
-  36 emojis), print/PDF export, linked-notes section.
-- `src/app/api/gaia/**` — the 16 routes, plus `src/app/api/v1/gaia/**` —
-  the same 16 as versioned re-exports.
-- Prisma models `Note`, `NoteFolder`, `NoteTag`, `NoteTemplate`, `NoteVersion`
-  (tables `gaia_*`), `globals.css` (tokens + `.printing-gaia` print rules),
-  the `gaia.*` i18n keys, and the shared UI primitives they use.
+## What it is
 
-**Features:** block editor (paragraph, h1–h3, bullet, numbered, todo, quote,
-callout, divider, code, table, image, ref), autosave, version history with
-restore, folders, tags, favorites, trash (restore / permanent delete),
-duplication, search, 5 built-in templates + custom templates (including
-"Save as template" from a note), Markdown export, print/PDF export, focus
-mode, drag-and-drop block reordering, overview with activity (last 8 weeks)
-and top tags. The workspace starts empty — no demo seed (same as Promethe
-since 17 Nov 2026).
+Gaïa is a complete, self-hostable knowledge platform that stands on its
+own. It started from a simple frustration: note apps either lock your
+knowledge in, or treat it as plain text. Gaïa does neither. Write
+block-based notes, link them into a living graph, review what you learn
+with spaced repetition, manage files, tasks and habits next to your
+notes, share what you choose, and let your own tools and assistants
+connect through an open API and MCP. Everything is exportable at any
+time: you can walk in with your existing notes and walk out with all
+of them.
 
-## What was adapted (deliberate, documented)
+## Features
 
-- **Shell:** Promethe's `AppRoot` (sidebar, dashboard, trades, strategies,
-  analytics, journal, Playbook…) is gone. Gaïa is the whole app: `/` and
-  `/gaia` both render the workspace, behind a slim top bar (brand + user +
-  sign out). Providers are `QueryClientProvider` + `next-intl` (en only) +
-  `next-themes` (dark default) + toaster.
-- **Router:** Promethe's `src/lib/routes.ts` (569 lines, ~50 views) is replaced
-  by a Gaïa-only equivalent. Legacy `"#/..."` hrefs stored in old notes are
-  still accepted: `#/gaia?...` maps to the same view; other legacy hashes
-  (e.g. `#/trades?trade=...`) land on the Gaïa home instead of a dead link.
-- **Auth (minimal, same principle as Promethe):** opaque random token in an
-  httpOnly cookie, backed by the `auth_sessions` table (revocable, 30-day
-  expiry), scrypt password hashing (`scrypt$<salt>$<hash>`). Sign-up / login /
-  logout / me routes at `/api/auth/*`. Differences vs Promethe: no `Profile`
-  table — `User` carries `displayName` + `timezone` directly and the session
-  payload is synthesised in `src/server/session.ts`; no Google OAuth, no
-  `ensureUserSetup`, no DB-backed rate-limit buckets (in-memory fixed window
-  only). No secret is needed: there is no NextAuth / OAuth secret in this app.
-- **Refs — trading kinds are stubbed:** `TRADE`, `STRATEGY`, `SETUP`, `RULE`
-  and `SYMBOL` have no target in a standalone notes app, so their resolvers
-  return `null` (exactly like `LESSON` and `EVENT` already did in Promethe).
-  The kinds are kept in the schema, the Zod contracts, the slash commands
-  and the picker for exact compatibility: notes imported from Promethe keep
-  their ref blocks intact (`kind` + `id`), they simply render as
-  "Unresolved reference". **Only `NOTE` resolves for real** (against the
-  user's own active notes). No trading data is ever invented.
-- **Database:** schema is `User` + `AuthSession` + the 5 Gaïa models only.
-  `DATABASE_URL` is the pooled runtime connection (Transaction pooler, port
-  6543); `DIRECT_URL` (Session pooler, port 5432) is what Prisma uses for
-  schema changes (`prisma db push`) — added 18 Nov 2026, like Promethe.
-  `src/lib/db.ts` is a plain
-  Prisma client — no soft-delete extension (Gaïa handles `deletedAt`
-  explicitly, as in Promethe).
-- **i18n:** `messages/en.json` contains only the `gaia.*` subtree plus
-  `common.cancel` / `common.retry` (the only two `common.*` keys the Gaïa
-  components use). The i18n provider no longer calls Promethe's
-  `setFormatLocale` (no money formatting in Gaïa).
-- **Config:** minimal `next.config.ts` (no bundle analyzer, build errors are
-  NOT ignored — unlike Promethe, which sets `typescript.ignoreBuildErrors`).
+**Editor**
 
-## Run locally
+- Block editor with 20+ block types (headings, lists, todos, tables, code,
+ callouts, images, drawings, embeds, math, diagrams…), slash commands,
+ drag-and-drop, autosave with visible status and conflict resolution
+- Version history with restore, comments and @mentions, print / PDF export,
+ Markdown export
+- Folders, tags, templates, favorites, trash, daily & weekly notes
+
+**Knowledge**
+
+- Knowledge graph (links, backlinks, explorer), canvas, collections,
+ typed note properties
+- Memory: spaced-repetition reviews, mastery levels, review streaks and
+ heatmaps
+- Full-text search with operators (`tag:`, `folder:`, `after:`, `before:`…),
+ Ctrl+K command palette, search history and saved searches
+
+**Files**
+
+- Uploads to Supabase Storage with gallery, lightbox, PDF/Office/image
+ viewers, OCR, duplicate detection and storage quotas
+
+**Productivity**
+
+- Tasks (list, Kanban, calendar, planner with reminders), habits with
+ streaks, goals, bookmarks & reading list with RSS feeds - deliberately
+ separate from the editor's checklists
+
+**Sharing & collaboration**
+
+- Per-note sharing (view / comment / edit), share links, public pages,
+ workspaces, shared collections, notifications and activity feed
+- Sharing is opt-in: Gaïa is a personal space first, and nothing forces
+ collaboration on users who want to keep their knowledge private
+
+**Import, export & integrations**
+
+- Import Markdown, HTML, text, ZIP vaults (Obsidian, Notion), DOCX and PDF;
+ export any note or your whole workspace
+- REST API with API keys and an OpenAPI document, webhooks (HMAC-signed),
+ web clipper
+- MCP server (let a compatible assistant search and consult your
+ knowledge, with your permissions) and MCP client
+
+**Security & privacy**
+
+- Sessions list & revocation, TOTP two-factor authentication with recovery
+ codes, audit log, failed-login alerts, security headers
+- Full account deletion and one-click data export - you are never a
+ prisoner of the platform
+
+**Platform & experience**
+
+- Installable PWA with offline reading and a sync queue for offline edits
+- Light / dark / system themes, accent colors, colorblind palettes,
+ accessibility settings (focus ring, touch targets, dyslexia-friendly font…)
+- English & French interface, mobile bottom navigation, keyboard
+ shortcuts with a built-in help dialog (press `?`)
+
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 + shadcn/ui ·
+Prisma 6 + Supabase (PostgreSQL + Storage) · TanStack Query · next-intl
+
+The codebase is organized as a modular monolith: each domain lives in
+`src/modules/<domain>` (editor, notes, knowledge, files, productivity,
+sharing, integrations, security) with its own domain logic, services,
+repositories and components, on top of a small `src/shared` kernel.
+
+## Quick start
 
 ```bash
-git pull
-npm install
+git clone https://github.com/TheAmazingBuilder/Gaia.git
+cd Gaia
+npm ci
+cp .env.example .env # fill in your own values (see below)
 npx prisma db push
 npx prisma generate
-npm run dev
+npm run dev # http://localhost:3000
 ```
 
-Then open http://localhost:3000, create an account, and write.
+Apply the Supabase access script (`prisma/rls.sql`, SQL Editor): it enables
+deny-all Row Level Security on every table so the public PostgREST API
+cannot read or write anything. The real isolation is the app itself, which
+scopes every query to the signed-in user; the service role key stays
+server-side only.
 
-> **Database note:** `npx prisma db push` must be run from a machine that can
-> reach the database. On the build VM it is blocked by the egress proxy (same
-> limitation as for Promethe) — run it from your PC. After the push, apply
-> `prisma/rls.sql` in the Supabase SQL editor (20 RLS policies on the
-> `gaia_*` tables, `user_id = auth.uid()::text` — the `::text` cast is
-> mandatory, Supabase `auth.uid()` returns uuid while app ids are text cuid,
-> see Promethe fix `e2f1d57`). RLS is defence in depth for direct Supabase
-> access; the Next.js server enforces userId scoping in code.
+## Environment variables
 
-Environment: copy `.env.example` to `.env` and set `DATABASE_URL`
-(pooler, port 6543) and `DIRECT_URL` (Session pooler, port 5432, same
-password).
-Never commit `.env` — it is gitignored. No other secret is needed.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Supabase Postgres, Transaction pooler (port 6543) |
+| `DIRECT_URL` | Yes | Supabase Postgres, Session pooler (port 5432) |
+| `SUPABASE_URL` | Yes | Supabase project URL (file storage) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-side storage access (bucket `gaia-files`) |
 
-## Verification (18 Nov 2026, build VM)
+Never commit a real `.env` - this repo is public.
 
-- `npm install` — 165 packages, OK.
-- `npx prisma generate` — OK (Prisma Client v6.19.3).
-- `npx prisma validate` — schema valid (needs `DATABASE_URL` and `DIRECT_URL`
-  set, even as placeholders, because the datasource reads them).
-- `npx tsc --noEmit` — 0 errors.
-- `npm run build` — OK: `/` and `/gaia` (dynamic), 36 API routes
-  (16 `/api/gaia/*` + 16 `/api/v1/gaia/*` + 4 `/api/auth/*`).
-- Smoke test of the production build (no database): `/` and `/gaia` return
-  200 with the sign-in screen; `/api/auth/me`, `/api/gaia/notes` and
-  `/api/v1/gaia/overview` without a session return 401 `UNAUTHORIZED`.
-- `npx prisma db push` was **not** run here (no credentials on the VM, proxy
-  blocked) — it is the first step on your PC, see above.
+## Deployment
 
-## Project layout
+1. **Supabase** - create a project, copy the pooler URLs into
+ `DATABASE_URL` / `DIRECT_URL`, run `npx prisma db push`, apply
+ `prisma/rls.sql`, and create a private storage bucket named
+ `gaia-files` (25 MB file limit).
+2. **Vercel** - import the repo (Next.js preset), set the environment
+ variables above, deploy. The build runs `prisma generate` before
+ `next build`, so the Prisma client always matches the current schema.
+
+## Project structure
 
 ```
-src/
-  app/
-    layout.tsx            Root layout (Geist fonts, Providers)
-    page.tsx / gaia/      Home = Gaïa (both routes)
-    api/
-      auth/               login, logout, me, signup
-      gaia/               16 Gaïa routes (implementation)
-      v1/gaia/            16 versioned re-exports
-  components/
-    app/                  Providers, RouterSync, GaiaHome, GaiaShell, AuthScreen
-    gaia/                 the 9 Gaïa components (verbatim from Promethe)
-    ui/                   shadcn primitives used by Gaïa
-  i18n/                   en-only config, dictionaries, provider
-  lib/
-    gaia/                 content, refs (trading kinds stubbed), templates, versioning
-    auth/                 password (scrypt), types, validators
-    api-client, db, rate-limit, router, routes, utils
-  server/
-    api.ts                minimal error mapping (401 / 500)
-    gaia.ts               all Gaïa data access (verbatim from Promethe)
-    session.ts            opaque-token cookie sessions (adapted from Promethe)
-messages/en.json          gaia.* + common.cancel/retry only
-prisma/
-  schema.prisma           User + AuthSession + 5 Gaïa models
-  rls.sql                 20 RLS policies on gaia_* (apply in Supabase)
+prisma/ # schema, RLS + search-index SQL scripts
+src/app/ # App Router pages + API routes (/api/gaia, /api/v1/gaia)
+src/modules/ # domains: editor, notes, knowledge, files,
+ # productivity, sharing, integrations, security
+src/shared/ # kernel: auth, database, http, ui preferences
+src/components/ # app shell, providers, UI primitives
+messages/ # i18n catalogs (en, fr)
+tests/ # unit + integration tests (Node test runner)
+e2e/ # Playwright end-to-end specs
+docs/ # architecture & operations notes
 ```
+
+## Tests
+
+```bash
+npm test # unit + integration tests (integration needs DATABASE_URL)
+npm run lint # ESLint (incl. jsx-a11y rules)
+npm run typecheck # tsc --noEmit
+npm run test:e2e # Playwright (needs a production build first)
+```
+
+## License
+
+MIT - see [LICENSE](LICENSE).

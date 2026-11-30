@@ -18,7 +18,7 @@ interface PageHeaderProps {
 
 /**
  * Shared page header: every view in the app uses this so page titles stay
- * uniform — one size, one weight, one description style. The title is
+ * uniform - one size, one weight, one description style. The title is
  * always `text-2xl font-bold tracking-tight` and the description is always
  * `text-sm text-muted-foreground` with the same spacing underneath.
  */

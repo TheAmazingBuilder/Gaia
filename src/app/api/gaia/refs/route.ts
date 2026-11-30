@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
-import { gaiaErrorResponse, listGaiaRefs } from "@/server/gaia";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { listGaiaRefs } from "@/modules/knowledge/services/references";
 
 /** GET /api/gaia/refs?q=&kind= : entity picker (max 40). */
 export async function GET(req: Request) {

@@ -1,5 +1,5 @@
 /**
- * Clean-URL routing — pure functions, no Next.js imports (unit-testable).
+ * Clean-URL routing - pure functions, no Next.js imports (unit-testable).
  *
  * Minimal Gaïa-only equivalent of Promethe src/lib/routes.ts. The whole app
  * lives on two real App Router pages (/ and /gaia) that render the same
@@ -9,12 +9,12 @@
  * Legacy "#/..." hrefs stored in old notes (from Promethe) are accepted on
  * input: "#/gaia?..." maps to the same view; any other legacy hash
  * (e.g. "#/trades?trade=...") has no target in this standalone app and
- * falls back to the Gaïa home — never a dead link, never invented data.
+ * falls back to the Gaïa home - never a dead link, never invented data.
  */
 
 export interface AppRoute {
   view: "gaia";
-  /** Query params (?tab=..., ?note=...) — drill-down filters etc. */
+  /** Query params (?tab=..., ?note=...) - drill-down filters etc. */
   query?: Record<string, string>;
 }
 
@@ -52,7 +52,7 @@ export function parseHash(hash: string): AppRoute {
     return { view: "gaia", query: queryFromParams(params) };
   }
   // Legacy trading hash (e.g. "#/trades?trade=..."): no trading module in
-  // this standalone app — land on the Gaïa home instead of a dead link.
+  // this standalone app - land on the Gaïa home instead of a dead link.
   return { view: "gaia", query: {} };
 }
 

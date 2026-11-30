@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/session";
-import { apiError } from "@/server/api";
-import { gaiaErrorResponse, restoreNote } from "@/server/gaia";
+import { requireUser } from "@/shared/auth/session";
+import { apiError } from "@/shared/http/api";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { restoreNote } from "@/modules/notes/services/notes-lifecycle";
 
 /** POST /api/gaia/notes/[id]/restore : sortir une note de la corbeille. */
 type Ctx = { params: Promise<{ id: string }> };
