@@ -1,14 +1,4 @@
-/** Parse une colonne JSON String en tableau de chaînes (défaut [] si vide ou corrompue). */
-export function parseJsonStringArray(
-  stored: string | null | undefined,
-): string[] {
-  if (!stored) return [];
-  try {
-    const parsed: unknown = JSON.parse(stored);
-    return Array.isArray(parsed)
-      ? parsed.filter((v): v is string => typeof v === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
+// Façade temporaire (migration modulaire, Étape 2.4 Editor) : le code vit
+// désormais dans src/modules/editor/domain/json.ts. À supprimer après
+// migration de tous les consommateurs (Étape 5).
+export { parseJsonStringArray } from "@/modules/editor/domain/json";
