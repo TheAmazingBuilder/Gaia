@@ -48,15 +48,25 @@ export function listUserHabits(userId: string) {
 }
 
 export function createUserHabit(userId: string, data: { name: string; icon?: string | null }) {
-  return db.habit.create({ data: { userId, ...data } });
+  return db.habit.create({
+    data: { userId, ...data },
+    include: { checks: { orderBy: { date: "asc" }, select: { date: true } } },
+  });
 }
 
 export function findUserHabit(userId: string, habitId: string) {
-  return db.habit.findFirst({ where: { id: habitId, userId } });
+  return db.habit.findFirst({
+    where: { id: habitId, userId },
+    include: { checks: { orderBy: { date: "asc" }, select: { date: true } } },
+  });
 }
 
 export function updateUserHabit(habitId: string, data: { name?: string; icon?: string | null }) {
-  return db.habit.update({ where: { id: habitId }, data });
+  return db.habit.update({
+    where: { id: habitId },
+    data,
+    include: { checks: { orderBy: { date: "asc" }, select: { date: true } } },
+  });
 }
 
 export function deleteUserHabit(habitId: string) {
