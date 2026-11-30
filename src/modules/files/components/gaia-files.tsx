@@ -71,6 +71,7 @@ import {
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 import { GaiaPdfViewer } from "@/modules/files/components/gaia-pdf-viewer";
+import { GaiaOfficeViewer, officeFormatOf } from "@/modules/files/components/gaia-office-viewer";
 
 export function FileKindIcon({ kind, className }: { kind: GaiaFileKind; className?: string }) {
   const cls = className ?? "size-4";
@@ -118,6 +119,9 @@ export function FilePreview({ file, t }: { file: GaiaFileDetailDTO; t: GaiaT }) 
         <video controls src={url} className="max-h-[480px] w-full" preload="metadata" />
       </div>
     );
+  }
+  if (officeFormatOf(file)) {
+    return <GaiaOfficeViewer file={file} t={t} />;
   }
   if (file.mimeType.startsWith("text/") || /\.(md|csv|json|txt)$/i.test(file.name)) {
     return <TextFilePreview file={file} t={t} />;
