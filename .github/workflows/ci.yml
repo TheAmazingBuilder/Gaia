@@ -60,7 +60,7 @@ jobs:
         run: npm test
 
       - name: Lint
-        run: npm run lint  
+        run: npm run lint
 
       - name: TypeScript validation
         run: npm run typecheck
