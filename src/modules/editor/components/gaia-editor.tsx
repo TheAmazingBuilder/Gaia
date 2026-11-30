@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, ApiClientError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -391,6 +391,7 @@ export function GaiaEditor({
 
   const [draft, setDraft] = React.useState<DraftState | null>(null);
   const [status, setStatus] = React.useState<SaveStatus>("saved");
+  const [conflict, setConflict] = React.useState(false);
   const [savedAt, setSavedAt] = React.useState<string | null>(null);
   const [versionsOpen, setVersionsOpen] = React.useState(false);
   const [printOpen, setPrintOpen] = React.useState(false);
@@ -518,7 +519,13 @@ export function GaiaEditor({
         dirtyRef.current = true;
         saveErrorRef.current = true;
         setStatus("error");
-        toast({ variant: "destructive", title: gaiaErrorMessage(err) });
+        if (err instanceof ApiClientError && err.code === "NOTE_EDIT_CONFLICT") {
+          // Conflit multi-sessions (LOT C2) : le brouillon local est conservé,
+          // l'utilisateur choisit via le bandeau (recharger ou écraser).
+          setConflict(true);
+        } else {
+          toast({ variant: "destructive", title: gaiaErrorMessage(err) });
+        }
       } finally {
         if (saveInFlightRef.current === savePromise) {
           saveInFlightRef.current = null;
@@ -532,6 +539,44 @@ export function GaiaEditor({
       await flushSaveRef.current();
     }
   }, [noteId, toast, updateNote]);
+
+  // Résolution de conflit multi-sessions (LOT C2).
+  const resolveConflictReload = React.useCallback(async () => {
+    const fresh = await noteQuery.refetch();
+    const freshNote = fresh.data?.note ?? null;
+    if (!freshNote) return;
+    lastAdoptedUpdatedAtRef.current = freshNote.updatedAt;
+    dirtyRef.current = false;
+    saveErrorRef.current = false;
+    setConflict(false);
+    setDraftState({
+      title: freshNote.title,
+      icon: freshNote.icon,
+      folderId: freshNote.folderId,
+      tagIds: [...freshNote.tagIds],
+      favorite: freshNote.favorite,
+      blocks:
+        freshNote.blocks.length > 0
+          ? freshNote.blocks
+          : [{ id: newBlockId(), type: "paragraph", text: "" }],
+      cover: freshNote.cover ?? null,
+      wordGoal: freshNote.wordGoal ?? null,
+      properties: freshNote.properties ?? [],
+    });
+    setSavedAt(freshNote.updatedAt);
+    setStatus("saved");
+  }, [noteQuery, setDraftState]);
+
+  const resolveConflictKeepMine = React.useCallback(async () => {
+    const fresh = await noteQuery.refetch();
+    const freshNote = fresh.data?.note ?? null;
+    if (!freshNote) return;
+    // Rebase le CAS sur la version serveur actuelle, puis re-sauve le brouillon.
+    lastAdoptedUpdatedAtRef.current = freshNote.updatedAt;
+    saveErrorRef.current = false;
+    setConflict(false);
+    await flushSaveRef.current();
+  }, [noteQuery]);
 
   const flushSaveRef = React.useRef(flushSave);
   React.useEffect(() => {
@@ -1697,6 +1742,24 @@ export function GaiaEditor({
                 {t("gaia.shared.edited")} {gaiaRelativeTime(serverNote.updatedAt, tr)}
               </span>
             </p>
+            {conflict ? (
+              <div
+                data-testid="gaia-edit-conflict"
+                role="alert"
+                className="mt-3 flex flex-col gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
+              >
+                <p className="font-semibold">{t("gaia.editor.conflictTitle")}</p>
+                <p className="text-muted-foreground">{t("gaia.editor.conflictDescription")}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" variant="outline" onClick={() => void resolveConflictReload()}>
+                    {t("gaia.editor.conflictReload")}
+                  </Button>
+                  <Button type="button" size="sm" onClick={() => void resolveConflictKeepMine()}>
+                    {t("gaia.editor.conflictKeepMine")}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <button
