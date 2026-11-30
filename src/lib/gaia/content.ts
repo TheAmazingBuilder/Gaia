@@ -21,15 +21,15 @@
  * - Commentaires par bloc (`comments`) et métadonnées de tableau
  *   (`tableMeta` : tri, types de colonnes).
  */
-export { parseInlineSegments, stripInlineMarkers } from "./inline";
-export type { InlineSegment } from "./inline";
+export { parseInlineSegments, stripInlineMarkers } from "@/modules/editor/domain/inline";
+export type { InlineSegment } from "@/modules/editor/domain/inline";
 
 
-export { GAIA_BLOCK_TYPES, GAIA_CALLOUT_TONES, GAIA_REF_KINDS, gaiaBlockTypeSchema, gaiaCalloutToneSchema, gaiaRefKindSchema, GAIA_MAX_BLOCKS, GAIA_MAX_BLOCK_TEXT, GAIA_MAX_TABLE_ROWS, GAIA_MAX_TABLE_COLS, GAIA_MAX_IMAGE_SRC, GAIA_MAX_NESTING_DEPTH, GAIA_MAX_CHILDREN, GAIA_MAX_COLUMNS, GAIA_MAX_COMMENTS, GAIA_TABLE_COL_TYPES, gaiaTableColTypeSchema, gaiaTableMetaInputSchema, gaiaBlockCommentInputSchema, gaiaBlockRefInputSchema, gaiaBlockInputSchema, gaiaBlocksInputSchema } from "./block-schema";
+export { GAIA_BLOCK_TYPES, GAIA_CALLOUT_TONES, GAIA_REF_KINDS, gaiaBlockTypeSchema, gaiaCalloutToneSchema, gaiaRefKindSchema, GAIA_MAX_BLOCKS, GAIA_MAX_BLOCK_TEXT, GAIA_MAX_TABLE_ROWS, GAIA_MAX_TABLE_COLS, GAIA_MAX_IMAGE_SRC, GAIA_MAX_NESTING_DEPTH, GAIA_MAX_CHILDREN, GAIA_MAX_COLUMNS, GAIA_MAX_COMMENTS, GAIA_TABLE_COL_TYPES, gaiaTableColTypeSchema, gaiaTableMetaInputSchema, gaiaBlockCommentInputSchema, gaiaBlockRefInputSchema, gaiaBlockInputSchema, gaiaBlocksInputSchema } from "@/modules/editor/domain/block-schema";
 
-export type { GaiaBlockType, GaiaCalloutTone, GaiaRefKind, GaiaTableColType, GaiaTableMeta, GaiaBlockComment, GaiaBlockInput, GaiaBlockRef, GaiaBlock } from "./block-schema";
+export type { GaiaBlockType, GaiaCalloutTone, GaiaRefKind, GaiaTableColType, GaiaTableMeta, GaiaBlockComment, GaiaBlockInput, GaiaBlockRef, GaiaBlock } from "@/modules/editor/domain/block-schema";
 
-export { newBlockId, newSyncId, newCommentId } from "./block-ids";
+export { newBlockId, newSyncId, newCommentId } from "@/modules/editor/domain/block-ids";
 
 // ── Formatage riche inline ─────────────────────────────────────────────────
 // La syntaxe et le parser vivent dans ./inline.ts (client-safe, sans
@@ -37,16 +37,16 @@ export { newBlockId, newSyncId, newCommentId } from "./block-ids";
 // ── Parcours récursif ──────────────────────────────────────────────────────
 // flattenBlocks + extractHeadings vivent dans ./tree.ts (client-safe) ;
 // content.ts les importe (usage local) et les ré-exporte pour le serveur.
-export { extractHeadings, flattenBlocks } from "./tree";
+export { extractHeadings, flattenBlocks } from "@/modules/editor/domain/tree";
 
 // ── Normalisation / relecture ──────────────────────────────────────────────
 
 
-export { isSafeImageSrc, isSafeEmbedUrl } from "./block-safety";
+export { isSafeImageSrc, isSafeEmbedUrl } from "@/modules/editor/domain/block-safety";
 
-export { normalizeBlocks, parseStoredBlocks, parseJsonBlocks } from "./block-serialization";
+export { normalizeBlocks, parseStoredBlocks, parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
 
-export { parseJsonStringArray } from "./json";
+export { parseJsonStringArray } from "@/modules/editor/domain/json";
 
 export {
   textOfBlocks,
@@ -57,4 +57,4 @@ export {
   countOpenTodos,
   excerptOf,
   searchSnippet,
-} from "./text";
+} from "@/modules/editor/domain/text";
