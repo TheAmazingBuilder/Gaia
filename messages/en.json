@@ -1000,7 +1000,27 @@
       "apiKeyWriteScope": "Allow writing",
       "apiKeyCreate": "Create key",
       "apiKeyShownOnce": "Copy this key now — it won't be shown again:",
-      "apiDocsLink": "API documentation (OpenAPI)"
+      "apiDocsLink": "API documentation (OpenAPI)",
+      "exportTitle": "Export my data",
+      "exportHint": "Download everything: notes (Markdown + JSON), files, tasks, habits, goals and bookmarks in one ZIP. Your data is never locked in.",
+      "exportButton": "Download full export (ZIP)",
+      "webhooksTitle": "Webhooks",
+      "webhooksHint": "Gaïa POSTs signed events (note/task created, updated, deleted, completed) to your URL. Verify the x-gaia-signature HMAC-SHA256 header with the secret.",
+      "webhookCreate": "Add webhook",
+      "mcpTitle": "MCP servers",
+      "mcpHint": "Connect external MCP servers (HTTP JSON-RPC) and call their tools from Gaïa.",
+      "mcpServerHint": "Your own Gaïa MCP endpoint for external assistants (API key required):",
+      "mcpNamePlaceholder": "Server name",
+      "mcpAdd": "Add server",
+      "mcpListTools": "Tools",
+      "mcpTools": "Available tools",
+      "mcpToolPlaceholder": "tool name",
+      "mcpCall": "Call",
+      "clipTitle": "Web clipper",
+      "clipHint": "Save a web page as a note. External tools can POST to /api/v1/gaia/clip with an API key.",
+      "clipButton": "Clip page",
+      "clipDone": "Clipped to note",
+      "clipError": "Could not clip this page."
     },
     "import": {
       "button": "Import",
@@ -1010,6 +1030,17 @@
       "importedNotes": "note(s) imported",
       "skippedFiles": "file(s) skipped",
       "error": "Import failed. Check the file and try again."
+    },
+    "feeds": {
+      "title": "RSS feeds",
+      "hint": "Follow blogs and news sites; new articles land here.",
+      "urlPlaceholder": "https://example.com/feed.xml",
+      "follow": "Follow",
+      "refresh": "Refresh",
+      "unfollow": "Unfollow",
+      "empty": "No articles yet. Follow a feed to get started.",
+      "markRead": "Read",
+      "markUnread": "Unread"
     }
   },
   "common": {

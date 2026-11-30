@@ -1,3 +1,4 @@
+import { emitWebhookEvent } from "@/modules/integrations/services/webhooks";
 import "server-only";
 
 import {
@@ -80,11 +81,17 @@ const deps: ProductivityDependencies = {
 export function listTasks(userId: string) {
   return listTasksQuery(userId, deps);
 }
-export function createTask(userId: string, input: unknown) {
-  return createTaskCommand(userId, input, deps);
+export async function createTask(userId: string, input: unknown) {
+  const result = await createTaskCommand(userId, input, deps);
+  void emitWebhookEvent(userId, "task.created", { taskId: result.task.id, title: result.task.title });
+  return result;
 }
-export function updateTask(userId: string, taskId: string, input: unknown) {
-  return updateTaskCommand(userId, taskId, input, deps);
+export async function updateTask(userId: string, taskId: string, input: unknown) {
+  const result = await updateTaskCommand(userId, taskId, input, deps);
+  if (result.task.status === "done") {
+    void emitWebhookEvent(userId, "task.completed", { taskId: result.task.id, title: result.task.title });
+  }
+  return result;
 }
 export function deleteTask(userId: string, taskId: string) {
   return deleteTaskCommand(userId, taskId, deps);

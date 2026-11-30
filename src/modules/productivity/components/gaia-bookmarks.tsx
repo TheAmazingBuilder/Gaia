@@ -1,4 +1,5 @@
 "use client";
+import { FeedsSection } from "@/modules/productivity/components/gaia-feeds";
 
 /**
  * Gaïa — signets et liste de lectures (Module 6, P12/P13).
@@ -170,6 +171,7 @@ export function BookmarksPanel() {
           ) : null}
         </div>
       )}
+          <FeedsSection />
     </div>
   );
 }

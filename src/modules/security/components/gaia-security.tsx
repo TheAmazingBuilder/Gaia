@@ -6,7 +6,7 @@
  * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
  */
 import * as React from "react";
-import { KeyRound, MonitorSmartphone, Plug, ScrollText, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { Download, KeyRound, MonitorSmartphone, Plug, Scissors, ScrollText, Server, ShieldCheck, Trash2, TriangleAlert, Webhook } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  useCallGaiaMcpTool,
+  useClipGaiaPage,
   useCreateGaiaApiKey,
+  useCreateGaiaMcpServer,
+  useCreateGaiaWebhook,
+  useDeleteGaiaWebhook,
+  useGaiaMcpServers,
+  useGaiaMcpTools,
+  useGaiaWebhooks,
   useDeleteGaiaAccount,
   useGaiaApiKeys,
   useRevokeGaiaApiKey,
@@ -74,6 +82,24 @@ export function SecurityPanel() {
   const [apiKeyName, setApiKeyName] = React.useState("");
   const [apiKeyWrite, setApiKeyWrite] = React.useState(false);
   const [newApiKey, setNewApiKey] = React.useState<string | null>(null);
+  const webhooksQuery = useGaiaWebhooks();
+  const createWebhook = useCreateGaiaWebhook();
+  const deleteWebhook = useDeleteGaiaWebhook();
+  const [webhookUrl, setWebhookUrl] = React.useState("");
+  const [webhookSecret, setWebhookSecret] = React.useState<string | null>(null);
+  const mcpServersQuery = useGaiaMcpServers();
+  const createMcpServer = useCreateGaiaMcpServer();
+  const [mcpName, setMcpName] = React.useState("");
+  const [mcpUrl, setMcpUrl] = React.useState("");
+  const [selectedMcpServer, setSelectedMcpServer] = React.useState<string | null>(null);
+  const mcpToolsQuery = useGaiaMcpTools(selectedMcpServer);
+  const callMcpTool = useCallGaiaMcpTool();
+  const [mcpToolName, setMcpToolName] = React.useState("");
+  const [mcpToolArgs, setMcpToolArgs] = React.useState("{}");
+  const [mcpResult, setMcpResult] = React.useState<string | null>(null);
+  const clipPage = useClipGaiaPage();
+  const [clipUrl, setClipUrl] = React.useState("");
+  const [clipStatus, setClipStatus] = React.useState<string | null>(null);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6">
@@ -322,6 +348,173 @@ export function SecurityPanel() {
             {tr("gaia.security.apiDocsLink")}
           </a>
         </p>
+      </section>
+
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Webhook className="h-4 w-4" /> {tr("gaia.security.webhooksTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.webhooksHint")}</p>
+        <ul className="mb-3 space-y-2">
+          {(webhooksQuery.data?.webhooks ?? []).map((hook) => (
+            <li key={hook.id} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{hook.url}</p>
+                <p className="text-xs text-muted-foreground">{hook.events.join(", ")}</p>
+              </div>
+              <Button size="sm" variant="ghost" disabled={deleteWebhook.isPending} onClick={() => deleteWebhook.mutate(hook.id)}>
+                <Trash2 className="mr-1 h-3.5 w-3.5" /> {tr("gaia.security.revoke")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <Input
+            value={webhookUrl}
+            onChange={(event) => setWebhookUrl(event.target.value)}
+            placeholder="https://example.com/webhook"
+            className="max-w-md"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={createWebhook.isPending || webhookUrl.trim() === ""}
+            onClick={async () => {
+              const result = await createWebhook.mutateAsync({
+                url: webhookUrl.trim(),
+                events: ["note.created", "note.updated", "note.deleted", "task.created", "task.completed"],
+              });
+              setWebhookSecret(result.secret);
+              setWebhookUrl("");
+            }}
+          >
+            {tr("gaia.security.webhookCreate")}
+          </Button>
+        </div>
+        {webhookSecret ? (
+          <div className="mt-3 rounded-lg border p-3">
+            <p className="mb-1 text-sm font-medium">{tr("gaia.security.apiKeyShownOnce")}</p>
+            <code className="block break-all rounded bg-muted px-2 py-1 text-xs">{webhookSecret}</code>
+          </div>
+        ) : null}
+      </section>
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Server className="h-4 w-4" /> {tr("gaia.security.mcpTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.mcpHint")}</p>
+        <p className="mb-3 text-xs text-muted-foreground">
+          {tr("gaia.security.mcpServerHint")} <code>/api/mcp</code>
+        </p>
+        <ul className="mb-3 space-y-2">
+          {(mcpServersQuery.data?.servers ?? []).map((server) => (
+            <li key={server.id} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{server.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{server.url}</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setSelectedMcpServer(server.id)}>
+                {tr("gaia.security.mcpListTools")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <Input value={mcpName} onChange={(e) => setMcpName(e.target.value)} placeholder={tr("gaia.security.mcpNamePlaceholder")} className="max-w-48" />
+          <Input value={mcpUrl} onChange={(e) => setMcpUrl(e.target.value)} placeholder="https://example.com/mcp" className="max-w-md" />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={createMcpServer.isPending || mcpName.trim() === "" || mcpUrl.trim() === ""}
+            onClick={async () => {
+              await createMcpServer.mutateAsync({ name: mcpName.trim(), url: mcpUrl.trim() });
+              setMcpName("");
+              setMcpUrl("");
+            }}
+          >
+            {tr("gaia.security.mcpAdd")}
+          </Button>
+        </div>
+        {selectedMcpServer ? (
+          <div className="mt-3 space-y-2 rounded-lg border p-3">
+            <p className="text-sm font-medium">{tr("gaia.security.mcpTools")}</p>
+            {mcpToolsQuery.isLoading ? (
+              <p className="text-sm text-muted-foreground">{tr("gaia.security.loading")}</p>
+            ) : (
+              <ul className="space-y-1 text-sm">
+                {(mcpToolsQuery.data?.tools?.tools ?? []).map((tool) => (
+                  <li key={tool.name}>
+                    <button type="button" className="underline" onClick={() => setMcpToolName(tool.name)}>
+                      <code>{tool.name}</code>
+                    </button>
+                    {tool.description ? <span className="text-muted-foreground"> — {tool.description}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Input value={mcpToolName} onChange={(e) => setMcpToolName(e.target.value)} placeholder={tr("gaia.security.mcpToolPlaceholder")} className="max-w-48" />
+              <Input value={mcpToolArgs} onChange={(e) => setMcpToolArgs(e.target.value)} placeholder='{"query":"…"}' className="max-w-md" />
+              <Button
+                size="sm"
+                disabled={callMcpTool.isPending || mcpToolName.trim() === ""}
+                onClick={async () => {
+                  try {
+                    const args = JSON.parse(mcpToolArgs || "{}") as Record<string, unknown>;
+                    const result = await callMcpTool.mutateAsync({ serverId: selectedMcpServer, tool: mcpToolName.trim(), args });
+                    setMcpResult(JSON.stringify(result.result, null, 2).slice(0, 4000));
+                  } catch (error) {
+                    setMcpResult(error instanceof Error ? error.message : "Error");
+                  }
+                }}
+              >
+                {tr("gaia.security.mcpCall")}
+              </Button>
+            </div>
+            {mcpResult ? <pre className="max-h-64 overflow-auto rounded bg-muted p-2 text-xs">{mcpResult}</pre> : null}
+          </div>
+        ) : null}
+      </section>
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Scissors className="h-4 w-4" /> {tr("gaia.security.clipTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.clipHint")}</p>
+        <div className="flex flex-wrap gap-2">
+          <Input value={clipUrl} onChange={(e) => setClipUrl(e.target.value)} placeholder="https://example.com/article" className="max-w-md" />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={clipPage.isPending || clipUrl.trim() === ""}
+            onClick={async () => {
+              try {
+                const result = await clipPage.mutateAsync({ url: clipUrl.trim() });
+                setClipStatus(`${tr("gaia.security.clipDone")}: ${result.title}`);
+                setClipUrl("");
+              } catch {
+                setClipStatus(tr("gaia.security.clipError"));
+              }
+            }}
+          >
+            {tr("gaia.security.clipButton")}
+          </Button>
+        </div>
+        {clipStatus ? <p className="mt-2 text-sm">{clipStatus}</p> : null}
+      </section>
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Download className="h-4 w-4" /> {tr("gaia.security.exportTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.exportHint")}</p>
+        <Button size="sm" variant="outline" asChild>
+          <a href="/api/v1/gaia/export/workspace" download>
+            <Download className="mr-1 h-3.5 w-3.5" /> {tr("gaia.security.exportButton")}
+          </a>
+        </Button>
       </section>
 
       <section className="rounded-lg border border-destructive/40 p-4">

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { emitWebhookEvent } from "@/modules/integrations/services/webhooks";
 import { createNoteCommand, duplicateNoteCommand } from "@/modules/notes/services/commands";
 import { updateNoteCommand } from "@/modules/notes/services/update";
 import { findTemplateQuery } from "@/modules/notes/services/templates";
@@ -47,7 +48,7 @@ export async function createNote(
   userId: string,
   input: unknown,
 ): Promise<GaiaNoteResponse> {
-  return createNoteCommand(userId, input, {
+  const result = await createNoteCommand(userId, input, {
     validationError,
     noteNotFound: NOTE_NOT_FOUND,
     folderNotFound: FOLDER_NOT_FOUND,
@@ -62,6 +63,8 @@ export async function createNote(
     findActiveNote,
     noteResponse: noteResponseForOwner,
   });
+  void emitWebhookEvent(userId, "note.created", { noteId: result.note.id, title: result.note.title });
+  return result;
 }
 
 export async function updateNote(
@@ -69,7 +72,7 @@ export async function updateNote(
   noteId: string,
   input: unknown,
 ): Promise<GaiaNoteResponse> {
-  return updateNoteCommand(userId, noteId, input, {
+  const result = await updateNoteCommand(userId, noteId, input, {
     validationError,
     noteNotFound: NOTE_NOT_FOUND,
     folderNotFound: FOLDER_NOT_FOUND,
@@ -82,6 +85,8 @@ export async function updateNote(
       createNoteSnapshotIfNeeded(ownerId, note, noteSnapshotDependencies),
     noteResponse: noteResponseForOwner,
   });
+  void emitWebhookEvent(userId, "note.updated", { noteId: result.note.id, title: result.note.title });
+  return result;
 }
 
 export async function duplicateNote(

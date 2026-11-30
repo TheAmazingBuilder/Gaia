@@ -1,5 +1,6 @@
 import "server-only";
 
+import { emitWebhookEvent } from "@/modules/integrations/services/webhooks";
 import {
   purgeOwnedNoteAndRelations,
   findNoteForTrash,
@@ -24,7 +25,9 @@ const lifecycleDependencies: NoteLifecycleDependencies = {
 };
 
 export async function trashNote(userId: string, noteId: string): Promise<{ ok: true }> {
-  return trashNoteCommand(userId, noteId, lifecycleDependencies, { noteNotFound: NOTE_NOT_FOUND });
+  const result = await trashNoteCommand(userId, noteId, lifecycleDependencies, { noteNotFound: NOTE_NOT_FOUND });
+  void emitWebhookEvent(userId, "note.deleted", { noteId });
+  return result;
 }
 
 export async function restoreNote(userId: string, noteId: string): Promise<{ ok: true }> {

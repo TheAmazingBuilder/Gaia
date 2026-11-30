@@ -1688,3 +1688,171 @@ export function useConvertGaiaFileToNote() {
     onSuccess: () => invalidate(),
   });
 }
+
+// ── Module 8 — webhooks (I17) ───────────────────────────────────────────────
+
+export interface GaiaWebhookInfo {
+  id: string;
+  url: string;
+  events: string[];
+  enabled: boolean;
+  createdAt: string;
+}
+
+export function useGaiaWebhooks() {
+  return useQuery({
+    queryKey: ["gaia", "webhooks"],
+    queryFn: () => apiFetch<{ webhooks: GaiaWebhookInfo[] }>(`${GAIA_BASE}/webhooks`),
+  });
+}
+
+export function useCreateGaiaWebhook() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { url: string; events: string[] }) =>
+      apiFetch<{ id: string; url: string; events: string[]; secret: string }>(`${GAIA_BASE}/webhooks`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "webhooks"] }),
+  });
+}
+
+export function useDeleteGaiaWebhook() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (webhookId: string) =>
+      apiFetch<{ deleted: boolean }>(`${GAIA_BASE}/webhooks/${webhookId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "webhooks"] }),
+  });
+}
+
+// ── Module 8 — flux RSS (I18) ───────────────────────────────────────────────
+
+export interface GaiaFeedInfo {
+  id: string;
+  url: string;
+  title: string;
+  lastFetchedAt: string | null;
+}
+
+export interface GaiaFeedItemInfo {
+  id: string;
+  feedId: string;
+  title: string;
+  link: string;
+  summary: string;
+  publishedAt: string | null;
+  readAt: string | null;
+  feed: { title: string; url: string };
+}
+
+export function useGaiaFeeds() {
+  return useQuery({
+    queryKey: ["gaia", "feeds"],
+    queryFn: () => apiFetch<{ feeds: GaiaFeedInfo[]; items: GaiaFeedItemInfo[] }>(`${GAIA_BASE}/feeds`),
+  });
+}
+
+export function useFollowGaiaFeed() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (url: string) =>
+      apiFetch<{ feed: GaiaFeedInfo; added: number }>(`${GAIA_BASE}/feeds`, {
+        method: "POST",
+        body: JSON.stringify({ url }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "feeds"] }),
+  });
+}
+
+export function useRefreshGaiaFeed() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (feedId: string) =>
+      apiFetch<{ added: number }>(`${GAIA_BASE}/feeds/${feedId}/refresh`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "feeds"] }),
+  });
+}
+
+export function useUnfollowGaiaFeed() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (feedId: string) =>
+      apiFetch<{ deleted: boolean }>(`${GAIA_BASE}/feeds/${feedId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "feeds"] }),
+  });
+}
+
+export function useMarkGaiaFeedItemRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, read }: { itemId: string; read: boolean }) =>
+      apiFetch<{ item: GaiaFeedItemInfo }>(`${GAIA_BASE}/feeds/items/${itemId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ read }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "feeds"] }),
+  });
+}
+
+// ── Module 8 — serveurs MCP externes (I16) + clipper (I13) ─────────────────
+
+export interface GaiaMcpServerInfo {
+  id: string;
+  name: string;
+  url: string;
+  createdAt: string;
+}
+
+export function useGaiaMcpServers() {
+  return useQuery({
+    queryKey: ["gaia", "mcp-servers"],
+    queryFn: () => apiFetch<{ servers: GaiaMcpServerInfo[] }>(`${GAIA_BASE}/mcp-servers`),
+  });
+}
+
+export function useCreateGaiaMcpServer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; url: string; authHeader?: string }) =>
+      apiFetch<{ server: GaiaMcpServerInfo }>(`${GAIA_BASE}/mcp-servers`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "mcp-servers"] }),
+  });
+}
+
+export function useGaiaMcpTools(serverId: string | null) {
+  return useQuery({
+    queryKey: ["gaia", "mcp-servers", serverId, "tools"],
+    queryFn: () =>
+      apiFetch<{ tools: { tools?: Array<{ name: string; description?: string }> } }>(
+        `${GAIA_BASE}/mcp-servers/${serverId}/tools`,
+      ),
+    enabled: serverId !== null,
+  });
+}
+
+export function useCallGaiaMcpTool() {
+  return useMutation({
+    mutationFn: ({ serverId, tool, args }: { serverId: string; tool: string; args: Record<string, unknown> }) =>
+      apiFetch<{ result: unknown }>(`${GAIA_BASE}/mcp-servers/${serverId}/call`, {
+        method: "POST",
+        body: JSON.stringify({ tool, arguments: args }),
+      }),
+  });
+}
+
+export function useClipGaiaPage() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: { url?: string; title?: string; text?: string }) =>
+      apiFetch<{ noteId: string; title: string }>(`${GAIA_BASE}/clip`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
