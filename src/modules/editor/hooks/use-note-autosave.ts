@@ -68,7 +68,8 @@ export function useNoteAutosave({
 
     const revision = draftRevisionRef.current;
     setStatus("saving");
-    const savePromise: Promise<void> = (async () => {
+    const saveHolder: { promise: Promise<void> | null } = { promise: null };
+    saveHolder.promise = (async () => {
       try {
         const res = await updateNote.mutateAsync({
           noteId,
@@ -122,13 +123,13 @@ export function useNoteAutosave({
           toast({ variant: "destructive", title: gaiaErrorMessage(err) });
         }
       } finally {
-        if (saveInFlightRef.current === savePromise) {
+        if (saveInFlightRef.current === saveHolder.promise) {
           saveInFlightRef.current = null;
         }
       }
     })();
-    saveInFlightRef.current = savePromise;
-    await savePromise;
+    saveInFlightRef.current = saveHolder.promise;
+    await saveHolder.promise;
 
     if (dirtyRef.current && !saveErrorRef.current) {
       await flushSaveRef.current();

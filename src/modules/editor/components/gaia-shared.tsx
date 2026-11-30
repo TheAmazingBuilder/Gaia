@@ -331,6 +331,15 @@ export const GAIA_DEFAULT_PARAMS: GaiaNotesParams = {
   pageSize: 50,
 };
 
+export type GaiaNotePropertyType = "text" | "number" | "date" | "checkbox" | "select";
+
+export interface GaiaNoteProperty {
+  key: string;
+  value: string;
+  type: GaiaNotePropertyType;
+  options?: string[];
+}
+
 export type GaiaT = (key: string) => string;
 
 export function newBlockId(): string {

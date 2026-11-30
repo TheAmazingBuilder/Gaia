@@ -38,8 +38,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  newBlockId,
   type GaiaBlock,
   type GaiaBlockType,
+  type GaiaRefKind,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 import {
@@ -51,6 +53,18 @@ import {
   TocBlock,
 } from "@/modules/editor/components/gaia-advanced-blocks";
 import type { BlockListId } from "@/modules/editor/domain/tree";
+import {
+  blockTypeLabel,
+  numberedIndexFor,
+  TEXT_BLOCK_TYPES,
+  TURN_INTO_TYPES,
+} from "@/modules/editor/domain/editor-helpers";
+export {
+  blockTypeLabel,
+  numberedIndexFor,
+  TEXT_BLOCK_TYPES,
+  TURN_INTO_TYPES,
+} from "@/modules/editor/domain/editor-helpers";
 import {
   CalloutBlock,
   FileBlock,
@@ -108,37 +122,6 @@ export interface GaiaBlockOps {
   makeSynced: (id: string) => void;
 }
 
-export const TEXT_BLOCK_TYPES: GaiaBlockType[] = [
-  "paragraph",
-  "h1",
-  "h2",
-  "h3",
-  "bullet",
-  "numbered",
-  "todo",
-  "quote",
-  "callout",
-  "code",
-  "toggle",
-  "synced",
-];
-
-export const TURN_INTO_TYPES: GaiaBlockType[] = [...TEXT_BLOCK_TYPES];
-
-export function blockTypeLabel(type: GaiaBlockType, t: GaiaT): string {
-  if (type === "ref") return t("gaia.refKinds.note");
-  return t(`gaia.blockTypes.${type}`);
-}
-
-/** Number within the current consecutive run of numbered blocks (per-section). */
-export function numberedIndexFor(blocks: GaiaBlock[], index: number): number {
-  let n = 0;
-  for (let i = index; i >= 0; i--) {
-    if (blocks[i].type !== "numbered") break;
-    n++;
-  }
-  return n;
-}
 
 // ── Slash commands ───────────────────────────────────────────────────────────
 

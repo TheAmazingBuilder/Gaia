@@ -94,6 +94,7 @@ import { stripInlineMarkers } from "@/modules/editor/domain/inline";
 import { useNoteAutosave } from "@/modules/editor/hooks/use-note-autosave";
 import {
   blocksToMarkdown,
+  blocksToMarkdownLines,
   cloneBlockDeep,
   downloadText,
   editorStats,

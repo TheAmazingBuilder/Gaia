@@ -6,7 +6,7 @@
 import { newBlockId } from "./block-ids.ts";
 import { stripInlineMarkers } from "./inline.ts";
 import { extractHeadings, flattenBlocks } from "./tree.ts";
-import type { GaiaBlock } from "./block-schema.ts";
+import type { GaiaBlock, GaiaBlockType } from "./block-schema.ts";
 import type { GaiaNoteProperty } from "@/modules/notes/types";
 import type { GaiaRefKind, GaiaT } from "@/modules/editor/components/gaia-shared";
 import type { EditorStats } from "@/modules/editor/components/gaia-editor-panels";
@@ -238,4 +238,38 @@ export function slugify(title: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return slug === "" ? "note" : slug;
+}
+
+// ── Types de blocs (déplacés depuis gaia-blocks, LOT D2) ─────────────────────
+
+export const TEXT_BLOCK_TYPES: GaiaBlockType[] = [
+  "paragraph",
+  "h1",
+  "h2",
+  "h3",
+  "bullet",
+  "numbered",
+  "todo",
+  "quote",
+  "callout",
+  "code",
+  "toggle",
+  "synced",
+];
+
+export const TURN_INTO_TYPES: GaiaBlockType[] = [...TEXT_BLOCK_TYPES];
+
+export function blockTypeLabel(type: GaiaBlockType, t: GaiaT): string {
+  if (type === "ref") return t("gaia.refKinds.note");
+  return t(`gaia.blockTypes.${type}`);
+}
+
+/** Number within the current consecutive run of numbered blocks (per-section). */
+export function numberedIndexFor(blocks: GaiaBlock[], index: number): number {
+  let n = 0;
+  for (let i = index; i >= 0; i--) {
+    if (blocks[i].type !== "numbered") break;
+    n++;
+  }
+  return n;
 }

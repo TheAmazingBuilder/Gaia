@@ -5,6 +5,7 @@
  * gaia-shared.tsx : requêtes et mutations /api/v1/gaia/*. Les types du
  * modèle restent dans gaia-shared (imports type-only, aucun cycle runtime).
  */
+import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
 import type {
@@ -17,6 +18,8 @@ import type {
   GaiaFolder,
   GaiaLessonRef,
   GaiaNote,
+  GaiaNoteProperty,
+  GaiaNotePropertyType,
   GaiaNoteRow,
   GaiaNotesParams,
   GaiaOverview,
@@ -547,15 +550,6 @@ export function useGaiaTodayWords() {
 }
 
 // ── Module 2 — Knowledge Management System (K01–K17) ────────────────────
-
-export type GaiaNotePropertyType = "text" | "number" | "date" | "checkbox" | "select";
-
-export interface GaiaNoteProperty {
-  key: string;
-  value: string;
-  type: GaiaNotePropertyType;
-  options?: string[];
-}
 
 export interface GaiaNoteRelation {
   id: string;

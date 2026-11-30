@@ -1,5 +1,5 @@
 import type { Note, NoteTag, NoteTemplate, Prisma } from "@prisma/client";
-import { db } from "@/shared/database/client";
+import { db } from "../../../shared/database/client.ts";
 import type { NoteListRow, NoteRowInput } from "@/modules/notes/types/list";
 
 /**

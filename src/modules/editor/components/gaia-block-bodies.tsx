@@ -47,6 +47,8 @@ import { formatFileSize } from "@/modules/files/domain/files";
 import { FileKindIcon, GaiaFilePicker } from "@/modules/files/components/gaia-files";
 import { displayCellValue } from "@/modules/editor/domain/table";
 import type { GaiaBlockOps } from "@/modules/editor/components/gaia-blocks";
+import { MARKDOWN_TRANSFORMS, slashFilterOf } from "@/modules/editor/components/gaia-slash-menu";
+import { blockTypeLabel } from "@/modules/editor/domain/editor-helpers";
 
 function autoResize(el: HTMLTextAreaElement) {
   el.style.height = "auto";

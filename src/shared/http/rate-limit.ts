@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { db } from "@/shared/database/client";
+import { db } from "../database/client.ts";
 
 let cleanupCounter = 0;
 

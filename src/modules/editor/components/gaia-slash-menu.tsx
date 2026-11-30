@@ -216,7 +216,7 @@ export function GaiaSlashMenu({
 
 // ── Text blocks ──────────────────────────────────────────────────────────────
 
-const MARKDOWN_TRANSFORMS: Array<{
+export const MARKDOWN_TRANSFORMS: Array<{
   test: (v: string) => boolean;
   type: GaiaBlockType;
   checked?: boolean;
