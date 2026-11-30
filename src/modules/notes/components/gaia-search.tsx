@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -198,26 +199,24 @@ export function SearchPanel({
           />
           {tr("gaia.search.favoritesOnly")}
         </label>
-        <label className="flex h-9 items-center gap-1.5 rounded-md border bg-card px-2 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {tr("gaia.search.after")}
-          <input
-            type="date"
+          <DatePicker
             value={afterDate}
-            onChange={(e) => setAfterDate(e.target.value)}
-            aria-label={tr("gaia.search.after")}
-            className="bg-transparent text-xs text-foreground outline-none"
+            onChange={setAfterDate}
+            ariaLabel={tr("gaia.search.after")}
+            className="h-9 text-xs"
           />
-        </label>
-        <label className="flex h-9 items-center gap-1.5 rounded-md border bg-card px-2 text-xs text-muted-foreground">
+        </span>
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {tr("gaia.search.before")}
-          <input
-            type="date"
+          <DatePicker
             value={beforeDate}
-            onChange={(e) => setBeforeDate(e.target.value)}
-            aria-label={tr("gaia.search.before")}
-            className="bg-transparent text-xs text-foreground outline-none"
+            onChange={setBeforeDate}
+            ariaLabel={tr("gaia.search.before")}
+            className="h-9 text-xs"
           />
-        </label>
+        </span>
         <p className="w-full text-[11px] text-muted-foreground">{tr("gaia.search.operatorsHint")}</p>
         {searching ? (
           <Button
