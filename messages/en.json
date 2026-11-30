@@ -601,7 +601,10 @@
       "timelineTitle": "Knowledge timeline",
       "timelineHint": "How your knowledge grew, month by month.",
       "timelineEmpty": "No notes yet.",
-      "monthStats": "{created} created · {edited} edited · {relations} relations"
+      "monthStats": "{created} created · {edited} edited · {relations} relations",
+      "timelineCreated": "Created",
+      "timelineEdited": "Edited",
+      "timelineRelations": "Relations"
     },
     "collections": {
       "title": "Smart collections",

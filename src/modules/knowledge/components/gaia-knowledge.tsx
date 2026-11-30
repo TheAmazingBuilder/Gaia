@@ -79,6 +79,7 @@ import {
 import { buildTree, type KnowledgeTreeNode } from "@/modules/knowledge/domain/knowledge";
 import { layoutGraph } from "@/modules/knowledge/domain/graph-layout";
 import { MASTERY_LEVELS, type MasteryLevel } from "@/modules/knowledge/domain/spaced-repetition";
+import type { GaiaKnowledgeTimelineMonth } from "@/modules/knowledge/types";
 
 const MASTERY_HEX: Record<MasteryLevel, string> = {
   forgotten: "#6B7280",
@@ -168,6 +169,74 @@ function monthLabel(month: string): string {
 
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-CA");
+}
+
+/**
+ * K16 : graphique mensuel (notes créées / éditées / relations), du plus
+ * ancien au plus récent. Cliquer un mois l'ouvre dans la liste ci-dessous.
+ */
+function TimelineChart({
+  months,
+  onSelectMonth,
+}: {
+  months: GaiaKnowledgeTimelineMonth[];
+  onSelectMonth: (month: string) => void;
+}) {
+  const t = useTranslations();
+  const chronological = [...months].reverse();
+  const max = Math.max(
+    1,
+    ...chronological.flatMap((m) => [m.created, m.edited, m.relations]),
+  );
+  const series = [
+    { key: "created", label: t("gaia.knowledge.timelineCreated"), bar: "bg-brand-cyan" },
+    { key: "edited", label: t("gaia.knowledge.timelineEdited"), bar: "bg-brand-coral" },
+    { key: "relations", label: t("gaia.knowledge.timelineRelations"), bar: "bg-muted-foreground/60" },
+  ] as const;
+
+  return (
+    <div className="mt-3 rounded-lg border p-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {series.map((s) => (
+          <span key={s.key} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className={`size-2 rounded-full ${s.bar}`} aria-hidden="true" />
+            {s.label}
+          </span>
+        ))}
+      </div>
+      <div className="mt-3 flex h-32 items-end gap-1.5" role="img" aria-label={t("gaia.knowledge.timelineTitle")}>
+        {chronological.map((month) => {
+          const [year, m] = month.month.split("-").map(Number);
+          const label = new Date(year, m - 1, 1).toLocaleDateString("en-US", { month: "short" });
+          return (
+            <button
+              key={month.month}
+              type="button"
+              onClick={() => onSelectMonth(month.month)}
+              title={`${monthLabel(month.month)} — ${t("gaia.knowledge.monthStats", {
+                created: month.created,
+                edited: month.edited,
+                relations: month.relations,
+              })}`}
+              className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 rounded-md px-0.5 hover:bg-muted/50"
+            >
+              <span className="flex h-full items-end gap-0.5">
+                {series.map((s) => (
+                  <span
+                    key={s.key}
+                    className={`w-1.5 rounded-t-sm sm:w-2 ${s.bar}`}
+                    style={{ height: `${Math.max(3, (month[s.key] / max) * 100)}%` }}
+                    aria-hidden="true"
+                  />
+                ))}
+              </span>
+              <span className="text-[10px] leading-none text-muted-foreground">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 // ── Collections: create / edit dialog ───────────────────────────────────────
@@ -738,6 +807,11 @@ export function KnowledgePanel({
         {timeline.length === 0 ? (
           <p className="mt-3 text-xs text-muted-foreground">{t("gaia.knowledge.timelineEmpty")}</p>
         ) : (
+          <>
+          <TimelineChart
+            months={timeline}
+            onSelectMonth={(month) => setOpenMonths((prev) => ({ ...prev, [month]: true }))}
+          />
           <div className="mt-3 space-y-2">
             {timeline.map((month, mi) => {
               const open = openMonths[month.month] ?? mi === 0;
@@ -792,6 +866,7 @@ export function KnowledgePanel({
               );
             })}
           </div>
+          </>
         )}
       </section>
 
