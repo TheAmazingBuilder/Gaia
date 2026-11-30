@@ -30,7 +30,7 @@
     "xlsx": "^0.18.5",
     "zod": "^4.0.2"
   },
-  "description": "Gaïa — personal knowledge workspace (notes, ideas, research and documentation), extracted from Promethe's Gaïa module.",
+  "description": "Ga\u00efa \u2014 personal knowledge workspace (notes, ideas, research and documentation), extracted from Promethe's Ga\u00efa module.",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.65.1",
@@ -56,7 +56,7 @@
     "start": "next start -p 3000",
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
-    "test": "node --conditions=react-server --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --conditions=react-server --experimental-strip-types --import ./tests/register-alias.mjs --test tests/*.test.mjs",
     "lint": "eslint src tests",
     "test:e2e": "playwright test"
   },
