@@ -4,7 +4,8 @@
  * Gaïa - aperçu des documents Office (Module 3, F11).
  *
  * .docx : conversion HTML via mammoth (chargé dynamiquement).
- * .xlsx/.xls/.ods : feuilles rendues en tableaux via SheetJS (xlsx),
+ * .xlsx/.xls/.ods : feuilles rendues en tableaux via SheetJS (@e965/xlsx,
+ * fork publié sur npm - le paquet "xlsx" d'origine n'a plus de correctifs),
  * avec onglets quand le classeur contient plusieurs feuilles.
  * Les autres formats (pptx, doc binaire…) retombent sur le message
  * « pas d'aperçu » de FilePreview.
@@ -52,7 +53,7 @@ export function GaiaOfficeViewer({ file, t }: { file: GaiaFileDetailDTO; t: Gaia
         const result = await mammoth.convertToHtml({ arrayBuffer: buffer });
         if (!cancelled) setHtml(result.value);
       } else {
-        const XLSX = await import("xlsx");
+        const XLSX = await import("@e965/xlsx");
         const workbook = XLSX.read(buffer, { type: "array" });
         const parsed = workbook.SheetNames.map((name) => ({
           name,
