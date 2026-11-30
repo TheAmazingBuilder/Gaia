@@ -1,17 +1,4 @@
-/**
- * Images : protocole restreint. Seules les URL http(s) et les data URL
- * d'images en base64 sont acceptées. Appelée à l'écriture (create / patch).
- */
-const SAFE_IMAGE_SRC =
-  /^(https?:\/\/|data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,)/i;
-
-export function isSafeImageSrc(src: string | undefined): boolean {
-  if (src === undefined) return true;
-  return SAFE_IMAGE_SRC.test(src);
-}
-
-/** Embeds : seules les URL https sont acceptées. */
-export function isSafeEmbedUrl(url: string | undefined): boolean {
-  if (url === undefined) return true;
-  return /^https:\/\//i.test(url);
-}
+// Façade temporaire (migration modulaire, Étape 2.4 Editor) : le code vit
+// désormais dans src/modules/editor/domain/block-safety.ts. À supprimer
+// après migration de tous les consommateurs (Étape 5).
+export { isSafeImageSrc, isSafeEmbedUrl } from "@/modules/editor/domain/block-safety";
