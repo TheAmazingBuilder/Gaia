@@ -1587,10 +1587,6 @@ export function useDisableGaiaTotp() {
 export const EDITOR_IMAGE_MAX_BYTES = 25 * 1024 * 1024;
 export const EDITOR_IMAGE_FALLBACK_MAX_BYTES = 2_000_000;
 
-export function gaiaFileDownloadUrl(fileId: string): string {
-  return `${GAIA_BASE}/files/${fileId}/download`;
-}
-
 export function useUploadEditorImage() {
   const upload = useUploadGaiaFile();
   return async (file: File): Promise<string | null> => {
