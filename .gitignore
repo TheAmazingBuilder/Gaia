@@ -16,3 +16,7 @@ out/
 # Misc
 .DS_Store
 *.log
+
+# Playwright
+test-results/
+playwright-report/

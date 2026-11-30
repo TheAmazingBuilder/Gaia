@@ -29,6 +29,7 @@
   "description": "Gaïa — personal knowledge workspace (notes, ideas, research and documentation), extracted from Promethe's Gaïa module.",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",
@@ -51,7 +52,8 @@
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=react-server --experimental-strip-types --test tests/*.test.mjs",
-    "lint": "eslint src tests"
+    "lint": "eslint src tests",
+    "test:e2e": "playwright test"
   },
   "version": "0.1.0"
 }
