@@ -1,8 +1,8 @@
-import type { PendingPropagationRow } from "@/modules/notes/repositories/sync-pending";
+import type { PendingPropagationRow } from "../repositories/sync-pending.ts";
 import {
   propagateSyncedBlocks,
   type SyncedBlockPropagationDependencies,
-} from "@/modules/notes/services/synced-block-propagation";
+} from "./synced-block-propagation.ts";
 
 export interface SyncRetryDeps {
   listPending: (userId: string, limit: number) => Promise<PendingPropagationRow[]>;
