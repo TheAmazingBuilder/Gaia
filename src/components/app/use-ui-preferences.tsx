@@ -111,6 +111,13 @@ export function UiPreferencesProvider({ children }: { children: React.ReactNode 
           // ignore
         }
         if (patch.theme) setTheme(patch.theme);
+        if (patch.language) {
+          window.dispatchEvent(
+            new CustomEvent<string>("gaia:language-change", {
+              detail: patch.language,
+            }),
+          );
+        }
         void apiFetch("/api/gaia/ui-preferences", {
           method: "PATCH",
           body: JSON.stringify(next),

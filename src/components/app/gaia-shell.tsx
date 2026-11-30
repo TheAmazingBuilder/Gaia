@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
@@ -23,6 +24,7 @@ export function GaiaShell({
   displayName: string;
 }) {
   const router = useRouter();
+  const t = useTranslations();
   const [signingOut, setSigningOut] = React.useState(false);
 
   async function handleSignOut() {
@@ -42,14 +44,14 @@ export function GaiaShell({
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow"
       >
-        Skip to content
+        {t("gaia.shell.skipToContent")}
       </a>
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <GaiaBrand />
             <span className="hidden text-xs text-muted-foreground sm:inline">
-              Your personal knowledge workspace
+              {t("gaia.shell.tagline")}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -66,7 +68,7 @@ export function GaiaShell({
               disabled={signingOut}
             >
               <LogOut className="size-4" aria-hidden="true" />
-              Sign out
+              {t("gaia.shell.signOut")}
             </Button>
           </div>
         </div>
