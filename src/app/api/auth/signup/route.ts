@@ -3,6 +3,7 @@ import { db } from "@/shared/database/client";
 import { hashPassword } from "@/shared/auth/password";
 import { signupSchema, zodFieldErrors } from "@/shared/auth/validators";
 import { clientIpFromRequest, rateLimit } from "@/shared/http/rate-limit";
+import { recordAudit } from "@/shared/auth/audit";
 import { createSession, toSessionPayload } from "@/shared/auth/session";
 
 /**
@@ -70,7 +71,8 @@ export async function POST(req: Request) {
         timezone,
       },
     });
-    await createSession(user.id);
+    await createSession(user.id, { ip: clientIpFromRequest(req), userAgent: req.headers.get("user-agent") });
+    await recordAudit(user.id, "auth.signup", undefined, clientIpFromRequest(req));
 
     return NextResponse.json(toSessionPayload(user), { status: 201 });
   } catch (error) {

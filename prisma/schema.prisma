@@ -43,6 +43,13 @@ model User {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   authSessions AuthSession[]
+  /// Module 9 — SEC09 : journal d'audit des opérations sensibles.
+  auditLogs    AuditLog[]
+  /// Module 9 — SEC05 : authentification à deux facteurs (TOTP).
+  totpSecret   String?  @map("totp_secret")
+  totpEnabledAt DateTime? @map("totp_enabled_at")
+  /// Codes de récupération : tableau JSON de hash SHA-256 (usage unique).
+  recoveryCodes String? @map("recovery_codes")
 
   // ── Gaïa — workspace de notes ──
   gaiaNotes       Note[]
@@ -76,12 +83,33 @@ model AuthSession {
   userId    String   @map("user_id")
   expiresAt DateTime @map("expires_at")
   createdAt DateTime @default(now()) @map("created_at")
+  /// Module 9 — SEC04 : contexte de la session (affichage « appareils »).
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("auth_sessions")
 }
+
+/// Module 9 — SEC09 : historique des opérations sensibles (connexions,
+/// révocations, suppressions…). Best-effort : ne doit jamais bloquer l'action.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  action    String
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Gaïa — workspace de notes (verbatim from Promethe)

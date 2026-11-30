@@ -54,11 +54,22 @@ export function toSessionPayload(user: SessionUserRow): SessionPayload {
   };
 }
 
+export interface SessionMeta {
+  ip?: string | null;
+  userAgent?: string | null;
+}
+
 /** Creates a DB session and sets the httpOnly cookie. */
-export async function createSession(userId: string): Promise<void> {
+export async function createSession(userId: string, meta: SessionMeta = {}): Promise<void> {
   const token = randomBytes(32).toString("hex");
   await db.authSession.create({
-    data: { id: sessionTokenHash(token), userId, expiresAt: new Date(Date.now() + SESSION_TTL_MS) },
+    data: {
+      id: sessionTokenHash(token),
+      userId,
+      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+      ip: meta.ip ?? null,
+      userAgent: meta.userAgent?.slice(0, 512) ?? null,
+    },
   });
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
@@ -123,7 +134,41 @@ export async function getSession(): Promise<SessionPayload | null> {
     return null;
   }
 
+  // SEC04 : horodatage d'activité (best-effort, ne bloque jamais la requête).
+  void db.authSession
+    .update({ where: { id: session.id }, data: { lastSeenAt: new Date() } })
+    .catch(() => undefined);
   return toSessionPayload(session.user);
+}
+
+/** SEC04 — sessions actives de l'utilisateur (sans le jeton, jamais exposé). */
+export async function listUserSessions(userId: string) {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  const currentId = token ? sessionTokenHash(token) : null;
+  const rows = await db.authSession.findMany({
+    where: { userId, expiresAt: { gt: new Date() } },
+    orderBy: { lastSeenAt: "desc" },
+    select: { id: true, ip: true, userAgent: true, createdAt: true, lastSeenAt: true, expiresAt: true },
+  });
+  return rows.map((row) => ({ ...row, current: row.id === currentId }));
+}
+
+/** SEC04 — révoque une session appartenant à l'utilisateur. Retourne false si introuvable. */
+export async function revokeUserSession(userId: string, sessionId: string): Promise<boolean> {
+  const result = await db.authSession.deleteMany({ where: { id: sessionId, userId } });
+  return result.count > 0;
+}
+
+/** SEC04 — révoque toutes les sessions sauf la courante. Retourne le nombre révoqué. */
+export async function revokeOtherSessions(userId: string): Promise<number> {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  const currentId = token ? sessionTokenHash(token) : null;
+  const result = await db.authSession.deleteMany({
+    where: { userId, ...(currentId ? { id: { not: currentId } } : {}) },
+  });
+  return result.count;
 }
 
 /** Like getSession but throws UnauthorizedError - for data-access helpers. */

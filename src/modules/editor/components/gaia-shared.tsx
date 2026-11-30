@@ -304,7 +304,8 @@ export type GaiaTab =
   | "canvas"
   | "inbox"
   | "productivity"
-  | "files";
+  | "files"
+  | "settings";
 
 export interface GaiaNotesParams {
   view: GaiaNotesView;

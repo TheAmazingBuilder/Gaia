@@ -55,7 +55,8 @@
         "canvas": "Canvas",
         "inbox": "Inbox",
         "productivity": "Productivity",
-        "files": "Files"
+        "files": "Files",
+        "settings": "Settings"
       },
       "tagline": "Learn → think → write → document → research → connect → apply. Your personal trading knowledge workspace: notes, ideas, research and documentation, connected to your trades and strategies.",
       "focusHint": "Focus mode: navigation is hidden while you write. Use the minimize button to come back.",
@@ -169,9 +170,22 @@
       "viewCalendar": "Calendar",
       "prevMonth": "Previous month",
       "nextMonth": "Next month",
-      "status": { "todo": "To do", "doing": "Doing", "done": "Done" },
-      "priority": { "low": "Low", "medium": "Medium", "high": "High" },
-      "recurrence": { "none": "No repeat", "daily": "Daily", "weekly": "Weekly", "monthly": "Monthly" }
+      "status": {
+        "todo": "To do",
+        "doing": "Doing",
+        "done": "Done"
+      },
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "recurrence": {
+        "none": "No repeat",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      }
     },
     "habits": {
       "newPlaceholder": "New habit…",
@@ -183,18 +197,12 @@
       "delete": "Delete habit"
     },
     "goals": {
-      "newPlaceholder": "New goal…",
-      "target": "Target",
-      "unit": "Unit",
-      "deadline": "Deadline",
-      "add": "Add",
-      "loading": "Loading goals…",
-      "empty": "No goals yet. Add your first one above.",
-      "delete": "Delete goal",
-      "increase": "Increase progress",
-      "decrease": "Decrease progress",
-      "markDone": "Mark done",
-      "reopen": "Reopen"
+      "noteGoal": "Goal for this note",
+      "noteGoalPlaceholder": "e.g. 500",
+      "dailyGoal": "Daily goal",
+      "dailyGoalPlaceholder": "e.g. 300",
+      "today": "today",
+      "todayHint": "Words in notes created or edited today."
     },
     "bookmarks": {
       "url": "URL",
@@ -684,14 +692,6 @@
       "readingTime": "Reading time",
       "minutesShort": "min"
     },
-    "goals": {
-      "noteGoal": "Goal for this note",
-      "noteGoalPlaceholder": "e.g. 500",
-      "dailyGoal": "Daily goal",
-      "dailyGoalPlaceholder": "e.g. 300",
-      "today": "today",
-      "todayHint": "Words in notes created or edited today."
-    },
     "cover": {
       "add": "Add cover",
       "gradient": "Gradient",
@@ -960,6 +960,19 @@
         "document": "Documents",
         "other": "Other"
       }
+    },
+    "security": {
+      "sessionsTitle": "Active sessions",
+      "sessionsHint": "Devices currently signed in to your account. Revoke any session you don't recognize.",
+      "unknownDevice": "Unknown device",
+      "currentSession": "This device",
+      "lastSeen": "Last seen",
+      "revoke": "Revoke",
+      "revokeOthers": "Revoke all other sessions",
+      "auditTitle": "Security activity",
+      "auditHint": "Sensitive operations on your account (sign-ins, revocations…).",
+      "auditEmpty": "No activity recorded yet.",
+      "loading": "Loading…"
     }
   },
   "common": {

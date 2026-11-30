@@ -10,6 +10,7 @@
  */
 import * as React from "react";
 import {
+  Settings,
   ArrowLeft,
   Brain,
   Files,
@@ -60,6 +61,7 @@ import { CanvasPanel } from "@/modules/editor/components/gaia-canvas";
 import { InboxPanel } from "@/modules/notes/components/gaia-inbox";
 import { FilesPanel } from "@/modules/files/components/gaia-files";
 import { ProductivityPanel } from "@/modules/productivity/components/gaia-productivity";
+import { SecurityPanel } from "@/modules/security/components/gaia-security";
 import { GaiaEditor } from "@/modules/editor/components/gaia-editor";
 
 const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
@@ -77,9 +79,10 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "favorites", icon: Star },
   { id: "templates", icon: NotebookText },
   { id: "trash", icon: Trash2 },
+  { id: "settings", icon: Settings },
 ];
 
-const VALID_TABS: GaiaTab[] = ["overview", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash"];
+const VALID_TABS: GaiaTab[] = ["overview", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash", "settings"];
 const VALID_VIEWS: GaiaNotesView[] = ["all", "favorites", "trash", "folder", "tag"];
 
 export function GaiaView() {
@@ -360,6 +363,7 @@ export function GaiaView() {
             {activeTab === "canvas" ? <CanvasPanel onOpenNote={openNote} /> : null}
             {activeTab === "inbox" ? <InboxPanel onOpenNote={openNote} /> : null}
             {activeTab === "productivity" ? <ProductivityPanel onOpenNote={openNote} /> : null}
+            {activeTab === "settings" ? <SecurityPanel /> : null}
             {activeTab === "files" ? <FilesPanel onOpenNote={openNote} /> : null}
             {activeTab === "folders" ? (
               <div className="space-y-4">

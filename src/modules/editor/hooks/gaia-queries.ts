@@ -1478,3 +1478,54 @@ export function useGaiaFileNotes(fileId: string | null) {
     enabled: fileId !== null && fileId !== "",
   });
 }
+
+// ── Module 9 — Sécurité (SEC04 sessions, SEC09 audit) ───────────────────────
+
+export interface GaiaSessionInfo {
+  id: string;
+  ip: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string;
+  current: boolean;
+}
+
+export function useGaiaSessions() {
+  return useQuery({
+    queryKey: ["auth", "sessions"],
+    queryFn: () => apiFetch<{ sessions: GaiaSessionInfo[] }>("/api/auth/sessions"),
+  });
+}
+
+export function useRevokeGaiaSession() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) =>
+      apiFetch<{ revoked: boolean }>(`/api/auth/sessions/${sessionId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] }),
+  });
+}
+
+export function useRevokeOtherGaiaSessions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiFetch<{ revoked: number }>("/api/auth/sessions", { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] }),
+  });
+}
+
+export interface GaiaAuditEntry {
+  id: string;
+  action: string;
+  detail: string | null;
+  ip: string | null;
+  createdAt: string;
+}
+
+export function useGaiaAuditLogs() {
+  return useQuery({
+    queryKey: ["gaia", "audit"],
+    queryFn: () => apiFetch<{ logs: GaiaAuditEntry[] }>(`${GAIA_BASE}/audit`),
+  });
+}

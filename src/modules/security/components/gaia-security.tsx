@@ -1,0 +1,117 @@
+"use client";
+
+/**
+ * Gaïa — panneau Sécurité (Module 9) : sessions actives (SEC04) et
+ * journal d'audit (SEC09). Les sections 2FA (SEC05) et suppression de
+ * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
+ */
+import { MonitorSmartphone, ScrollText, ShieldCheck, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import {
+  useGaiaAuditLogs,
+  useGaiaSessions,
+  useRevokeGaiaSession,
+  useRevokeOtherGaiaSessions,
+  type GaiaT,
+} from "@/modules/editor/components/gaia-shared";
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+export function SecurityPanel() {
+  const t = useTranslations();
+  const tr: GaiaT = (key) => t(key);
+  const sessionsQuery = useGaiaSessions();
+  const auditQuery = useGaiaAuditLogs();
+  const revokeSession = useRevokeGaiaSession();
+  const revokeOthers = useRevokeOtherGaiaSessions();
+
+  const sessions = sessionsQuery.data?.sessions ?? [];
+  const logs = auditQuery.data?.logs ?? [];
+
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-8 py-6">
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <MonitorSmartphone className="h-4 w-4" /> {tr("gaia.security.sessionsTitle")}
+        </h2>
+        <p className="mb-4 text-sm text-muted-foreground">{tr("gaia.security.sessionsHint")}</p>
+        {sessionsQuery.isLoading ? (
+          <p className="text-sm text-muted-foreground">{tr("gaia.security.loading")}</p>
+        ) : (
+          <ul className="space-y-2">
+            {sessions.map((session) => (
+              <li
+                key={session.id}
+                className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">
+                    {session.userAgent ?? tr("gaia.security.unknownDevice")}
+                    {session.current ? (
+                      <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">
+                        {tr("gaia.security.currentSession")}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {session.ip ?? "—"} · {tr("gaia.security.lastSeen")} {formatDate(session.lastSeenAt)}
+                  </p>
+                </div>
+                {!session.current ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={revokeSession.isPending}
+                    onClick={() => revokeSession.mutate(session.id)}
+                  >
+                    <Trash2 className="mr-1 h-3.5 w-3.5" /> {tr("gaia.security.revoke")}
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+        {sessions.length > 1 ? (
+          <Button
+            className="mt-3"
+            size="sm"
+            variant="outline"
+            disabled={revokeOthers.isPending}
+            onClick={() => revokeOthers.mutate()}
+          >
+            <ShieldCheck className="mr-1 h-3.5 w-3.5" /> {tr("gaia.security.revokeOthers")}
+          </Button>
+        ) : null}
+      </section>
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <ScrollText className="h-4 w-4" /> {tr("gaia.security.auditTitle")}
+        </h2>
+        <p className="mb-4 text-sm text-muted-foreground">{tr("gaia.security.auditHint")}</p>
+        {auditQuery.isLoading ? (
+          <p className="text-sm text-muted-foreground">{tr("gaia.security.loading")}</p>
+        ) : logs.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{tr("gaia.security.auditEmpty")}</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {logs.map((log) => (
+              <li key={log.id} className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate">
+                  <code className="text-xs">{log.action}</code>
+                  {log.detail ? <span className="text-muted-foreground"> · {log.detail}</span> : null}
+                  {log.ip ? <span className="text-muted-foreground"> · {log.ip}</span> : null}
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{formatDate(log.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

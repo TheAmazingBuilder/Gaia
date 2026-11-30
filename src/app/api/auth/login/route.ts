@@ -5,6 +5,7 @@ import { loginSchema, zodFieldErrors } from "@/shared/auth/validators";
 import { clientIpFromRequest, rateLimitDetailed } from "@/shared/http/rate-limit";
 import { rateLimitedResponse } from "@/shared/http/api";
 import { createSession, toSessionPayload } from "@/shared/auth/session";
+import { recordAudit } from "@/shared/auth/audit";
 
 /** Precomputed hash so a missing account costs the same as a wrong password. */
 const DUMMY_HASH = hashPassword("comparaison-temps-constant");
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
     const user = await db.user.findUnique({ where: { email } });
     const ok = verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok) {
+      if (user) await recordAudit(user.id, "auth.login_failed", undefined, clientIp);
       return NextResponse.json(
         {
           error: "INVALID_CREDENTIALS",
@@ -56,7 +58,8 @@ export async function POST(req: Request) {
       );
     }
 
-    await createSession(user.id);
+    await createSession(user.id, { ip: clientIp, userAgent: req.headers.get("user-agent") });
+    await recordAudit(user.id, "auth.login", undefined, clientIp);
 
     // Opportunistic purge of expired sessions (cheap, keeps the table small).
     await db.authSession
