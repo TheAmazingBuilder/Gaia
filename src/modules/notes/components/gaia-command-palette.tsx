@@ -1,5 +1,7 @@
 "use client";
 
+import { useGlobalShortcut } from "@/components/app/use-shortcuts";
+
 /**
  * Gaïa — palette de commandes (Module 5, S02) + quick switcher (S11).
  *
@@ -72,16 +74,7 @@ export function CommandPalette({
     if (open) setHistory(loadSearchHistory());
   }, [open]);
 
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useGlobalShortcut("mod+k", () => setOpen((prev) => !prev));
 
   React.useEffect(() => {
     const handle = setTimeout(() => setDebouncedQ(q), 200);

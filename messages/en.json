@@ -1164,6 +1164,27 @@
       "defaultTabLabel": "Default tab",
       "visibleTabsLabel": "Visible tabs",
       "visibleTabsHint": "Hidden tabs disappear from the tab bar. Settings always stays visible."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "hint": "Press ? anywhere to open this list.",
+      "scope": {
+        "global": "Global",
+        "editor": "Editor",
+        "inbox": "Inbox",
+        "files": "Files"
+      },
+      "commandPalette": "Open the command palette",
+      "help": "Show keyboard shortcuts",
+      "newNote": "Create a new note",
+      "saveNote": "Save the note now",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "inboxCapture": "Capture to inbox",
+      "lightboxPrev": "Previous image",
+      "lightboxNext": "Next image",
+      "close": "Close dialog"
     }
   },
   "common": {

@@ -63,6 +63,8 @@ import { FilesPanel } from "@/modules/files/components/gaia-files";
 import { ProductivityPanel } from "@/modules/productivity/components/gaia-productivity";
 import { SecurityPanel } from "@/modules/security/components/gaia-security";
 import { AppearancePanel } from "@/components/app/gaia-appearance";
+import { ShortcutsHelpDialog } from "@/components/app/gaia-shortcuts-help";
+import { useGlobalShortcut } from "@/components/app/use-shortcuts";
 import { useUiPreferences } from "@/components/app/use-ui-preferences";
 import { GaiaEditor } from "@/modules/editor/components/gaia-editor";
 
@@ -164,6 +166,10 @@ export function GaiaView() {
     [createNote, openNote, toast],
   );
 
+  useGlobalShortcut("mod+shift+n", () => {
+    void handleCreateNote();
+  });
+
   const notesParams: GaiaNotesParams = {
     view: (VALID_VIEWS as string[]).includes(query.view ?? "")
       ? (query.view as GaiaNotesView)
@@ -213,13 +219,16 @@ export function GaiaView() {
   );
 
   const commandPalette = (
-    <CommandPalette
+    <>
+      <ShortcutsHelpDialog />
+      <CommandPalette
       onOpenNote={openNote}
       onGoTab={(tab) => onGoTab(tab)}
       onCreateNote={() => handleCreateNote()}
       onOpenDaily={() => openPeriodicNote("daily")}
       onOpenWeekly={() => openPeriodicNote("weekly")}
-    />
+      />
+    </>
   );
 
   // ── Editor mode (?note=) ──────────────────────────────────────────────────
