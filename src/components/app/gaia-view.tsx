@@ -37,7 +37,9 @@ import {
   gaiaErrorMessage,
   gaiaRelativeTime,
   newBlockId,
+  useCreateGaiaDailyNote,
   useCreateGaiaNote,
+  useCreateGaiaWeeklyNote,
   useGaiaNote,
   useGaiaOverview,
   type GaiaNotesParams,
@@ -47,6 +49,7 @@ import {
 } from "@/modules/editor/components/gaia-shared";
 import { NotesBrowser } from "@/modules/notes/components/gaia-notes";
 import { SearchPanel } from "@/modules/notes/components/gaia-search";
+import { CommandPalette } from "@/modules/notes/components/gaia-command-palette";
 import { GaiaMark, GaiaWordmark } from "@/components/app/gaia-logo";
 import { FoldersPanel, OverviewPanel, TagsPanel, TemplatesPanel, TrashPanel } from "@/modules/notes/components/gaia-panels";
 import { MemoryPanel } from "@/modules/knowledge/components/gaia-memory";
@@ -93,6 +96,8 @@ export function GaiaView() {
   const overviewQuery = useGaiaOverview();
   const noteQuery = useGaiaNote(noteId);
   const createNote = useCreateGaiaNote();
+  const createDailyNote = useCreateGaiaDailyNote();
+  const createWeeklyNote = useCreateGaiaWeeklyNote();
 
   const setParams = React.useCallback(
     (changes: Record<string, string | null>) => {
@@ -121,6 +126,18 @@ export function GaiaView() {
     [setParams],
   );
   const closeNote = React.useCallback(() => setParams({ note: null }), [setParams]);
+
+  const openPeriodicNote = React.useCallback(
+    (kind: "daily" | "weekly") => {
+      const run =
+        kind === "daily" ? createDailyNote.mutateAsync() : createWeeklyNote.mutateAsync();
+      void run.then(
+        (res) => openNote(res.note.id),
+        (err: unknown) => toast({ variant: "destructive", title: gaiaErrorMessage(err) }),
+      );
+    },
+    [createDailyNote, createWeeklyNote, openNote, toast],
+  );
 
   const handleCreateNote = React.useCallback(
     (folderId?: string | null) => {
@@ -186,11 +203,22 @@ export function GaiaView() {
     [setParams],
   );
 
+  const commandPalette = (
+    <CommandPalette
+      onOpenNote={openNote}
+      onGoTab={(tab) => onGoTab(tab)}
+      onCreateNote={() => handleCreateNote()}
+      onOpenDaily={() => openPeriodicNote("daily")}
+      onOpenWeekly={() => openPeriodicNote("weekly")}
+    />
+  );
+
   // ── Editor mode (?note=) ──────────────────────────────────────────────────
   if (noteId) {
     const updatedAt = noteQuery.data?.note.updatedAt;
     return (
       <div data-testid="gaia-view" className="mx-auto w-full max-w-7xl space-y-4">
+        {commandPalette}
         {!focusMode ? (
           <div className="flex items-center justify-between gap-2">
             <Button
@@ -227,6 +255,7 @@ export function GaiaView() {
   // ── Tabbed view ───────────────────────────────────────────────────────────
   return (
     <div data-testid="gaia-view" className="mx-auto w-full max-w-7xl space-y-4">
+      {commandPalette}
       <header
         data-testid="gaia-header"
         className="overflow-hidden rounded-xl border bg-card"

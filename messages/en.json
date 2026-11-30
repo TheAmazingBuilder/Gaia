@@ -144,6 +144,15 @@
       "purgeBodyCountPrefix": "This permanently removes",
       "purgeBodyCountSuffix": "with their version history. This cannot be undone."
     },
+    "palette": {
+      "title": "Command palette",
+      "placeholder": "Search notes or type a command…",
+      "newNote": "New note",
+      "goSearch": "Search everything",
+      "noResults": "No results.",
+      "hintNavigate": "↑↓ navigate",
+      "hintOpen": "↵ open"
+    },
     "search": {
       "placeholder": "Search notes and files…",
       "loading": "Searching…",
