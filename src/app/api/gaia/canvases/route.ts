@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { createCanvas, gaiaErrorResponse, listCanvases } from "@/server/gaia";
+import { createCanvas, listCanvases } from "@/server/gaia/canvas";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** GET /api/gaia/canvases : tous les canvas. */
 export async function GET() {

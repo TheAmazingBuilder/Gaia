@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { duplicateNote, gaiaErrorResponse } from "@/server/gaia";
+import { duplicateNote } from "@/server/gaia/notes-write";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** POST /api/gaia/notes/[id]/duplicate : dupliquer une note (201). */
 type Ctx = { params: Promise<{ id: string }> };

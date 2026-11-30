@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  createCollection,
-  gaiaErrorResponse,
-  listCollections,
-} from "@/server/gaia";
+import { createCollection, listCollections } from "@/server/gaia/collections";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** GET /api/gaia/collections : collections + nombre de notes. */
 export async function GET() {

@@ -1,12 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  deleteFile,
-  gaiaErrorResponse,
-  getFile,
-  updateFile,
-} from "@/server/gaia";
+import { deleteFile, getFile, updateFile } from "@/server/gaia/files";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** GET /api/gaia/files/[id] : détail (versions, annotations, notes liées). */
 export async function GET(

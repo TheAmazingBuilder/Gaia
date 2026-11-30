@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { gaiaErrorResponse, getMemoryGraph } from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { getMemoryGraph } from "@/server/gaia/knowledge-insights";
 
 /** GET /api/gaia/memory/graph : knowledge graph — nodes are the user's
  *  active notes, edges are note→note references (solid) and shared tags

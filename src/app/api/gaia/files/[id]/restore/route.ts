@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  gaiaErrorResponse,
-  restoreFileVersion,
-} from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { restoreFileVersion } from "@/server/gaia/files";
 
 /** POST /api/gaia/files/[id]/restore : restaurer une version ({ version }). */
 export async function POST(

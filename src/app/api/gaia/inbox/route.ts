@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { createInboxItem, gaiaErrorResponse, listInbox } from "@/server/gaia";
+import { createInboxItem, listInbox } from "@/server/gaia/inbox";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** GET /api/gaia/inbox : ouvertes + traitées. */
 export async function GET() {

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  gaiaErrorResponse,
-  listFileNotes,
-} from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { listFileNotes } from "@/server/gaia/files";
 
 /** GET /api/gaia/files/[id]/notes : notes qui référencent ce fichier. */
 export async function GET(

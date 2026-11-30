@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  createFileAnnotation,
-  gaiaErrorResponse,
-} from "@/server/gaia";
+import { createFileAnnotation } from "@/server/gaia/files";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** POST /api/gaia/files/[id]/annotations : ajouter une annotation. */
 export async function POST(

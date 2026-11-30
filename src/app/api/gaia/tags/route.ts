@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { createTag, gaiaErrorResponse, listTags } from "@/server/gaia";
+import { createTag, listTags } from "@/server/gaia/taxonomy";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /**
  * GET  /api/gaia/tags : tags + noteCount.

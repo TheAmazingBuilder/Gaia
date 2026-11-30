@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { createNote, gaiaErrorResponse, listNotes } from "@/server/gaia";
+import { createNote } from "@/server/gaia/notes-write";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { listNotes } from "@/server/gaia/notes-read";
 
 /**
  * GET  /api/gaia/notes?view=&folderId=&tagId=&q=&sort=&page=&pageSize=

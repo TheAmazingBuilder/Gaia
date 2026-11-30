@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { gaiaErrorResponse, getOrCreateDailyNote } from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { getOrCreateDailyNote } from "@/server/gaia/periodic-notes";
 
 /** POST /api/gaia/notes/daily : ouvre (ou crée) la note du jour. */
 export async function POST() {

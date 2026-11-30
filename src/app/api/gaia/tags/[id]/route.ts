@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { deleteTag, gaiaErrorResponse, updateTag } from "@/server/gaia";
+import { deleteTag, updateTag } from "@/server/gaia/taxonomy";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** PATCH /api/gaia/tags/[id] : nom / parent / tags liés. */
 export async function PATCH(

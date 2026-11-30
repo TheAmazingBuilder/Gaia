@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { gaiaErrorResponse, searchNotes } from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { searchNotes } from "@/server/gaia/notes-read";
 
 /** GET /api/gaia/search?q= : recherche plein texte en mémoire (max 30). */
 export async function GET(req: Request) {

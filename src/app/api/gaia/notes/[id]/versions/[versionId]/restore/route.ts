@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { gaiaErrorResponse, restoreVersion } from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { restoreVersion } from "@/server/gaia/versions";
 
 /** POST /api/gaia/notes/[id]/versions/[versionId]/restore : restaurer une version. */
 type Ctx = { params: Promise<{ id: string; versionId: string }> };

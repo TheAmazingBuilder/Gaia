@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  deleteCollection,
-  gaiaErrorResponse,
-  updateCollection,
-} from "@/server/gaia";
+import { deleteCollection, updateCollection } from "@/server/gaia/collections";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** PATCH /api/gaia/collections/[id] : nom / icône / critères. */
 export async function PATCH(

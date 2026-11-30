@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { gaiaErrorResponse, scheduleNote } from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { scheduleNote } from "@/server/gaia/notes-review";
 
 /** POST /api/gaia/notes/[id]/schedule { period: "today"|"week"|"month"|
  *  "later" } : reschedule a note into a time column (temporal Kanban

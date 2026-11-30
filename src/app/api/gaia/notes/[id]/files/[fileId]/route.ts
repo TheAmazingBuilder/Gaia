@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  detachFileFromNote,
-  gaiaErrorResponse,
-} from "@/server/gaia";
+import { detachFileFromNote } from "@/server/gaia/files";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** DELETE /api/gaia/notes/[id]/files/[fileId] : détacher (le fichier est conservé). */
 export async function DELETE(

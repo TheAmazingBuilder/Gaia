@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { gaiaErrorResponse, purgeNote } from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { purgeNote } from "@/server/gaia/notes-lifecycle";
 
 /** DELETE /api/gaia/notes/[id]/permanent : purge irréversible (depuis la corbeille). */
 type Ctx = { params: Promise<{ id: string }> };

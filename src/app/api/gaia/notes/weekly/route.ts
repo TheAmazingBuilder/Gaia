@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { gaiaErrorResponse, getOrCreateWeeklyNote } from "@/server/gaia";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
+import { getOrCreateWeeklyNote } from "@/server/gaia/periodic-notes";
 
 /** POST /api/gaia/notes/weekly : ouvre (ou crée) la note de la semaine. */
 export async function POST() {

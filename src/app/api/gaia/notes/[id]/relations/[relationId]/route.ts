@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import { deleteNoteRelation, gaiaErrorResponse } from "@/server/gaia";
+import { deleteNoteRelation } from "@/server/gaia/knowledge-navigation";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** DELETE /api/gaia/notes/[id]/relations/[relationId]. */
 export async function DELETE(

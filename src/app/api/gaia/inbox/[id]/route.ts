@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/shared/auth/session";
 import { apiError } from "@/shared/http/api";
-import {
-  deleteInboxItem,
-  gaiaErrorResponse,
-  toggleInboxItem,
-} from "@/server/gaia";
+import { deleteInboxItem, toggleInboxItem } from "@/server/gaia/inbox";
+import { gaiaErrorResponse } from "@/shared/http/gaia-error-response";
 
 /** PATCH /api/gaia/inbox/[id] : { done: boolean }. */
 export async function PATCH(
