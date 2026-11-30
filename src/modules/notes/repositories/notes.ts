@@ -250,12 +250,48 @@ export function loadOverviewNotesQuery(userId: string): Promise<NoteListRow[]> {
   return db.note.findMany({ where: { userId }, select: NOTE_LIST_SELECT });
 }
 
-/** Load active notes and their content for full-text note search. */
-export function loadSearchNotesQuery(userId: string): Promise<NoteRowInput[]> {
+/**
+ * Pré-filtre de recherche côté PostgreSQL (LOT C5) : ILIKE sur le titre et
+ * sur le JSON des blocs, plus les notes portant un tag dont le nom matche
+ * (tag_ids est un JSON string[] d'ids, d'où le contains sur l'id quoté).
+ * Le service revérifie exactement chaque note de la page (le contains sur
+ * le JSON peut matcher des clés techniques) — la base borne le travail,
+ * le service garantit l'exactitude. Voir prisma/search-index.sql pour les
+ * index trigramme qui rendent ce pré-filtre rapide à grande échelle.
+ */
+function searchWhere(userId: string, query: string, matchingTagIds: string[]): Prisma.NoteWhereInput {
+  const or: Prisma.NoteWhereInput[] = [
+    { title: { contains: query, mode: "insensitive" } },
+    { blocks: { contains: query, mode: "insensitive" } },
+  ];
+  for (const tagId of matchingTagIds) {
+    or.push({ tagIds: { contains: `"${tagId}"` } });
+  }
+  return { userId, deletedAt: null, OR: or };
+}
+
+export function searchNoteRowsPage(
+  userId: string,
+  query: string,
+  matchingTagIds: string[],
+  skip: number,
+  take: number,
+): Promise<NoteRowInput[]> {
   return db.note.findMany({
-    where: { userId, deletedAt: null },
+    where: searchWhere(userId, query, matchingTagIds),
     select: { ...NOTE_LIST_SELECT, blocks: true },
+    orderBy: { updatedAt: "desc" },
+    skip,
+    take,
   });
+}
+
+export function countSearchNoteRows(
+  userId: string,
+  query: string,
+  matchingTagIds: string[],
+): Promise<number> {
+  return db.note.count({ where: searchWhere(userId, query, matchingTagIds) });
 }
 
 /** Load note content for a set of already owner-scoped note IDs. */

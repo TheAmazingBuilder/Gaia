@@ -27,11 +27,10 @@ import {
   loadNotesMatchingFilters,
   loadNotesPage,
   loadOverviewNotesQuery,
-  loadSearchNotesQuery,
   loadTags,
   loadUserNotesForReference,
 } from "@/modules/notes/repositories/notes";
-export { NOTE_LIST_SELECT, loadBlocksFor, loadOverviewNotesQuery, loadSearchNotesQuery };
+export { NOTE_LIST_SELECT, loadBlocksFor, loadOverviewNotesQuery };
 export type { NoteListRow, NoteRowInput };
 
 

@@ -5,7 +5,7 @@ import { listNotesQuery } from "@/modules/notes/services/list";
 import { searchNotesQuery } from "@/modules/notes/services/search";
 import type { GaiaListQuery, GaiaNoteResponse, GaiaNoteRow } from "@/modules/notes/types";
 import { gaiaCollectionCriteriaSchema } from "@/modules/knowledge/schemas";
-import { findActiveNote, loadFolders, loadTags, loadSearchNotesQuery, updateNoteLastViewed } from "@/modules/notes/repositories/notes";
+import { countSearchNoteRows, findActiveNote, loadFolders, loadTags, searchNoteRowsPage, updateNoteLastViewed } from "@/modules/notes/repositories/notes";
 import { parseJsonProperties, tagNamesOf, toRow, noteResponse } from "@/modules/notes/mappers";
 import { excerptOf, searchSnippet, textOfBlocks } from "@/modules/editor/domain/text";
 import { parseJsonBlocks } from "@/modules/editor/domain/block-serialization";
@@ -40,7 +40,8 @@ const getDependencies: GetNoteDependencies = {
 const searchDependencies: SearchNotesDependencies = {
   loadFolders,
   loadTags,
-  loadNotes: loadSearchNotesQuery,
+  searchPage: searchNoteRowsPage,
+  countMatches: countSearchNoteRows,
   parseBlocks: parseJsonBlocks,
   parseTagIds: parseJsonStringArray,
   textOfBlocks,
@@ -67,6 +68,7 @@ export async function getNote(
 export async function searchNotes(
   userId: string,
   query: string,
+  paging?: { page?: number; pageSize?: number },
 ): ReturnType<typeof searchNotesQuery> {
-  return searchNotesQuery(userId, query, searchDependencies);
+  return searchNotesQuery(userId, query, searchDependencies, paging);
 }

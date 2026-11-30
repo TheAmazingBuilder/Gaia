@@ -14,7 +14,10 @@ export async function GET(req: Request) {
       return rateLimitedResponse(searchLimit, "Too many searches. Try again in a moment.");
     }
     const url = new URL(req.url);
-    const result = await searchNotes(session.user.id, url.searchParams.get("q") ?? "");
+    const result = await searchNotes(session.user.id, url.searchParams.get("q") ?? "", {
+      page: Number(url.searchParams.get("page")) || undefined,
+      pageSize: Number(url.searchParams.get("pageSize")) || undefined,
+    });
     return NextResponse.json(result);
   } catch (error) {
     return gaiaErrorResponse(error) ?? apiError(error, "gaia/search");
