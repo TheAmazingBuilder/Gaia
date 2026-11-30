@@ -11,7 +11,7 @@
  * Toutes les fonctions sont pures et immuables (elles retournent un nouvel
  * arbre). Aucune dépendance React : utilisables côté client et serveur.
  */
-import type { GaiaBlock } from "./block-schema";
+import type { GaiaBlock } from "./block-schema.ts";
 import { stripInlineMarkers } from "./inline.ts";
 
 export type BlockListId = string;

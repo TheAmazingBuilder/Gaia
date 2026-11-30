@@ -1,6 +1,6 @@
-import type { GaiaBlock } from "./block-schema";
-import { stripInlineMarkers } from "./inline";
-import { flattenBlocks } from "./tree";
+import type { GaiaBlock } from "./block-schema.ts";
+import { stripInlineMarkers } from "./inline.ts";
+import { flattenBlocks } from "./tree.ts";
 
 const TEXT_BEARING = new Set([
   "paragraph",

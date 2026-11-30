@@ -1,5 +1,5 @@
-import { GAIA_BLOCK_TYPES, GAIA_CALLOUT_TONES, GAIA_REF_KINDS, GAIA_MAX_NESTING_DEPTH, GAIA_TABLE_COL_TYPES } from "./block-schema";
-import type { GaiaBlockType, GaiaCalloutTone, GaiaRefKind, GaiaTableColType, GaiaTableMeta, GaiaBlockComment, GaiaBlockInput, GaiaBlockRef, GaiaBlock } from "./block-schema";
+import { GAIA_BLOCK_TYPES, GAIA_CALLOUT_TONES, GAIA_REF_KINDS, GAIA_MAX_NESTING_DEPTH, GAIA_TABLE_COL_TYPES } from "./block-schema.ts";
+import type { GaiaBlockType, GaiaCalloutTone, GaiaRefKind, GaiaTableColType, GaiaTableMeta, GaiaBlockComment, GaiaBlockInput, GaiaBlockRef, GaiaBlock } from "./block-schema.ts";
 
 /**
  * Normalisation à l'écriture : les champs d'affichage du `ref` sont supprimés
