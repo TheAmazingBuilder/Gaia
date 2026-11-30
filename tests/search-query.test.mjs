@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import {
   hasSearchOperators,
   parseSearchQuery,
+  scoreSearchMatch,
+  tokenizeSearchText,
 } from "../src/modules/notes/domain/search-query.ts";
 
 test("parseSearchQuery extracts free text and operators", () => {
@@ -33,6 +35,24 @@ test("parseSearchQuery handles plain text and empty input", () => {
   const parsed = parseSearchQuery("Recette de Soupe");
   assert.equal(parsed.text, "recette de soupe");
   assert.equal(hasSearchOperators(parsed), false);
+});
+
+test("tokenizeSearchText strips accents and stopwords (S05)", () => {
+  assert.deepEqual(tokenizeSearchText("La recette de la soupe"), ["recette", "soupe"]);
+  assert.deepEqual(tokenizeSearchText("Stratégie d'entrée"), ["strategie", "entree"]);
+});
+
+test("scoreSearchMatch ranks title and exact phrase above body words (S05)", () => {
+  const exact = scoreSearchMatch("Recette de soupe", "rien", [], "recette de soupe");
+  const body = scoreSearchMatch("Journal", "une recette et une soupe", [], "recette de soupe");
+  const none = scoreSearchMatch("Autre", "rien à voir", [], "recette de soupe");
+  assert.ok(exact > body);
+  assert.ok(body > 0);
+  assert.equal(none, 0);
+});
+
+test("scoreSearchMatch is accent-insensitive (S05)", () => {
+  assert.ok(scoreSearchMatch("Stratégie", "", [], "strategie") > 0);
 });
 
 test("parseSearchQuery accepts before and mastery operators", () => {

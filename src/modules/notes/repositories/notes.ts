@@ -259,11 +259,14 @@ export function loadOverviewNotesQuery(userId: string): Promise<NoteListRow[]> {
  * le service garantit l'exactitude. Voir prisma/search-index.sql pour les
  * index trigramme qui rendent ce pré-filtre rapide à grande échelle.
  */
-function searchWhere(userId: string, query: string, matchingTagIds: string[]): Prisma.NoteWhereInput {
-  const or: Prisma.NoteWhereInput[] = [
-    { title: { contains: query, mode: "insensitive" } },
-    { blocks: { contains: query, mode: "insensitive" } },
-  ];
+function searchWhere(userId: string, queries: string[], matchingTagIds: string[]): Prisma.NoteWhereInput {
+  const or: Prisma.NoteWhereInput[] = [];
+  for (const query of queries) {
+    or.push(
+      { title: { contains: query, mode: "insensitive" } },
+      { blocks: { contains: query, mode: "insensitive" } },
+    );
+  }
   for (const tagId of matchingTagIds) {
     or.push({ tagIds: { contains: `"${tagId}"` } });
   }
@@ -272,13 +275,13 @@ function searchWhere(userId: string, query: string, matchingTagIds: string[]): P
 
 export function searchNoteRowsPage(
   userId: string,
-  query: string,
+  queries: string[],
   matchingTagIds: string[],
   skip: number,
   take: number,
 ): Promise<NoteRowInput[]> {
   return db.note.findMany({
-    where: searchWhere(userId, query, matchingTagIds),
+    where: searchWhere(userId, queries, matchingTagIds),
     select: { ...NOTE_LIST_SELECT, blocks: true },
     orderBy: { updatedAt: "desc" },
     skip,
@@ -288,10 +291,10 @@ export function searchNoteRowsPage(
 
 export function countSearchNoteRows(
   userId: string,
-  query: string,
+  queries: string[],
   matchingTagIds: string[],
 ): Promise<number> {
-  return db.note.count({ where: searchWhere(userId, query, matchingTagIds) });
+  return db.note.count({ where: searchWhere(userId, queries, matchingTagIds) });
 }
 
 /** Load note content for a set of already owner-scoped note IDs. */

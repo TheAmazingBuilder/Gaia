@@ -5,21 +5,23 @@ import type { NoteRowInput } from "@/modules/notes/types/list";
 import {
   hasSearchOperators,
   parseSearchQuery,
+  scoreSearchMatch,
+  tokenizeSearchText,
 } from "../domain/search-query.ts";
 
 type SearchNotesDependencies = {
   loadFolders: (userId: string) => Promise<NoteFolder[]>;
   loadTags: (userId: string) => Promise<NoteTag[]>;
-  /** Page pré-filtrée côté PostgreSQL (ILIKE titre/blocs + tags matchés). */
+  /** Page pré-filtrée côté PostgreSQL (ILIKE titre/blocs par mot + tags matchés). */
   searchPage: (
     userId: string,
-    query: string,
+    queries: string[],
     matchingTagIds: string[],
     skip: number,
     take: number,
   ) => Promise<NoteRowInput[]>;
   /** Nombre total de notes pré-filtrées (pour la pagination). */
-  countMatches: (userId: string, query: string, matchingTagIds: string[]) => Promise<number>;
+  countMatches: (userId: string, queries: string[], matchingTagIds: string[]) => Promise<number>;
   parseBlocks: (stored: string | null | undefined) => GaiaBlock[];
   parseTagIds: (raw: string | null | undefined) => string[];
   textOfBlocks: (blocks: GaiaBlock[]) => string;
@@ -65,12 +67,18 @@ export async function searchNotesQuery(
     .map((tag) => tag.id);
   const folderNameById = new Map(folders.map((f) => [f.id, f.name.toLowerCase()]));
 
+  // S05 : le pré-filtre base cherche chaque mot significatif (OR) pour ne
+  // pas rater les correspondances partielles ; le classement final se fait
+  // par score de pertinence. Sans mot significatif, on retombe sur la phrase.
+  const tokens = tokenizeSearchText(query);
+  const prefilterQueries = tokens.length > 0 ? [...new Set(tokens)] : [query];
+
   const [notes, total] = await Promise.all([
-    deps.searchPage(userId, query, matchingTagIds, (page - 1) * pageSize, pageSize),
-    deps.countMatches(userId, query, matchingTagIds),
+    deps.searchPage(userId, prefilterQueries, matchingTagIds, (page - 1) * pageSize, pageSize),
+    deps.countMatches(userId, prefilterQueries, matchingTagIds),
   ]);
 
-  const results: (GaiaNoteRow & { snippet: string })[] = [];
+  const scored: { row: GaiaNoteRow & { snippet: string }; score: number; updatedAt: Date }[] = [];
   for (const note of notes) {
     const blocks = deps.parseBlocks(note.blocks);
     const tagIds = deps.parseTagIds(note.tagIds);
@@ -87,18 +95,25 @@ export async function searchNotesQuery(
     if (parsed.after && note.createdAt < new Date(`${parsed.after}T00:00:00.000Z`)) continue;
     if (parsed.before && note.createdAt >= new Date(`${parsed.before}T00:00:00.000Z`)) continue;
 
-    const titleHit = query !== "" && note.title.toLowerCase().includes(query);
     const fullText = deps.textOfBlocks(blocks);
-    const textHit = query !== "" && fullText.toLowerCase().includes(query);
-    const tagHit = query !== "" && noteTagNames.some((name) => name.includes(query));
-    if (query !== "" && !titleHit && !textHit && !tagHit) continue;
+    const score = query === "" ? 0 : scoreSearchMatch(note.title, fullText, noteTagNames, query);
+    if (query !== "" && score === 0) continue;
 
+    const textHit = query !== "" && fullText.toLowerCase().includes(query);
+    const snippetQuery = textHit
+      ? query
+      : (tokens.find((token) => fullText.toLowerCase().includes(token)) ?? "");
     const row = deps.toRow(note, folders, tags);
-    results.push({
-      ...row,
-      snippet: textHit ? deps.searchSnippet(blocks, query) : deps.excerptOf(blocks),
+    scored.push({
+      row: {
+        ...row,
+        snippet: snippetQuery ? deps.searchSnippet(blocks, snippetQuery) : deps.excerptOf(blocks),
+      },
+      score,
+      updatedAt: note.updatedAt,
     });
   }
 
-  return { results, total, page, pageSize };
+  scored.sort((a, b) => b.score - a.score || b.updatedAt.getTime() - a.updatedAt.getTime());
+  return { results: scored.map((entry) => entry.row), total, page, pageSize };
 }

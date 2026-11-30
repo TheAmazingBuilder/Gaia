@@ -72,6 +72,56 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
   return parsed;
 }
 
+/**
+ * Recherche « intelligente » (S05) : score de pertinence par recouvrement
+ * de mots (insensible aux accents), sans embeddings externes. La phrase
+ * exacte et le titre pèsent plus lourd que les mots isolés du corps.
+ */
+
+const STOPWORDS = new Set([
+  "the", "a", "an", "and", "or", "of", "to", "in", "is", "for", "on", "with",
+  "le", "la", "les", "un", "une", "des", "de", "du", "et", "ou", "à", "au",
+  "aux", "en", "est", "pour", "dans", "sur", "avec", "par", "qui", "que",
+]);
+
+export function normalizeSearchText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+}
+
+export function tokenizeSearchText(text: string): string[] {
+  return normalizeSearchText(text)
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length > 1 && !STOPWORDS.has(token));
+}
+
+/** Score > 0 quand la note est pertinente pour la requête. */
+export function scoreSearchMatch(
+  title: string,
+  text: string,
+  tagNames: string[],
+  query: string,
+): number {
+  const normalizedQuery = normalizeSearchText(query).trim();
+  if (normalizedQuery === "") return 0;
+  const normalizedTitle = normalizeSearchText(title);
+  const normalizedText = normalizeSearchText(text);
+  const normalizedTags = tagNames.map(normalizeSearchText);
+
+  let score = 0;
+  if (normalizedTitle.includes(normalizedQuery)) score += 10;
+  if (normalizedText.includes(normalizedQuery)) score += 5;
+
+  for (const token of new Set(tokenizeSearchText(query))) {
+    if (normalizedTitle.includes(token)) score += 3;
+    if (normalizedTags.some((tag) => tag.includes(token))) score += 2;
+    if (normalizedText.includes(token)) score += 1;
+  }
+  return score;
+}
+
 /** True when the parsed query carries at least one operator filter. */
 export function hasSearchOperators(parsed: ParsedSearchQuery): boolean {
   return (

@@ -20,14 +20,15 @@ function fakeDeps(allNotes, tags = []) {
     deps: {
       loadFolders: async () => [],
       loadTags: async () => tags,
-      searchPage: async (_userId, query, matchingTagIds, skip, take) => {
-        calls.push({ query, matchingTagIds, skip, take });
-        // Simule le pré-filtre base : contains sur titre/JSON ou tag matché.
+      searchPage: async (_userId, queries, matchingTagIds, skip, take) => {
+        calls.push({ query: queries, matchingTagIds, skip, take });
+        // Simule le pré-filtre base : contains (par mot) sur titre/JSON ou tag matché.
         const prefiltered = allNotes.filter(
           (n) =>
-            n.title.toLowerCase().includes(query) ||
-            n.blocks.toLowerCase().includes(query) ||
-            JSON.parse(n.tagIds).some((id) => matchingTagIds.includes(id)),
+            queries.some(
+              (query) =>
+                n.title.toLowerCase().includes(query) || n.blocks.toLowerCase().includes(query),
+            ) || JSON.parse(n.tagIds).some((id) => matchingTagIds.includes(id)),
         );
         return prefiltered.slice(skip, skip + take);
       },
@@ -101,6 +102,15 @@ test("operators filter by tag name and favorite (S04)", async () => {
   assert.deepEqual(byTag.results.map((r) => r.id), ["n1", "n2"]);
   const byFav = await searchNotesQuery("u1", "soupe is:favorite", deps);
   assert.deepEqual(byFav.results.map((r) => r.id), ["n1", "n3"]);
+});
+
+test("multi-word search matches partial overlaps and ranks by relevance (S05)", async () => {
+  const best = note("n1", "Recette de soupe", "rien");
+  const partial = note("n2", "Journal", "une soupe aux carottes");
+  const none = note("n3", "Autre", "rien à voir");
+  const { deps } = fakeDeps([partial, none, best]);
+  const result = await searchNotesQuery("u1", "recette de soupe", deps);
+  assert.deepEqual(result.results.map((r) => r.id), ["n1", "n2"]);
 });
 
 test("operator-only query returns filtered notes without free text (S04)", async () => {
