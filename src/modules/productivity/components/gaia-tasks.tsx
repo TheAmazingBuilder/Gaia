@@ -29,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   gaiaErrorMessage,
@@ -119,12 +120,11 @@ export function TasksPanel() {
         onDragEnd={() => setDraggedId(null)}
         className={`flex items-start gap-2 rounded-lg border bg-card p-2.5 ${draggedId === task.id ? "opacity-50" : ""}`}
       >
-        <input
-          type="checkbox"
+        <Checkbox
           checked={task.status === "done"}
-          onChange={() => toggleDone(task)}
+          onCheckedChange={() => toggleDone(task)}
           aria-label={tr("gaia.tasks.toggleDone")}
-          className="mt-0.5 size-4 shrink-0 accent-brand-coral"
+          className="mt-0.5"
         />
         <div className="min-w-0 flex-1">
           <p className={`text-sm ${task.status === "done" ? "text-muted-foreground line-through" : "font-medium"}`}>

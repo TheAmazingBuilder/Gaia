@@ -12,6 +12,7 @@ import * as React from "react";
 import { Bell, BellRing, CalendarDays, Flame, NotebookPen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   gaiaErrorMessage,
@@ -93,10 +94,9 @@ export function PlannerPanel({ onOpenNote }: { onOpenNote: (id: string) => void 
 
   const taskRow = (task: GaiaTask) => (
     <label key={task.id} className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={task.status === "done"}
-        onChange={() =>
+        onCheckedChange={() =>
           void updateTask
             .mutateAsync({ taskId: task.id, status: task.status === "done" ? "todo" : "done" })
             .catch(onError)
@@ -214,10 +214,9 @@ export function PlannerPanel({ onOpenNote }: { onOpenNote: (id: string) => void 
                 const checked = habit.checkedDates.includes(todayKey);
                 return (
                   <label key={habit.id} className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={checked}
-                      onChange={() =>
+                      onCheckedChange={() =>
                         void setCheck
                           .mutateAsync({ habitId: habit.id, date: todayKey, checked: !checked })
                           .catch(onError)

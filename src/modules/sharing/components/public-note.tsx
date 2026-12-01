@@ -5,6 +5,7 @@
  */
 import * as React from "react";
 import type { GaiaBlock } from "@/modules/editor/domain/block-schema";
+import { Checkbox } from "@/components/ui/checkbox";
 
 function BlockView({ block }: { block: GaiaBlock }) {
   switch (block.type) {
@@ -26,7 +27,7 @@ function BlockView({ block }: { block: GaiaBlock }) {
     case "todo":
       return (
         <p className="flex items-center gap-2">
-          <input type="checkbox" checked={Boolean(block.checked)} readOnly className="size-3.5 shrink-0 accent-brand-cyan" />
+          <Checkbox checked={Boolean(block.checked)} onCheckedChange={() => {}} disabled className="size-3.5 disabled:opacity-100" />
           <span className={block.checked ? "line-through opacity-60" : ""}>{block.text}</span>
         </p>
       );

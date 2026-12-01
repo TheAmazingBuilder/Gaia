@@ -37,6 +37,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   newBlockId,
   type GaiaBlock,
@@ -433,13 +434,12 @@ export function GaiaBlockRow({
     case "todo":
       body = (
         <div className="flex gap-2">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={block.checked ?? false}
-            onChange={(e) => ops.updateBlock(block.id, { checked: e.target.checked })}
+            onCheckedChange={(checked) => ops.updateBlock(block.id, { checked })}
             data-testid="gaia-todo-check"
             aria-label={t("gaia.blocks.toggleTodo")}
-            className="mt-2.5 size-3.5 shrink-0 accent-brand-cyan"
+            className="mt-2.5 size-3.5"
           />
           <div className={`min-w-0 flex-1 ${block.checked ? "opacity-60" : ""}`}>
             <TextBlockBody block={block} ops={ops} t={t} editing={editing} onEditStart={onEditStart} />
@@ -531,12 +531,11 @@ export function GaiaBlockRow({
             : "opacity-0 group-hover/row:opacity-100 focus-within:opacity-100"
         }`}
       >
-        <input
-          type="checkbox"
+        <Checkbox
           checked={selected}
-          onChange={() => ctx.onToggleSelect(block.id)}
+          onCheckedChange={() => ctx.onToggleSelect(block.id)}
           aria-label={t("gaia.blocks.selectBlock")}
-          className="mb-0.5 size-3.5 shrink-0 accent-brand-cyan"
+          className="mb-0.5 size-3.5"
         />
         <span
           draggable

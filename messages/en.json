@@ -1072,7 +1072,8 @@
       "working": "Importing…",
       "importedNotes": "note(s) imported",
       "skippedFiles": "file(s) skipped",
-      "error": "Import failed. Check the file and try again."
+      "error": "Import failed. Check the file and try again.",
+      "chooseFile": "Choose a file"
     },
     "feeds": {
       "title": "RSS feeds",

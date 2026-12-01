@@ -29,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   gaiaErrorMessage,
@@ -191,11 +192,10 @@ export function SearchPanel({
           </SelectContent>
         </Select>
         <label className="flex h-9 items-center gap-1.5 rounded-md border bg-card px-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={favoriteOnly}
-            onChange={(e) => setFavoriteOnly(e.target.checked)}
-            className="size-3.5 accent-brand-coral"
+            onCheckedChange={(checked) => setFavoriteOnly(checked)}
+            className="size-3.5"
           />
           {tr("gaia.search.favoritesOnly")}
         </label>

@@ -1072,7 +1072,8 @@
       "working": "Importation…",
       "importedNotes": "note(s) importée(s)",
       "skippedFiles": "fichier(s) ignoré(s)",
-      "error": "L'importation a échoué. Vérifiez le fichier et réessayez."
+      "error": "L'importation a échoué. Vérifiez le fichier et réessayez.",
+      "chooseFile": "Choisir un fichier"
     },
     "feeds": {
       "title": "Flux RSS",

@@ -46,6 +46,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   GaiaEmptyState,
   gaiaErrorMessage,
@@ -373,20 +374,16 @@ export function GraphPanel({
             );
           })}
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={showTagLinks}
-              onChange={(e) => setShowTagLinks(e.target.checked)}
-              className="size-4 accent-brand-cyan"
+              onCheckedChange={(checked) => setShowTagLinks(checked)}
             />
             {t("gaia.graph.showTagLinks")}
           </label>
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={showRelationLinks}
-              onChange={(e) => setShowRelationLinks(e.target.checked)}
-              className="size-4 accent-brand-cyan"
+              onCheckedChange={(checked) => setShowRelationLinks(checked)}
             />
             {t("gaia.graph.showRelationLinks")}
           </label>
