@@ -135,9 +135,14 @@ export async function getSession(): Promise<SessionPayload | null> {
   }
 
   // SEC04 : horodatage d'activité (best-effort, ne bloque jamais la requête).
-  void db.authSession
-    .update({ where: { id: session.id }, data: { lastSeenAt: new Date() } })
-    .catch(() => undefined);
+  // Limité à une écriture par tranche de 5 minutes : un UPDATE à chaque
+  // requête sature le pool de connexions sous charge parallèle et fait
+  // attendre les vraies requêtes jusqu'au timeout (incident 2026-12-02).
+  if (Date.now() - session.lastSeenAt.getTime() >= 5 * 60 * 1000) {
+    void db.authSession
+      .update({ where: { id: session.id }, data: { lastSeenAt: new Date() } })
+      .catch(() => undefined);
+  }
   return toSessionPayload(session.user);
 }
 
