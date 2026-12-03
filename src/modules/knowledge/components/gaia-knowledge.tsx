@@ -58,6 +58,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   GaiaEmptyState,
@@ -407,11 +408,9 @@ function CollectionDialog({
               </Select>
             </div>
             <label className="flex cursor-pointer items-end gap-2 pb-2 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={favorite}
-                onChange={(e) => setFavorite(e.target.checked)}
-                className="size-4 accent-brand-cyan"
+                onCheckedChange={(checked) => setFavorite(checked)}
               />
               {t("gaia.collections.favoritesOnly")}
             </label>

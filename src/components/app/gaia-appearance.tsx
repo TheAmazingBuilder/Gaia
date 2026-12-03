@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useUiPreferences } from "@/components/app/use-ui-preferences";
 import { useInstallPrompt } from "@/components/app/pwa-registrar";
 import {
@@ -200,13 +201,11 @@ export function AppearancePanel() {
             return (
               <li key={widget} className="flex items-center justify-between gap-2 rounded-md border px-2 py-1.5">
                 <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={visible}
-                    className="size-4 accent-brand-cyan"
-                    onChange={(e) =>
+                    onCheckedChange={(checked) =>
                       update({
-                        overviewWidgets: e.target.checked
+                        overviewWidgets: checked
                           ? [...order, widget]
                           : order.filter((w) => w !== widget),
                       })
@@ -236,13 +235,11 @@ export function AppearancePanel() {
             const visible = !preferences.hiddenTabs.includes(tab);
             return (
               <label key={tab} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={visible}
-                  className="size-4 accent-brand-cyan"
-                  onChange={(e) =>
+                  onCheckedChange={(checked) =>
                     update({
-                      hiddenTabs: e.target.checked
+                      hiddenTabs: checked
                         ? preferences.hiddenTabs.filter((x) => x !== tab)
                         : [...preferences.hiddenTabs, tab],
                     })
@@ -290,15 +287,13 @@ export function AppearancePanel() {
             const checked = typeof onValue === "boolean" ? current === true : current === onValue;
             return (
               <label key={key} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={checked}
-                  className="size-4 accent-brand-cyan"
-                  onChange={(e) =>
+                  onCheckedChange={(value) =>
                     update({
                       a11y: {
                         ...preferences.a11y,
-                        [key]: typeof onValue === "boolean" ? e.target.checked : e.target.checked ? onValue : "default",
+                        [key]: typeof onValue === "boolean" ? value : value ? onValue : "default",
                       },
                     })
                   }

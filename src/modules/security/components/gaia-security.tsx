@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   useCallGaiaMcpTool,
   useCreateGaiaWorkspace,
@@ -331,7 +332,7 @@ export function SecurityPanel() {
             className="max-w-xs"
           />
           <label className="flex items-center gap-1.5 text-sm">
-            <input type="checkbox" checked={apiKeyWrite} onChange={(event) => setApiKeyWrite(event.target.checked)} className="size-4 accent-brand-cyan" />
+            <Checkbox checked={apiKeyWrite} onCheckedChange={(checked) => setApiKeyWrite(checked)} />
             {tr("gaia.security.apiKeyWriteScope")}
           </label>
           <Button
@@ -596,12 +597,10 @@ export function SecurityPanel() {
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={privacy?.[key] ?? true}
                 disabled={updatePrivacy.isPending || !privacy}
-                onChange={(e) => updatePrivacy.mutate({ [key]: e.target.checked })}
-                className="size-4 accent-brand-cyan"
+                onCheckedChange={(checked) => updatePrivacy.mutate({ [key]: checked })}
               />
               {label}
             </label>

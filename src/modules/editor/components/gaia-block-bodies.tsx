@@ -30,6 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   GAIA_REF_META,
   gaiaFileDownloadUrl,
@@ -610,12 +611,11 @@ export function TableBlock({
     const isFocused = focused?.r === ri && focused?.c === ci;
     if (type === "checkbox" && ri > 0) {
       return (
-        <input
-          type="checkbox"
+        <Checkbox
           checked={raw === "true" || raw === "x"}
-          onChange={(e) => setCell(ri, ci, e.target.checked ? "true" : "false")}
+          onCheckedChange={(checked) => setCell(ri, ci, checked ? "true" : "false")}
           aria-label={`${t("gaia.blocks.rowColumn")} ${ri} ${t("gaia.blocks.column")} ${ci + 1}`}
-          className="ml-2 size-3.5 accent-brand-cyan"
+          className="ml-2 size-3.5"
         />
       );
     }

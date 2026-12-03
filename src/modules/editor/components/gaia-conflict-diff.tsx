@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Radio } from "@/components/ui/radio";
 import { diffBlocks, mergeBlocks } from "@/modules/editor/domain/block-diff";
 import type { GaiaBlock } from "@/modules/editor/components/gaia-shared";
 import type { GaiaT } from "@/modules/editor/components/gaia-shared";
@@ -75,11 +76,10 @@ export function ConflictDiffDialog({
                 </p>
                 {entry.kind !== "only-server" ? (
                   <label className="mb-1 flex items-start gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name={`diff-${entry.blockId}`}
+                    <Radio
                       checked={keepLocal.has(entry.blockId)}
-                      onChange={() => toggle(entry.blockId, true)}
+                      onSelect={() => toggle(entry.blockId, true)}
+                      className="mt-0.5"
                     />
                     <span>
                       <span className="font-medium">{tr("gaia.editor.conflictMine")}</span>{" "}
@@ -89,11 +89,10 @@ export function ConflictDiffDialog({
                 ) : null}
                 {entry.kind !== "only-local" ? (
                   <label className="flex items-start gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name={`diff-${entry.blockId}`}
+                    <Radio
                       checked={!keepLocal.has(entry.blockId)}
-                      onChange={() => toggle(entry.blockId, false)}
+                      onSelect={() => toggle(entry.blockId, false)}
+                      className="mt-0.5"
                     />
                     <span>
                       <span className="font-medium">{tr("gaia.editor.conflictTheirs")}</span>{" "}
@@ -103,22 +102,20 @@ export function ConflictDiffDialog({
                 ) : null}
                 {entry.kind === "only-local" ? (
                   <label className="flex items-start gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name={`diff-${entry.blockId}`}
+                    <Radio
                       checked={!keepLocal.has(entry.blockId)}
-                      onChange={() => toggle(entry.blockId, false)}
+                      onSelect={() => toggle(entry.blockId, false)}
+                      className="mt-0.5"
                     />
                     <span>{tr("gaia.editor.conflictDrop")}</span>
                   </label>
                 ) : null}
                 {entry.kind === "only-server" ? (
                   <label className="flex items-start gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name={`diff-${entry.blockId}`}
+                    <Radio
                       checked={keepLocal.has(entry.blockId)}
-                      onChange={() => toggle(entry.blockId, true)}
+                      onSelect={() => toggle(entry.blockId, true)}
+                      className="mt-0.5"
                     />
                     <span>{tr("gaia.editor.conflictKeepServer")}</span>
                   </label>

@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   type GaiaNoteProperty,
   type GaiaNotePropertyType,
@@ -43,11 +44,9 @@ function PropertyValueInput({
   if (property.type === "checkbox") {
     return (
       <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={property.value === "true"}
-          onChange={(e) => onChange({ ...property, value: e.target.checked ? "true" : "false" })}
-          className="size-4 accent-brand-cyan"
+          onCheckedChange={(checked) => onChange({ ...property, value: checked ? "true" : "false" })}
         />
         {property.value === "true" ? t("gaia.properties.yes") : t("gaia.properties.no")}
       </label>

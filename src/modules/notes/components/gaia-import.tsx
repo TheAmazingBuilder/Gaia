@@ -6,7 +6,7 @@
  * le contenu texte ; le ZIP part en multipart.
  */
 import * as React from "react";
-import { Import } from "lucide-react";
+import { FileUp, Import } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,8 @@ import {
 export function ImportButton({ onOpenNote }: { onOpenNote: (noteId: string) => void }) {
   const t = useTranslations();
   const tr: GaiaT = (key) => t(key);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = React.useState<string | null>(null);
   const [open, setOpen] = React.useState(false);
   const [status, setStatus] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -78,12 +80,29 @@ export function ImportButton({ onOpenNote }: { onOpenNote: (noteId: string) => v
             <DialogDescription>{tr("gaia.import.hint")}</DialogDescription>
           </DialogHeader>
           <input
+            ref={fileRef}
             type="file"
             accept=".md,.markdown,.html,.htm,.txt,.zip"
             disabled={busy}
-            onChange={(event) => void handleFile(event.target.files?.[0])}
-            className="text-sm"
+            hidden
+            onChange={(event) => {
+              setFileName(event.target.files?.[0]?.name ?? null);
+              void handleFile(event.target.files?.[0]);
+              event.target.value = "";
+            }}
           />
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => fileRef.current?.click()}
+            >
+              <FileUp className="size-4" aria-hidden="true" />
+              {tr("gaia.import.chooseFile")}
+            </Button>
+            {fileName ? <span className="truncate text-sm text-muted-foreground">{fileName}</span> : null}
+          </div>
           {busy ? <p className="text-sm text-muted-foreground">{tr("gaia.import.working")}</p> : null}
           {status ? <p className="text-sm">{status}</p> : null}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
