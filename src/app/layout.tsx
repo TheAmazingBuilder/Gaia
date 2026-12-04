@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A0A12",
+  themeColor: "#0F1628",
 };
 
 /** App locale - en/fr (Module 10, UX10), applied client-side by I18nProvider. */

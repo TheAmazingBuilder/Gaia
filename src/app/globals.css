@@ -49,7 +49,7 @@
  * (primary buttons, links, focus rings, success). Violet lives in the
  * logo only, never in UI chrome. Deep variants pass WCAG AA (≥ 4.5:1) as
  * text on white in the light theme; the base tones are for dark surfaces
- * and fills. Filled cyan/coral surfaces always take dark text (#0A0A12):
+ * and fills. Filled cyan/coral surfaces always take dark text (#0F1628):
  * white on either accent fails contrast.
  */
 @theme {
@@ -58,7 +58,7 @@
   --color-brand-cyan: #22d3ee;
   --color-brand-cyan-deep: #0e7490;
   --color-brand-violet: #8b5cf6;
-  --color-brand-ink: #0a0a12;
+  --color-brand-ink: #0f1628;
 }
 
 :root {
@@ -70,7 +70,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.797 0.134 211.5);
-  --primary-foreground: oklch(0.149 0.017 284.1);
+  --primary-foreground: oklch(0.203 0.038 266.9);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -99,19 +99,21 @@
 }
 
 .dark {
-  --background: oklch(0.149 0.017 284.1);
+  /* Deep navy background #0F1628 (Antigravity IDE editor, chosen 2026-12-04),
+     sidebar #0C1220 and card #131C33 from the same capture. */
+  --background: oklch(0.203 0.038 266.9);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.197 0.022 284.2);
+  --card: oklch(0.231 0.047 266.6);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.197 0.022 284.2);
+  --popover: oklch(0.231 0.047 266.6);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.797 0.134 211.5);
-  --primary-foreground: oklch(0.149 0.017 284.1);
-  --secondary: oklch(0.27 0.017 284.1);
+  --primary-foreground: oklch(0.203 0.038 266.9);
+  --secondary: oklch(0.27 0.03 266.9);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.27 0.017 284.1);
+  --muted: oklch(0.27 0.03 266.9);
   --muted-foreground: oklch(0.709 0.023 268.3);
-  --accent: oklch(0.27 0.017 284.1);
+  --accent: oklch(0.27 0.03 266.9);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 12%);
@@ -122,11 +124,11 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0 0 0);
+  --sidebar: oklch(0.184 0.03 265.8);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.235 0 0);
+  --sidebar-accent: oklch(0.286 0.062 264.9);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.556 0 0);
@@ -172,7 +174,7 @@ html.dark {
   --loss-fg: oklch(0.505 0.17 15);
   --neutral-fg: oklch(0.556 0 0);
   /* Solid-chip foreground (dark ink on the saturated cyan; white on rose). */
-  --gain-solid-fg: oklch(0.149 0.017 284.1);
+  --gain-solid-fg: oklch(0.203 0.038 266.9);
   --loss-solid-fg: oklch(0.985 0 0);
   --gain-bg: color-mix(in oklab, var(--gain) 12%, transparent);
   --loss-bg: color-mix(in oklab, var(--loss) 12%, transparent);
@@ -185,7 +187,7 @@ html.dark {
   --loss: oklch(0.712 0.185 15);
   --gain-fg: oklch(0.8 0.14 211.5);
   --loss-fg: oklch(0.755 0.16 15);
-  --gain-solid-fg: oklch(0.149 0.017 284.1);
+  --gain-solid-fg: oklch(0.203 0.038 266.9);
   --loss-solid-fg: oklch(0.2 0.05 15);
 }
 
