@@ -6,6 +6,7 @@
 import TurndownService from "turndown";
 import JSZip from "jszip";
 import { markdownTitle, markdownToBlocks } from "@/modules/editor/domain/markdown-import";
+import { selectImportableEntries } from "@/modules/notes/domain/zip-import";
 import { createNote } from "@/modules/notes/services/notes-write";
 import { db } from "@/shared/database/client";
 import { downloadFromStorage, getStorageClient, isStorageConfigured } from "@/shared/storage/storage";
@@ -70,32 +71,21 @@ export interface ZipImportReport {
 export async function importZipArchive(userId: string, data: ArrayBuffer): Promise<ZipImportReport> {
   const zip = await JSZip.loadAsync(data);
   const imported: ImportResult[] = [];
-  const skipped: string[] = [];
-  const entries = Object.values(zip.files).filter((entry) => !entry.dir);
-  for (const entry of entries) {
-    const name = entry.name.split("/").pop() ?? entry.name;
-    const lower = name.toLowerCase();
-    if (name.startsWith(".") || entry.name.includes("__MACOSX")) {
-      skipped.push(entry.name);
-      continue;
-    }
+  // Entry selection (skip rules, kinds, titles) lives in
+  // domain/zip-import.ts and is shared with the backup restore
+  // planning (Module 11 tranche 10) so both paths stay identical.
+  const { importable, skipped } = await selectImportableEntries(zip);
+  for (const entry of importable) {
     try {
-      if (lower.endsWith(".md") || lower.endsWith(".markdown")) {
-        const content = await entry.async("string");
-        imported.push(
-          await importMarkdownNote(userId, content, { title: name.replace(/\.(md|markdown)$/i, "") }),
-        );
-      } else if (lower.endsWith(".html") || lower.endsWith(".htm")) {
-        const content = await entry.async("string");
-        imported.push(await importHtmlNote(userId, content, { title: name.replace(/\.html?$/i, "") }));
-      } else if (lower.endsWith(".txt")) {
-        const content = await entry.async("string");
-        imported.push(await importTextNote(userId, content, { title: name.replace(/\.txt$/i, "") }));
+      if (entry.kind === "markdown") {
+        imported.push(await importMarkdownNote(userId, entry.content, { title: entry.title }));
+      } else if (entry.kind === "html") {
+        imported.push(await importHtmlNote(userId, entry.content, { title: entry.title }));
       } else {
-        skipped.push(entry.name);
+        imported.push(await importTextNote(userId, entry.content, { title: entry.title }));
       }
     } catch {
-      skipped.push(entry.name);
+      skipped.push(entry.entryName);
     }
   }
   return { imported, skipped };

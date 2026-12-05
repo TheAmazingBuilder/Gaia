@@ -119,3 +119,69 @@ export type GaiaTemplateDTO = {
   builtIn: boolean;
   createdAt: string;
 };
+
+/**
+ * Module 11 tranche 10 - automatic tested backups (no AI).
+ * A backup is a full workspace export ZIP stored in the private
+ * gaia-files bucket; the schedule carries the cron trigger token
+ * (only its hash is stored, the clear token is returned once by
+ * the create / regenerate call and never appears in the status
+ * payload - only its display prefix does).
+ */
+export const BACKUP_CRON_URL_PREFIX = "/api/gaia/backups/cron/";
+
+export type GaiaBackupFrequency = "daily" | "weekly";
+export type GaiaBackupStatus = "success" | "failed";
+export type GaiaBackupTrigger = "manual" | "scheduled";
+
+export interface GaiaBackupInfo {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  noteCount: number;
+  fileCount: number;
+  status: GaiaBackupStatus;
+  trigger: GaiaBackupTrigger;
+  error: string | null;
+  createdAt: string;
+}
+
+export interface GaiaBackupScheduleInfo {
+  enabled: boolean;
+  frequency: GaiaBackupFrequency;
+  retention: number;
+  /** Displayable token prefix (first 8 chars), never the token. */
+  prefix: string;
+  lastRunAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * activated=false means the gaia_backups tables do not exist yet
+ * (operator db push pending): the UI shows an "a activer" state
+ * instead of an error.
+ */
+export interface GaiaBackupsStatusResponse {
+  activated: boolean;
+  schedule: GaiaBackupScheduleInfo | null;
+  backups: GaiaBackupInfo[];
+}
+
+export interface GaiaBackupTokenResponse {
+  activated: boolean;
+  /** Clear token, present in this response only; null when not activated. */
+  token: string | null;
+  schedule: GaiaBackupScheduleInfo | null;
+}
+
+export interface GaiaBackupRunResponse {
+  activated: boolean;
+  backup: GaiaBackupInfo | null;
+}
+
+export interface GaiaBackupRestoreResponse {
+  activated: boolean;
+  imported: number;
+  skipped: number;
+}

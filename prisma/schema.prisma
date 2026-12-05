@@ -81,6 +81,9 @@ model User {
   gaiaCalendarFeed GaiaCalendarFeed?
   // Module 11 tranche 9 - passkeys WebAuthn (sans IA).
   gaiaPasskeyCredentials GaiaPasskeyCredential[]
+  // Module 11 tranche 10 - sauvegardes automatiques testees (sans IA).
+  gaiaBackups        GaiaBackup[]
+  gaiaBackupSchedule GaiaBackupSchedule?
   gaiaFolders     NoteFolder[]
   gaiaTags        NoteTag[]
   gaiaTemplates   NoteTemplate[]
@@ -387,6 +390,63 @@ model GaiaPasskeyCredential {
 
   @@index([userId])
   @@map("gaia_passkey_credentials")
+}
+
+/// Module 11 tranche 10 - sauvegarde automatique testee (sans IA).
+/// Une ligne par sauvegarde : l'archive ZIP (format d'export
+/// existant "gaia-workspace-export" v1) est stockee dans le bucket
+/// prive gaia-files sous storagePath (<userId>/backups/<id>/...).
+/// status : "success" | "failed" (error porte le message tronque).
+/// trigger : "manual" | "scheduled". La retention (garder les N
+/// plus recentes) supprime les objets Storage et les lignes.
+model GaiaBackup {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  /// Chemin Storage de l'archive ; vide si l'echec precede l'upload.
+  storagePath String   @default("") @map("storage_path")
+  fileName    String   @map("file_name")
+  sizeBytes   Int      @default(0) @map("size_bytes")
+  noteCount   Int      @default(0) @map("note_count")
+  fileCount   Int      @default(0) @map("file_count")
+  /// "success" | "failed".
+  status      String   @default("success")
+  /// "manual" | "scheduled".
+  trigger     String   @default("manual")
+  /// Message d'erreur tronque quand status = "failed".
+  error       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("gaia_backups")
+}
+
+/// Module 11 tranche 10 - programmation des sauvegardes (sans IA).
+/// Une seule ligne par utilisateur. Il n'y a pas de planificateur
+/// cote serveur dans l'app : un declencheur externe (Vercel Cron,
+/// GitHub Actions...) appelle l'endpoint public avec le jeton
+/// secret, dont seul le hash SHA-256 est stocke (meme contrat que
+/// les cles API et le flux calendrier). lastRunAt est mis a jour a
+/// chaque tentative planifiee ; frequency : "daily" | "weekly".
+model GaiaBackupSchedule {
+  id        String    @id @default(cuid())
+  userId    String    @unique @map("user_id")
+  enabled   Boolean   @default(false)
+  /// "daily" | "weekly".
+  frequency String    @default("daily")
+  /// Nombre de sauvegardes conservees (1..30).
+  retention Int       @default(7)
+  tokenHash String    @unique @map("token_hash")
+  /// Prefixe affichable du jeton (8 premiers caracteres).
+  prefix    String
+  lastRunAt DateTime? @map("last_run_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("gaia_backup_schedules")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).

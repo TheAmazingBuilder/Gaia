@@ -28,6 +28,10 @@ export type AuditAction =
   | "calendar_feed.created"
   | "calendar_feed.regenerated"
   | "calendar_feed.revoked"
+  | "backup.created"
+  | "backup.restored"
+  | "backup.deleted"
+  | "backup.token_regenerated"
   | "data.exported";
 
 export async function recordAudit(

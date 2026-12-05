@@ -42,6 +42,12 @@ import type {
   GaiaCalendarFeedStatusResponse,
 } from "@/modules/productivity/types";
 import type {
+  GaiaBackupRestoreResponse,
+  GaiaBackupRunResponse,
+  GaiaBackupTokenResponse,
+  GaiaBackupsStatusResponse,
+} from "@/modules/notes/types";
+import type {
   GaiaBlock,
   GaiaFolder,
   GaiaLessonRef,
@@ -2556,6 +2562,83 @@ export function useRevokeGaiaCalendarFeed() {
     mutationFn: () =>
       apiFetch<{ activated: boolean; revoked: boolean }>(
         `${GAIA_BASE}/calendar-feed`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+// ── Module 11 tranche 10 - Automatic tested backups (no AI) ─────────────────
+
+export function useGaiaBackups() {
+  return useQuery({
+    queryKey: ["gaia", "backups"],
+    queryFn: () => apiFetch<GaiaBackupsStatusResponse>(`${GAIA_BASE}/backups`),
+  });
+}
+
+/** Run a backup right now (manual trigger). */
+export function useRunGaiaBackup() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<GaiaBackupRunResponse>(`${GAIA_BASE}/backups`, {
+        method: "POST",
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useUpdateGaiaBackupSchedule() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (settings: {
+      enabled?: boolean;
+      frequency?: "daily" | "weekly";
+      retention?: number;
+    }) =>
+      apiFetch<GaiaBackupsStatusResponse>(`${GAIA_BASE}/backups`, {
+        method: "PATCH",
+        body: JSON.stringify(settings),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+/**
+ * Create or regenerate the cron trigger token. The clear token
+ * comes back in this response only; the caller shows the trigger
+ * URL once.
+ */
+export function useCreateGaiaBackupToken() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<GaiaBackupTokenResponse>(`${GAIA_BASE}/backups/token`, {
+        method: "POST",
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+/** Restore a backup (additive import: creates new notes). */
+export function useRestoreGaiaBackup() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (backupId: string) =>
+      apiFetch<GaiaBackupRestoreResponse>(`${GAIA_BASE}/backups/${backupId}/restore`, {
+        method: "POST",
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaBackup() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (backupId: string) =>
+      apiFetch<{ activated: boolean; deleted: boolean }>(
+        `${GAIA_BASE}/backups/${backupId}`,
         { method: "DELETE" },
       ),
     onSuccess: () => invalidate(),
