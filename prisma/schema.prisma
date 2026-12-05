@@ -79,6 +79,8 @@ model User {
   gaiaAutomationRuns  GaiaAutomationRun[]
   // Module 11 - flux calendrier ICS par jeton (sans IA).
   gaiaCalendarFeed GaiaCalendarFeed?
+  // Module 11 tranche 9 - passkeys WebAuthn (sans IA).
+  gaiaPasskeyCredentials GaiaPasskeyCredential[]
   gaiaFolders     NoteFolder[]
   gaiaTags        NoteTag[]
   gaiaTemplates   NoteTemplate[]
@@ -351,6 +353,40 @@ model GaiaCalendarFeed {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("gaia_calendar_feeds")
+}
+
+/// Module 11 tranche 9 - passkey WebAuthn (sans IA), en plus du mot
+/// de passe et du TOTP (jamais un remplacement). Seul du materiel
+/// public est stocke : l'id du credential et la cle publique COSE
+/// (base64url). La cle privee ne quitte jamais l'authenticator, le
+/// protocole WebAuthn ne l'envoie jamais au serveur. counter sert a
+/// la detection de clone (les passkeys synchronisees restent souvent
+/// a 0). transports est un JSON string[] ("internal", "usb", "nfc",
+/// "ble", "hybrid"). deviceType : "singleDevice" | "multiDevice".
+model GaiaPasskeyCredential {
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  /// Id WebAuthn du credential, base64url, unique dans toute l'app.
+  credentialId String    @unique @map("credential_id")
+  /// Cle publique COSE, base64url. Materiel public uniquement.
+  publicKey    String    @map("public_key")
+  /// Compteur de signature (detection de clone).
+  counter      Int       @default(0)
+  /// JSON string[] des transports declares a l'enregistrement.
+  transports   String    @default("[]")
+  /// Etiquette choisie par l'utilisateur ("iPhone", "YubiKey"...).
+  label        String    @default("")
+  /// "singleDevice" | "multiDevice" (sauvegarde/synchronisation).
+  deviceType   String    @default("singleDevice") @map("device_type")
+  backedUp     Boolean   @default(false) @map("backed_up")
+  lastUsedAt   DateTime? @map("last_used_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("gaia_passkey_credentials")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).

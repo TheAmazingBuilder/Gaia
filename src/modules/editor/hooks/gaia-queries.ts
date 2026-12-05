@@ -1892,6 +1892,75 @@ export function useDisableGaiaTotp() {
 }
 
 /**
+ * Module 11 tranche 9 - passkeys WebAuthn (sans IA). Les ceremonies
+ * navigateur passent par @simplewebauthn/browser ; le serveur verifie
+ * tout (voir src/shared/auth/passkey-service.ts). activated=false
+ * tant que la table n'existe pas (db push operateur en attente).
+ */
+export type { PasskeyDTO as GaiaPasskey } from "@/shared/auth/passkey-domain";
+
+export function useGaiaPasskeys() {
+  return useQuery({
+    queryKey: ["auth", "passkeys"],
+    queryFn: () =>
+      apiFetch<{ activated: boolean; passkeys: import("@/shared/auth/passkey-domain").PasskeyDTO[] }>(
+        "/api/auth/passkeys",
+      ),
+  });
+}
+
+export function useRegisterGaiaPasskey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (label: string) => {
+      const { startRegistration } = await import("@simplewebauthn/browser");
+      const optionsResult = await apiFetch<{
+        activated: boolean;
+        options: import("@simplewebauthn/browser").PublicKeyCredentialCreationOptionsJSON | null;
+      }>("/api/auth/passkeys/register/options", { method: "POST" });
+      if (!optionsResult.activated || !optionsResult.options) {
+        return { activated: false, passkey: null };
+      }
+      const response = await startRegistration({ optionsJSON: optionsResult.options });
+      return apiFetch<{
+        activated: boolean;
+        passkey: import("@/shared/auth/passkey-domain").PasskeyDTO | null;
+      }>("/api/auth/passkeys/register/verify", {
+        method: "POST",
+        body: JSON.stringify({ response, label }),
+      });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "passkeys"] }),
+  });
+}
+
+export function useRenameGaiaPasskey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: string; label: string }) =>
+      apiFetch<{
+        activated: boolean;
+        passkey: import("@/shared/auth/passkey-domain").PasskeyDTO | null;
+      }>(`/api/auth/passkeys/${input.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ label: input.label }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "passkeys"] }),
+  });
+}
+
+export function useDeleteGaiaPasskey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<{ activated: boolean; deleted: boolean }>(`/api/auth/passkeys/${id}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "passkeys"] }),
+  });
+}
+
+/**
  * Module 9 (d) - les images de l'éditeur (blocs image, couvertures, dessins)
  * sont téléversées dans Supabase Storage via le pipeline Fichiers ; le bloc
  * ne stocke que l'URL interne de téléchargement. Repli Data URL (≤ 2 Mo)

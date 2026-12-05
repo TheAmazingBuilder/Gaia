@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
@@ -23,6 +24,50 @@ export function AuthScreen() {
   // SEC05 : étape 2FA après un mot de passe correct.
   const [needsTotp, setNeedsTotp] = React.useState(false);
   const [totpCode, setTotpCode] = React.useState("");
+  // Module 11 tranche 9 : connexion par passkey (WebAuthn), en plus
+  // du mot de passe. Le bouton n'apparait que si le navigateur le gere.
+  const [passkeySupported, setPasskeySupported] = React.useState(false);
+  const [passkeyBusy, setPasskeyBusy] = React.useState(false);
+  React.useEffect(() => {
+    void import("@simplewebauthn/browser").then((mod) => {
+      setPasskeySupported(mod.browserSupportsWebAuthn());
+    }).catch(() => setPasskeySupported(false));
+  }, []);
+
+  async function handlePasskeyLogin() {
+    setError(null);
+    setPasskeyBusy(true);
+    try {
+      const { startAuthentication } = await import("@simplewebauthn/browser");
+      const optionsResult = await apiFetch<{
+        activated: boolean;
+        options: import("@simplewebauthn/browser").PublicKeyCredentialRequestOptionsJSON | null;
+      }>("/api/auth/passkeys/login/options", {
+        method: "POST",
+        body: JSON.stringify(email.trim() === "" ? {} : { email: email.trim() }),
+      });
+      if (!optionsResult.activated || !optionsResult.options) {
+        setError("Passkeys are not activated yet. Sign in with your password.");
+        return;
+      }
+      const response = await startAuthentication({ optionsJSON: optionsResult.options });
+      await apiFetch("/api/auth/passkeys/login/verify", {
+        method: "POST",
+        body: JSON.stringify({ response }),
+      });
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setError(err.message);
+      } else if (err instanceof Error && err.name === "NotAllowedError") {
+        setError("Passkey sign-in was cancelled. Try again or sign in with your password.");
+      } else {
+        setError("Passkey sign-in failed. Try again or sign in with your password.");
+      }
+    } finally {
+      setPasskeyBusy(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -155,6 +200,25 @@ export function AuthScreen() {
                 : "Create account"}
           </Button>
         </form>
+        {mode === "login" && passkeySupported ? (
+          <div className="mt-4 space-y-3">
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={passkeyBusy || busy}
+              onClick={handlePasskeyLogin}
+            >
+              <Fingerprint className="mr-2 h-4 w-4" />
+              {passkeyBusy ? "Waiting for your passkey…" : "Sign in with a passkey"}
+            </Button>
+          </div>
+        ) : null}
       </div>
       <p className="mt-4 text-center text-xs text-muted-foreground">
         Your notes are private - each account only ever sees its own notes.

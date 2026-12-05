@@ -9,6 +9,8 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@radix-ui/react-tabs": "^1.1.12",
     "@radix-ui/react-toast": "^1.2.14",
+    "@simplewebauthn/browser": "^14.0.0",
+    "@simplewebauthn/server": "^14.1.0",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.82.0",
     "@xyflow/react": "^13.0.2",
@@ -30,7 +32,7 @@
     "tw-animate-css": "^1.3.5",
     "zod": "^4.0.2"
   },
-  "description": "Ga\u00efa \u2014 personal knowledge workspace (notes, ideas, research and documentation), extracted from Promethe's Ga\u00efa module.",
+  "description": "Gaïa — personal knowledge workspace (notes, ideas, research and documentation), extracted from Promethe's Gaïa module.",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.65.1",

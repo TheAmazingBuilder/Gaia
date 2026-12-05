@@ -6,7 +6,7 @@
  * compte (SEC07) s'ajoutent ici dans les tranches suivantes.
  */
 import * as React from "react";
-import { Download, KeyRound, Lock, MonitorSmartphone, Plug, Scissors, ScrollText, Server, ShieldCheck, Trash2, TriangleAlert, Users, Webhook } from "lucide-react";
+import { Download, Fingerprint, KeyRound, Lock, MonitorSmartphone, Pencil, Plug, Scissors, ScrollText, Server, ShieldCheck, Trash2, TriangleAlert, Users, Webhook } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,10 @@ import {
   useEnableGaiaTotp,
   useGaiaTotpStatus,
   useSetupGaiaTotp,
+  useDeleteGaiaPasskey,
+  useGaiaPasskeys,
+  useRegisterGaiaPasskey,
+  useRenameGaiaPasskey,
   useGaiaAuditLogs,
   useGaiaSessions,
   useRevokeGaiaSession,
@@ -82,6 +86,22 @@ export function SecurityPanel() {
   const [recoveryCodes, setRecoveryCodes] = React.useState<string[] | null>(null);
   const [disablePassword, setDisablePassword] = React.useState("");
   const [totpError, setTotpError] = React.useState<string | null>(null);
+  const passkeysQuery = useGaiaPasskeys();
+  const registerPasskey = useRegisterGaiaPasskey();
+  const renamePasskey = useRenameGaiaPasskey();
+  const deletePasskey = useDeleteGaiaPasskey();
+  const [passkeyLabel, setPasskeyLabel] = React.useState("");
+  const [passkeyError, setPasskeyError] = React.useState<string | null>(null);
+  const [editingPasskeyId, setEditingPasskeyId] = React.useState<string | null>(null);
+  const [editingPasskeyLabel, setEditingPasskeyLabel] = React.useState("");
+  const [passkeySupported, setPasskeySupported] = React.useState(false);
+  React.useEffect(() => {
+    void import("@simplewebauthn/browser").then((mod) => {
+      setPasskeySupported(mod.browserSupportsWebAuthn());
+    }).catch(() => setPasskeySupported(false));
+  }, []);
+  const passkeys = passkeysQuery.data?.passkeys ?? [];
+  const passkeysActivated = passkeysQuery.data?.activated ?? true;
   const apiKeysQuery = useGaiaApiKeys();
   const createApiKey = useCreateGaiaApiKey();
   const revokeApiKey = useRevokeGaiaApiKey();
@@ -299,6 +319,134 @@ export function SecurityPanel() {
           </div>
         ) : null}
         {totpError ? <p className="mt-2 text-sm text-destructive">{totpError}</p> : null}
+      </section>
+
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+          <Fingerprint className="h-4 w-4" /> {tr("gaia.security.passkeysTitle")}
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.passkeysHint")}</p>
+        {!passkeysActivated ? (
+          <p className="rounded-lg border px-3 py-2 text-sm text-muted-foreground">
+            {tr("gaia.security.passkeyNotActivated")}
+          </p>
+        ) : (
+          <>
+            {passkeys.length === 0 ? (
+              <p className="mb-3 text-sm text-muted-foreground">{tr("gaia.security.passkeyEmpty")}</p>
+            ) : (
+              <ul className="mb-3 space-y-2">
+                {passkeys.map((passkey) => (
+                  <li key={passkey.id} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+                    <div className="min-w-0">
+                      {editingPasskeyId === passkey.id ? (
+                        <div className="flex gap-2">
+                          <Input
+                            value={editingPasskeyLabel}
+                            onChange={(event) => setEditingPasskeyLabel(event.target.value)}
+                            className="max-w-48"
+                          />
+                          <Button
+                            size="sm"
+                            disabled={renamePasskey.isPending || editingPasskeyLabel.trim() === ""}
+                            onClick={async () => {
+                              setPasskeyError(null);
+                              try {
+                                await renamePasskey.mutateAsync({ id: passkey.id, label: editingPasskeyLabel.trim() });
+                                setEditingPasskeyId(null);
+                              } catch {
+                                setPasskeyError(tr("gaia.security.passkeyError"));
+                              }
+                            }}
+                          >
+                            {tr("gaia.security.passkeySave")}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditingPasskeyId(null)}>
+                            {tr("gaia.security.cancel")}
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="truncate text-sm font-medium">
+                            {passkey.label}
+                            <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">
+                              {passkey.deviceType === "multiDevice"
+                                ? tr("gaia.security.passkeySynced")
+                                : tr("gaia.security.passkeyDeviceOnly")}
+                            </span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {tr("gaia.security.passkeyCreated")} {formatDate(passkey.createdAt)}
+                            {" · "}
+                            {passkey.lastUsedAt
+                              ? `${tr("gaia.security.passkeyLastUsed")} ${formatDate(passkey.lastUsedAt)}`
+                              : tr("gaia.security.passkeyNeverUsed")}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                    {editingPasskeyId !== passkey.id ? (
+                      <div className="flex shrink-0 gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            setEditingPasskeyId(passkey.id);
+                            setEditingPasskeyLabel(passkey.label);
+                          }}
+                        >
+                          <Pencil className="mr-1 h-3.5 w-3.5" /> {tr("gaia.security.passkeyRename")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={deletePasskey.isPending}
+                          onClick={() => deletePasskey.mutate(passkey.id)}
+                        >
+                          <Trash2 className="mr-1 h-3.5 w-3.5" /> {tr("gaia.security.revoke")}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {passkeySupported ? (
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  value={passkeyLabel}
+                  onChange={(event) => setPasskeyLabel(event.target.value)}
+                  placeholder={tr("gaia.security.passkeyLabelPlaceholder")}
+                  className="max-w-xs"
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={registerPasskey.isPending || passkeyLabel.trim() === ""}
+                  onClick={async () => {
+                    setPasskeyError(null);
+                    try {
+                      const result = await registerPasskey.mutateAsync(passkeyLabel.trim());
+                      if (!result.activated) {
+                        setPasskeyError(tr("gaia.security.passkeyNotActivated"));
+                        return;
+                      }
+                      setPasskeyLabel("");
+                    } catch {
+                      setPasskeyError(tr("gaia.security.passkeyError"));
+                    }
+                  }}
+                >
+                  <Fingerprint className="mr-1 h-3.5 w-3.5" />
+                  {registerPasskey.isPending ? tr("gaia.security.passkeyRegistering") : tr("gaia.security.passkeyAdd")}
+                </Button>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{tr("gaia.security.passkeyUnsupported")}</p>
+            )}
+            {passkeyError ? <p className="mt-2 text-sm text-destructive">{passkeyError}</p> : null}
+          </>
+        )}
       </section>
 
       <section>
