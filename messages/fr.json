@@ -881,6 +881,34 @@
         "skipped": "Ignorée"
       }
     },
+    "calendar": {
+      "title": "Flux calendrier (ICS)",
+      "subtitle": "Un lien d'abonnement privé qui affiche vos dates Gaia dans Google, Apple ou Outlook Calendar.",
+      "includesHint": "Le flux contient vos tâches ouvertes avec une date d'échéance et vos objectifs actifs avec une date limite. Il est en lecture seule : votre application de calendrier ne peut jamais modifier Gaia.",
+      "enableFeed": "Activer le flux",
+      "emptyHint": "Aucun flux calendrier pour l'instant. Activez-le pour obtenir votre lien d'abonnement privé.",
+      "regenerate": "Régénérer le lien",
+      "revoke": "Révoquer",
+      "revokeConfirm": "Confirmer la révocation",
+      "enabledLabel": "Flux activé",
+      "statusActive": "Flux actif",
+      "statusDisabled": "Flux en pause",
+      "tokenPrefixLabel": "Jeton",
+      "createdLabel": "Créé le",
+      "lastFetchedLabel": "Dernier accès",
+      "neverFetched": "jamais",
+      "feedUrlLabel": "URL du flux calendrier",
+      "shownOnce": "Copiez ce lien maintenant : il n'est affiché qu'une fois.",
+      "subscribeHint": "Collez-le comme calendrier abonné dans votre application de calendrier. Toute personne avec ce lien peut lire le flux, gardez-le donc privé. Si vous le perdez, régénérez-en un nouveau - l'ancien lien cesse de fonctionner aussitôt.",
+      "copyUrl": "Copier le lien",
+      "copied": "Lien copié",
+      "created": "Flux calendrier créé",
+      "regenerated": "Nouveau lien calendrier créé",
+      "revoked": "Flux calendrier révoqué",
+      "notActivatedTitle": "Le flux calendrier n'est pas encore activé",
+      "notActivatedBody": "La table du flux calendrier n'est pas encore dans la base de données. Elle apparaîtra après la prochaine mise à jour de la base.",
+      "loadError": "Impossible de charger le flux calendrier."
+    },
     "memory": {
       "levels": {
         "forgotten": "Oublié",

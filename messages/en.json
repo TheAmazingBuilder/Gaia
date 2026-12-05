@@ -881,6 +881,34 @@
         "skipped": "Skipped"
       }
     },
+    "calendar": {
+      "title": "Calendar feed (ICS)",
+      "subtitle": "A private subscription link that shows your Gaia dates in Google, Apple or Outlook Calendar.",
+      "includesHint": "The feed contains your open tasks with a due date and your active goals with a deadline. It is read-only: your calendar app can never change Gaia.",
+      "enableFeed": "Enable the feed",
+      "emptyHint": "No calendar feed yet. Enable it to get your private subscription link.",
+      "regenerate": "Regenerate the link",
+      "revoke": "Revoke",
+      "revokeConfirm": "Confirm revoke",
+      "enabledLabel": "Feed enabled",
+      "statusActive": "Feed active",
+      "statusDisabled": "Feed paused",
+      "tokenPrefixLabel": "Token",
+      "createdLabel": "Created",
+      "lastFetchedLabel": "Last fetched",
+      "neverFetched": "never",
+      "feedUrlLabel": "Calendar feed URL",
+      "shownOnce": "Copy this link now: it is shown only once.",
+      "subscribeHint": "Paste it as a subscribed calendar in your calendar app. Anyone with this link can read the feed, so keep it private. If you lose it, regenerate a new one - the old link stops working at once.",
+      "copyUrl": "Copy the link",
+      "copied": "Link copied",
+      "created": "Calendar feed created",
+      "regenerated": "New calendar link created",
+      "revoked": "Calendar feed revoked",
+      "notActivatedTitle": "The calendar feed is not activated yet",
+      "notActivatedBody": "The calendar feed table is not in the database yet. It appears after the next database update.",
+      "loadError": "Could not load the calendar feed."
+    },
     "memory": {
       "levels": {
         "forgotten": "Forgotten",

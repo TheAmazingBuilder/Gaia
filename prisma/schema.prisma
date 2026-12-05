@@ -77,6 +77,8 @@ model User {
   // Module 11 - automations par regles + journal (sans IA).
   gaiaAutomationRules GaiaAutomationRule[]
   gaiaAutomationRuns  GaiaAutomationRun[]
+  // Module 11 - flux calendrier ICS par jeton (sans IA).
+  gaiaCalendarFeed GaiaCalendarFeed?
   gaiaFolders     NoteFolder[]
   gaiaTags        NoteTag[]
   gaiaTemplates   NoteTemplate[]
@@ -326,6 +328,29 @@ model GaiaAutomationRun {
   @@index([userId, createdAt])
   @@index([ruleId])
   @@map("gaia_automation_runs")
+}
+
+/// Module 11 tranche 8 - flux calendrier ICS par utilisateur (sans IA).
+/// Un seul flux par utilisateur (userId unique) : le jeton secret de
+/// l'URL n'est stocké que sous forme de hash SHA-256 (meme contrat
+/// que les clés API et les liens de partage), le jeton en clair n'est
+/// montré qu'une fois, à la création ou à la régénération. enabled
+/// permet de couper le flux sans changer de jeton ; la révocation
+/// supprime la ligne. lastFetchedAt est un horodatage best-effort.
+model GaiaCalendarFeed {
+  id            String    @id @default(cuid())
+  userId        String    @unique @map("user_id")
+  tokenHash     String    @unique @map("token_hash")
+  /// Préfixe affichable du jeton (8 premiers caractères).
+  prefix        String
+  enabled       Boolean   @default(true)
+  lastFetchedAt DateTime? @map("last_fetched_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("gaia_calendar_feeds")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).

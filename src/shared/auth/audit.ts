@@ -21,6 +21,9 @@ export type AuditAction =
   | "note.unpublished"
   | "api_key.created"
   | "api_key.revoked"
+  | "calendar_feed.created"
+  | "calendar_feed.regenerated"
+  | "calendar_feed.revoked"
   | "data.exported";
 
 export async function recordAudit(

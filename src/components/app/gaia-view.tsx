@@ -68,6 +68,7 @@ import { InboxPanel } from "@/modules/notes/components/gaia-inbox";
 import { FilesPanel } from "@/modules/files/components/gaia-files";
 import { ProductivityPanel } from "@/modules/productivity/components/gaia-productivity";
 import { SecurityPanel } from "@/modules/security/components/gaia-security";
+import { CalendarFeedPanel } from "@/modules/productivity/components/gaia-calendar-feed";
 import { AppearancePanel } from "@/components/app/gaia-appearance";
 import { ShortcutsHelpDialog } from "@/components/app/gaia-shortcuts-help";
 import { MobileNav } from "@/components/app/gaia-mobile-nav";
@@ -394,7 +395,7 @@ export function GaiaView() {
             {activeTab === "canvas" ? <CanvasPanel onOpenNote={openNote} /> : null}
             {activeTab === "inbox" ? <InboxPanel onOpenNote={openNote} /> : null}
             {activeTab === "productivity" ? <ProductivityPanel onOpenNote={openNote} /> : null}
-            {activeTab === "settings" ? (<><AppearancePanel /><SecurityPanel /></>) : null}
+            {activeTab === "settings" ? (<><AppearancePanel /><SecurityPanel /><CalendarFeedPanel /></>) : null}
             {activeTab === "files" ? <FilesPanel onOpenNote={openNote} /> : null}
             {activeTab === "folders" ? (
               <div className="space-y-4">

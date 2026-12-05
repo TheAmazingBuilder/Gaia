@@ -38,6 +38,10 @@ import type {
   NoteViewLayout,
 } from "@/modules/knowledge/domain/note-views";
 import type {
+  GaiaCalendarFeedCreateResponse,
+  GaiaCalendarFeedStatusResponse,
+} from "@/modules/productivity/types";
+import type {
   GaiaBlock,
   GaiaFolder,
   GaiaLessonRef,
@@ -2437,5 +2441,54 @@ export function useGaiaUsageStats() {
   return useQuery({
     queryKey: ["gaia", "usage", "stats"],
     queryFn: () => apiFetch<GaiaUsageStatsInfo>(`${GAIA_BASE}/usage/stats`),
+  });
+}
+
+// ── Module 11 tranche 8 - Calendar ICS feed with token (no AI) ─────────────
+
+export function useGaiaCalendarFeed() {
+  return useQuery({
+    queryKey: ["gaia", "calendar-feed"],
+    queryFn: () =>
+      apiFetch<GaiaCalendarFeedStatusResponse>(`${GAIA_BASE}/calendar-feed`),
+  });
+}
+
+/**
+ * Create or regenerate the feed token. The clear token comes back
+ * in this response only; the caller shows the feed URL once.
+ */
+export function useCreateGaiaCalendarFeed() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<GaiaCalendarFeedCreateResponse>(`${GAIA_BASE}/calendar-feed`, {
+        method: "POST",
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useSetGaiaCalendarFeedEnabled() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (enabled: boolean) =>
+      apiFetch<GaiaCalendarFeedStatusResponse>(`${GAIA_BASE}/calendar-feed`, {
+        method: "PATCH",
+        body: JSON.stringify({ enabled }),
+      }),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useRevokeGaiaCalendarFeed() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<{ activated: boolean; revoked: boolean }>(
+        `${GAIA_BASE}/calendar-feed`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => invalidate(),
   });
 }
