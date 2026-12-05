@@ -1,4 +1,5 @@
 import { emitWebhookEvent } from "@/modules/integrations/services/webhooks";
+import { runAutomationsForEvent } from "@/modules/knowledge/services/automations";
 import "server-only";
 
 import {
@@ -84,12 +85,30 @@ export function listTasks(userId: string) {
 export async function createTask(userId: string, input: unknown) {
   const result = await createTaskCommand(userId, input, deps);
   void emitWebhookEvent(userId, "task.created", { taskId: result.task.id, title: result.task.title });
+  // Module 11 automations (best effort, journaled server-side).
+  void runAutomationsForEvent(userId, {
+    type: "task.created",
+    taskId: result.task.id,
+    taskTitle: result.task.title,
+    taskPriority: result.task.priority,
+  });
   return result;
 }
 export async function updateTask(userId: string, taskId: string, input: unknown) {
+  // Module 11 automations: task.completed fires on the transition
+  // to done only, so the pre-update status is captured first.
+  const beforeTask = await findUserTask(userId, taskId).catch(() => null);
   const result = await updateTaskCommand(userId, taskId, input, deps);
   if (result.task.status === "done") {
     void emitWebhookEvent(userId, "task.completed", { taskId: result.task.id, title: result.task.title });
+    if (beforeTask && beforeTask.status !== "done") {
+      void runAutomationsForEvent(userId, {
+        type: "task.completed",
+        taskId: result.task.id,
+        taskTitle: result.task.title,
+        taskPriority: result.task.priority,
+      });
+    }
   }
   return result;
 }

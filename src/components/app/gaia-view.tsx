@@ -28,6 +28,7 @@ import {
   Table2,
   Trash2,
   Waypoints,
+  Zap,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ import { FoldersPanel, OverviewPanel, TagsPanel, TemplatesPanel, TrashPanel } fr
 import { MemoryPanel } from "@/modules/knowledge/components/gaia-memory";
 import { TodayPanel } from "@/modules/knowledge/components/gaia-today";
 import { NoteViewsPanel } from "@/modules/knowledge/components/gaia-note-views";
+import { AutomationsPanel } from "@/modules/knowledge/components/gaia-automations";
 import { GraphPanel } from "@/modules/knowledge/components/gaia-graph";
 import { KnowledgePanel } from "@/modules/knowledge/components/gaia-knowledge";
 import { CanvasPanel } from "@/modules/editor/components/gaia-canvas";
@@ -79,6 +81,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "search", icon: Search },
   { id: "notes", icon: FileText },
   { id: "views", icon: Table2 },
+  { id: "automations", icon: Zap },
   { id: "memory", icon: Brain },
   { id: "graph", icon: Share2 },
   { id: "knowledge", icon: Waypoints },
@@ -93,7 +96,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "settings", icon: Settings },
 ];
 
-const VALID_TABS: GaiaTab[] = ["overview", "today", "search", "notes", "views", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash", "settings"];
+const VALID_TABS: GaiaTab[] = ["overview", "today", "search", "notes", "views", "automations", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash", "settings"];
 const VALID_VIEWS: GaiaNotesView[] = ["all", "favorites", "trash", "folder", "tag"];
 
 export function GaiaView() {
@@ -359,6 +362,7 @@ export function GaiaView() {
               <SearchPanel onOpenNote={openNote} onGoTab={(tab) => onGoTab(tab)} />
             ) : null}
             {activeTab === "views" ? <NoteViewsPanel onOpenNote={openNote} /> : null}
+            {activeTab === "automations" ? <AutomationsPanel /> : null}
             {activeTab === "notes" ? (
               <NotesBrowser
                 params={notesParams}

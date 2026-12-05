@@ -5,6 +5,9 @@ import { getNoteAccess, noteOwnerId } from "@/modules/sharing/services/access";
 import { blocksEqualExceptComments } from "@/modules/sharing/domain/access";
 import { recordActivity } from "@/modules/sharing/services/activity";
 import { emitWebhookEvent } from "@/modules/integrations/services/webhooks";
+import { runAutomationsForEvent } from "@/modules/knowledge/services/automations";
+import { diffTagIds } from "@/modules/knowledge/domain/automations";
+import { parseJsonStringArray } from "@/modules/editor/domain/json";
 import { createNoteCommand, duplicateNoteCommand } from "@/modules/notes/services/commands";
 import { updateNoteCommand } from "@/modules/notes/services/update";
 import { findTemplateQuery } from "@/modules/notes/services/templates";
@@ -68,6 +71,14 @@ export async function createNote(
     noteResponse: noteResponseForOwner,
   });
   void emitWebhookEvent(userId, "note.created", { noteId: result.note.id, title: result.note.title });
+  // Module 11 automations (best effort, journaled server-side).
+  void runAutomationsForEvent(userId, {
+    type: "note.created",
+    noteId: result.note.id,
+    noteTitle: result.note.title,
+    folderId: result.note.folderId,
+    tagIds: result.note.tagIds,
+  });
   return result;
 }
 
@@ -76,6 +87,11 @@ export async function updateNote(
   noteId: string,
   input: unknown,
 ): Promise<GaiaNoteResponse> {
+  // Module 11 automations: snapshot the pre-edit state to derive
+  // tag.added / tag.removed and to skip view-only touches. Best
+  // effort: a failed snapshot only disables the tag events.
+  let ruleOwnerId = userId;
+  let beforeNote = await findActiveNote(userId, noteId).catch(() => null);
   const prepared = await prepareNoteUpdate(userId, noteId, input);
   let result: GaiaNoteResponse;
   try {
@@ -107,6 +123,11 @@ export async function updateNote(
         throw error;
       }
     }
+    // Shared-note edit: automation rules belong to the note owner.
+    ruleOwnerId = ownerId;
+    if (!beforeNote) {
+      beforeNote = await findActiveNote(ownerId, noteId).catch(() => null);
+    }
     result = await updateNoteCommand(ownerId, noteId, prepared.input, {
       validationError,
       noteNotFound: NOTE_NOT_FOUND,
@@ -124,6 +145,42 @@ export async function updateNote(
     void recordActivity(userId, noteId, "note.edited", result.note.title);
   }
   void emitWebhookEvent(userId, "note.updated", { noteId: result.note.id, title: result.note.title });
+  // Module 11 automations (best effort, journaled server-side):
+  // note.updated only on a real change, plus tag diff events.
+  const automationBase = {
+    noteId: result.note.id,
+    noteTitle: result.note.title,
+    folderId: result.note.folderId,
+    tagIds: result.note.tagIds,
+  };
+  const noteChanged =
+    !beforeNote || result.note.updatedAt !== beforeNote.updatedAt.toISOString();
+  if (noteChanged) {
+    void runAutomationsForEvent(ruleOwnerId, {
+      type: "note.updated",
+      ...automationBase,
+    });
+  }
+  if (beforeNote) {
+    const { added, removed } = diffTagIds(
+      parseJsonStringArray(beforeNote.tagIds),
+      result.note.tagIds,
+    );
+    if (added.length > 0) {
+      void runAutomationsForEvent(ruleOwnerId, {
+        type: "tag.added",
+        ...automationBase,
+        addedTagIds: added,
+      });
+    }
+    if (removed.length > 0) {
+      void runAutomationsForEvent(ruleOwnerId, {
+        type: "tag.removed",
+        ...automationBase,
+        removedTagIds: removed,
+      });
+    }
+  }
   void notifyNewComments(userId, noteId, prepared);
   return result;
 }

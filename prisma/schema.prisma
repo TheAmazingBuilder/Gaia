@@ -74,6 +74,9 @@ model User {
   gaiaSources     GaiaSource[]
   // Module 11 - vues base de données sur les notes (sans IA).
   gaiaNoteViews   GaiaNoteView[]
+  // Module 11 - automations par regles + journal (sans IA).
+  gaiaAutomationRules GaiaAutomationRule[]
+  gaiaAutomationRuns  GaiaAutomationRun[]
   gaiaFolders     NoteFolder[]
   gaiaTags        NoteTag[]
   gaiaTemplates   NoteTemplate[]
@@ -274,6 +277,55 @@ model GaiaNoteView {
 
   @@index([userId])
   @@map("gaia_note_views")
+}
+
+/// Module 11 - regle d'automation (sans IA) : declencheur + conditions
+/// simples + action, evalues par le domaine pur
+/// src/modules/knowledge/domain/automations.ts. trigger et actionType
+/// sont des String valides par Zod aux frontieres ; conditions et
+/// actionConfig sont des JSON (AutomationConditions / AutomationActionConfig).
+model GaiaAutomationRule {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  name         String
+  enabled      Boolean  @default(true)
+  trigger      String   @default("note.created")
+  conditions   String   @default("{}")
+  actionType   String   @default("createTask") @map("action_type")
+  actionConfig String   @default("{}") @map("action_config")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runs GaiaAutomationRun[]
+
+  @@index([userId])
+  @@index([userId, trigger])
+  @@map("gaia_automation_rules")
+}
+
+/// Module 11 - journal d'execution des automations (sans IA) : une ligne
+/// par regle declenchee (succes, echec ou ignoree par le plafond).
+/// ruleName est un instantane du nom au moment de l'execution ; ruleId
+/// passe a null si la regle est supprimee (le journal survit).
+model GaiaAutomationRun {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  ruleId       String?  @map("rule_id")
+  ruleName     String   @default("") @map("rule_name")
+  trigger      String
+  status       String   @default("success")
+  detail       String   @default("")
+  subjectId    String?  @map("subject_id")
+  subjectTitle String   @default("") @map("subject_title")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rule GaiaAutomationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([ruleId])
+  @@map("gaia_automation_runs")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).

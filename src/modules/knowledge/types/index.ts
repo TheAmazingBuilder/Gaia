@@ -377,3 +377,49 @@ export type GaiaTodayResponse = {
     noteId: string | null;
   };
 };
+
+/** Module 11 - automation rule (trigger + conditions + action, no AI). */
+export type GaiaAutomationRule = {
+  id: string;
+  name: string;
+  enabled: boolean;
+  trigger: import("@/modules/knowledge/domain/automations").AutomationTrigger;
+  conditions: import("@/modules/knowledge/domain/automations").AutomationConditions;
+  actionType: import("@/modules/knowledge/domain/automations").AutomationActionType;
+  actionConfig: import("@/modules/knowledge/domain/automations").AutomationActionConfig;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/**
+ * activated=false means the gaia_automation_* tables do not exist yet
+ * (operator db push pending): the UI shows an "a activer" state
+ * instead of an error. folders/tags feed the rule editor.
+ */
+export type GaiaAutomationsResponse = {
+  activated: boolean;
+  rules: GaiaAutomationRule[];
+  folders: Array<{ id: string; name: string; parentId: string | null }>;
+  tags: Array<{ id: string; name: string; parentId: string | null }>;
+};
+
+/** Module 11 - one automation execution journal entry. */
+export type GaiaAutomationRun = {
+  id: string;
+  ruleId: string | null;
+  /** Rule name snapshot at execution time (survives rule deletion). */
+  ruleName: string;
+  trigger: string;
+  status: "success" | "failed" | "skipped";
+  /** Short outcome summary (created object, error, skip reason). */
+  detail: string;
+  subjectId: string | null;
+  subjectTitle: string;
+  createdAt: string;
+};
+
+/** Module 11 - recent automation executions, newest first. */
+export type GaiaAutomationRunsResponse = {
+  activated: boolean;
+  runs: GaiaAutomationRun[];
+};

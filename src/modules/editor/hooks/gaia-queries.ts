@@ -15,6 +15,9 @@ import type {
   TimePeriod,
 } from "@/modules/knowledge/domain/spaced-repetition";
 import type {
+  GaiaAutomationRule,
+  GaiaAutomationRunsResponse,
+  GaiaAutomationsResponse,
   GaiaBibliographyResponse,
   GaiaFlashcard,
   GaiaFlashcardsResponse,
@@ -24,6 +27,12 @@ import type {
   GaiaSource,
   GaiaSourcesResponse,
 } from "@/modules/knowledge/types";
+import type {
+  AutomationActionConfig,
+  AutomationActionType,
+  AutomationConditions,
+  AutomationTrigger,
+} from "@/modules/knowledge/domain/automations";
 import type {
   NoteViewDefinition,
   NoteViewLayout,
@@ -400,6 +409,74 @@ export function useDeleteGaiaNoteView() {
     mutationFn: (viewId: string) =>
       apiFetch<{ activated: boolean; deleted: boolean }>(
         `${GAIA_BASE}/note-views/${viewId}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+// ── Module 11 - Automation rules with execution journal (no AI) ─────────────
+
+export interface GaiaAutomationInput {
+  name: string;
+  enabled: boolean;
+  trigger: AutomationTrigger;
+  conditions: AutomationConditions;
+  actionType: AutomationActionType;
+  actionConfig: AutomationActionConfig;
+}
+
+export function useGaiaAutomations() {
+  return useQuery({
+    queryKey: ["gaia", "automations"],
+    queryFn: () => apiFetch<GaiaAutomationsResponse>(`${GAIA_BASE}/automations`),
+  });
+}
+
+export function useGaiaAutomationRuns() {
+  return useQuery({
+    queryKey: ["gaia", "automations", "runs"],
+    queryFn: () =>
+      apiFetch<GaiaAutomationRunsResponse>(`${GAIA_BASE}/automations/runs`),
+  });
+}
+
+export function useCreateGaiaAutomation() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: GaiaAutomationInput) =>
+      apiFetch<{ activated: boolean; rule: GaiaAutomationRule | null }>(
+        `${GAIA_BASE}/automations`,
+        { method: "POST", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useUpdateGaiaAutomation() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({
+      ruleId,
+      input,
+    }: {
+      ruleId: string;
+      input: Partial<GaiaAutomationInput>;
+    }) =>
+      apiFetch<{ activated: boolean; rule: GaiaAutomationRule | null }>(
+        `${GAIA_BASE}/automations/${ruleId}`,
+        { method: "PATCH", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaAutomation() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (ruleId: string) =>
+      apiFetch<{ activated: boolean; deleted: boolean }>(
+        `${GAIA_BASE}/automations/${ruleId}`,
         { method: "DELETE" },
       ),
     onSuccess: () => invalidate(),

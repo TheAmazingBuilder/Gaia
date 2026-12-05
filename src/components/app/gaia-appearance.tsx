@@ -47,7 +47,7 @@ export function ThemeToggleButton() {
 }
 
 const TAB_IDS = [
-  "overview", "today", "search", "notes", "views", "memory", "graph", "knowledge", "canvas",
+  "overview", "today", "search", "notes", "views", "automations", "memory", "graph", "knowledge", "canvas",
   "inbox", "productivity", "files", "folders", "favorites", "templates", "trash",
 ] as const;
 
