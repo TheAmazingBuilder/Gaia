@@ -25,6 +25,7 @@ import {
   Search,
   Share2,
   Star,
+  Table2,
   Trash2,
   Waypoints,
 } from "lucide-react";
@@ -57,6 +58,7 @@ import { GaiaMark, GaiaWordmark } from "@/components/app/gaia-logo";
 import { FoldersPanel, OverviewPanel, TagsPanel, TemplatesPanel, TrashPanel } from "@/modules/notes/components/gaia-panels";
 import { MemoryPanel } from "@/modules/knowledge/components/gaia-memory";
 import { TodayPanel } from "@/modules/knowledge/components/gaia-today";
+import { NoteViewsPanel } from "@/modules/knowledge/components/gaia-note-views";
 import { GraphPanel } from "@/modules/knowledge/components/gaia-graph";
 import { KnowledgePanel } from "@/modules/knowledge/components/gaia-knowledge";
 import { CanvasPanel } from "@/modules/editor/components/gaia-canvas";
@@ -76,6 +78,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "today", icon: CalendarCheck },
   { id: "search", icon: Search },
   { id: "notes", icon: FileText },
+  { id: "views", icon: Table2 },
   { id: "memory", icon: Brain },
   { id: "graph", icon: Share2 },
   { id: "knowledge", icon: Waypoints },
@@ -90,7 +93,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "settings", icon: Settings },
 ];
 
-const VALID_TABS: GaiaTab[] = ["overview", "today", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash", "settings"];
+const VALID_TABS: GaiaTab[] = ["overview", "today", "search", "notes", "views", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash", "settings"];
 const VALID_VIEWS: GaiaNotesView[] = ["all", "favorites", "trash", "folder", "tag"];
 
 export function GaiaView() {
@@ -355,6 +358,7 @@ export function GaiaView() {
             {activeTab === "search" ? (
               <SearchPanel onOpenNote={openNote} onGoTab={(tab) => onGoTab(tab)} />
             ) : null}
+            {activeTab === "views" ? <NoteViewsPanel onOpenNote={openNote} /> : null}
             {activeTab === "notes" ? (
               <NotesBrowser
                 params={notesParams}

@@ -346,6 +346,7 @@ export type GaiaTab =
   | "today"
   | "search"
   | "notes"
+  | "views"
   | "folders"
   | "favorites"
   | "templates"

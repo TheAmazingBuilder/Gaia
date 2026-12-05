@@ -72,6 +72,8 @@ model User {
   gaiaFlashcards  Flashcard[]
   // Module 11 - sources bibliographiques (citations, sans IA).
   gaiaSources     GaiaSource[]
+  // Module 11 - vues base de données sur les notes (sans IA).
+  gaiaNoteViews   GaiaNoteView[]
   gaiaFolders     NoteFolder[]
   gaiaTags        NoteTag[]
   gaiaTemplates   NoteTemplate[]
@@ -252,6 +254,26 @@ model GaiaSource {
   @@unique([userId, bibtexKey])
   @@index([userId])
   @@map("gaia_sources")
+}
+
+/// Module 11 - vue base de données enregistrée sur les notes (sans IA).
+/// layout est un String validé par Zod aux frontières : "table" |
+/// "board" | "gallery". config est un JSON NoteViewDefinition (filtres,
+/// tri, regroupement, propriétés visibles), évalué à la lecture par le
+/// domaine pur src/modules/knowledge/domain/note-views.ts.
+model GaiaNoteView {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String
+  layout    String   @default("table")
+  config    String   @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("gaia_note_views")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).

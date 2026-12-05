@@ -18,9 +18,16 @@ import type {
   GaiaBibliographyResponse,
   GaiaFlashcard,
   GaiaFlashcardsResponse,
+  GaiaNoteView,
+  GaiaNoteViewDataResponse,
+  GaiaNoteViewsResponse,
   GaiaSource,
   GaiaSourcesResponse,
 } from "@/modules/knowledge/types";
+import type {
+  NoteViewDefinition,
+  NoteViewLayout,
+} from "@/modules/knowledge/domain/note-views";
 import type {
   GaiaBlock,
   GaiaFolder,
@@ -333,6 +340,66 @@ export function useDeleteGaiaSource() {
     mutationFn: (sourceId: string) =>
       apiFetch<{ activated: boolean; deleted: boolean }>(
         `${GAIA_BASE}/sources/${sourceId}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+// ── Module 11 - Database views on notes (no AI) ─────────────────────────────
+
+export interface GaiaNoteViewInput {
+  name: string;
+  layout: NoteViewLayout;
+  definition: NoteViewDefinition;
+}
+
+export function useGaiaNoteViews() {
+  return useQuery({
+    queryKey: ["gaia", "note-views"],
+    queryFn: () => apiFetch<GaiaNoteViewsResponse>(`${GAIA_BASE}/note-views`),
+  });
+}
+
+export function useGaiaNoteViewData(viewId: string | null) {
+  return useQuery({
+    queryKey: ["gaia", "note-views", viewId],
+    queryFn: () =>
+      apiFetch<GaiaNoteViewDataResponse>(`${GAIA_BASE}/note-views/${viewId}`),
+    enabled: viewId !== null && viewId !== "",
+  });
+}
+
+export function useCreateGaiaNoteView() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: GaiaNoteViewInput) =>
+      apiFetch<{ activated: boolean; view: GaiaNoteView | null }>(
+        `${GAIA_BASE}/note-views`,
+        { method: "POST", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useUpdateGaiaNoteView() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({ viewId, input }: { viewId: string; input: GaiaNoteViewInput }) =>
+      apiFetch<{ activated: boolean; view: GaiaNoteView | null }>(
+        `${GAIA_BASE}/note-views/${viewId}`,
+        { method: "PATCH", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaNoteView() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (viewId: string) =>
+      apiFetch<{ activated: boolean; deleted: boolean }>(
+        `${GAIA_BASE}/note-views/${viewId}`,
         { method: "DELETE" },
       ),
     onSuccess: () => invalidate(),

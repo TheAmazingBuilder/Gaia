@@ -289,6 +289,53 @@ export type GaiaBibliographyResponse = {
   missingCount: number;
 };
 
+/** Module 11 - saved database view over note properties (no AI). */
+export type GaiaNoteView = {
+  id: string;
+  name: string;
+  layout: import("@/modules/knowledge/domain/note-views").NoteViewLayout;
+  definition: import("@/modules/knowledge/domain/note-views").NoteViewDefinition;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** One property key known across the user's notes (view editor catalog). */
+export type GaiaViewPropertyCatalogEntry =
+  import("@/modules/knowledge/domain/note-views").ViewPropertyCatalogEntry;
+
+/**
+ * activated=false means the gaia_note_views table does not exist yet
+ * (operator db push pending): the UI shows an "à activer" state
+ * instead of an error. catalog/folders/tags feed the view editor.
+ */
+export type GaiaNoteViewsResponse = {
+  activated: boolean;
+  views: GaiaNoteView[];
+  catalog: GaiaViewPropertyCatalogEntry[];
+  folders: Array<{ id: string; name: string; parentId: string | null }>;
+  tags: Array<{ id: string; name: string; parentId: string | null }>;
+};
+
+/** One board column: the group value and its note ids (query order). */
+export type GaiaNoteViewGroup = {
+  value: string | null;
+  noteIds: string[];
+};
+
+/**
+ * Module 11 - evaluated data of one saved view: the filtered/sorted
+ * note rows, the board groups (note ids per column) and the visible
+ * property keys resolved against the catalog.
+ */
+export type GaiaNoteViewDataResponse = {
+  activated: boolean;
+  view: GaiaNoteView | null;
+  notes: GaiaNoteRow[];
+  groups: GaiaNoteViewGroup[];
+  visibleProperties: string[];
+  catalog: GaiaViewPropertyCatalogEntry[];
+};
+
 /** Module 11 - one task row in the Today view (subset of GaiaTaskDTO). */
 export type GaiaTodayTask = {
   id: string;
