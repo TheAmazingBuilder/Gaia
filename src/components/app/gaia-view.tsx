@@ -13,6 +13,7 @@ import {
   Settings,
   ArrowLeft,
   Brain,
+  CalendarCheck,
   Files,
   FileText,
   Folder,
@@ -55,6 +56,7 @@ import { CommandPalette } from "@/modules/notes/components/gaia-command-palette"
 import { GaiaMark, GaiaWordmark } from "@/components/app/gaia-logo";
 import { FoldersPanel, OverviewPanel, TagsPanel, TemplatesPanel, TrashPanel } from "@/modules/notes/components/gaia-panels";
 import { MemoryPanel } from "@/modules/knowledge/components/gaia-memory";
+import { TodayPanel } from "@/modules/knowledge/components/gaia-today";
 import { GraphPanel } from "@/modules/knowledge/components/gaia-graph";
 import { KnowledgePanel } from "@/modules/knowledge/components/gaia-knowledge";
 import { CanvasPanel } from "@/modules/editor/components/gaia-canvas";
@@ -71,6 +73,7 @@ import { GaiaEditor } from "@/modules/editor/components/gaia-editor";
 
 const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "overview", icon: LayoutDashboard },
+  { id: "today", icon: CalendarCheck },
   { id: "search", icon: Search },
   { id: "notes", icon: FileText },
   { id: "memory", icon: Brain },
@@ -87,7 +90,7 @@ const TABS: Array<{ id: GaiaTab; icon: typeof LayoutDashboard }> = [
   { id: "settings", icon: Settings },
 ];
 
-const VALID_TABS: GaiaTab[] = ["overview", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash", "settings"];
+const VALID_TABS: GaiaTab[] = ["overview", "today", "search", "notes", "memory", "graph", "knowledge", "canvas", "inbox", "productivity", "files", "folders", "favorites", "templates", "trash", "settings"];
 const VALID_VIEWS: GaiaNotesView[] = ["all", "favorites", "trash", "folder", "tag"];
 
 export function GaiaView() {
@@ -340,6 +343,13 @@ export function GaiaView() {
                 onGoTab={onGoTab}
                 onOpenNote={openNote}
                 onCreateNote={handleCreateNote}
+              />
+            ) : null}
+            {activeTab === "today" ? (
+              <TodayPanel
+                onOpenNote={openNote}
+                onGoTab={(tab) => onGoTab(tab)}
+                onOpenDaily={() => openPeriodicNote("daily")}
               />
             ) : null}
             {activeTab === "search" ? (

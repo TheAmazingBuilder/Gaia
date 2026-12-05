@@ -27,6 +27,7 @@ import {
   type ReviewQuality,
   type TimePeriod,
 } from "@/modules/knowledge/domain/spaced-repetition";
+import type { GaiaFlashcard } from "@/modules/knowledge/types";
 
 // ── Block model (mirrors the backend contract) ─────────────────────────────
 
@@ -275,6 +276,40 @@ export interface GaiaOverview {
   templates: GaiaTemplate[];
 }
 
+/** Module 11 - one task row in the Today view (subset of GaiaTask). */
+export interface GaiaTodayTask {
+  id: string;
+  title: string;
+  status: string;
+  priority: string;
+  dueAt: string;
+  noteId: string | null;
+}
+
+/** Module 11 - daily review "Today" aggregate (client mirror of the API). */
+export interface GaiaToday {
+  date: string;
+  dueNotes: GaiaNoteRow[];
+  dueNotesCount: number;
+  flashcards: {
+    activated: boolean;
+    dueCount: number;
+    cards: GaiaFlashcard[];
+  };
+  overdueTasks: GaiaTodayTask[];
+  overdueTasksCount: number;
+  dueTodayTasks: GaiaTodayTask[];
+  dueTodayTasksCount: number;
+  staleNotes: GaiaNoteRow[];
+  staleNotesCount: number;
+  staleDays: number;
+  dailyNote: {
+    date: string;
+    exists: boolean;
+    noteId: string | null;
+  };
+}
+
 export interface GaiaVersion {
   id: string;
   title: string;
@@ -294,6 +329,7 @@ export type GaiaNotesView = "all" | "favorites" | "trash" | "folder" | "tag";
 
 export type GaiaTab =
   | "overview"
+  | "today"
   | "search"
   | "notes"
   | "folders"

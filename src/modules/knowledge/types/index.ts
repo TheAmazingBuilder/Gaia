@@ -236,3 +236,45 @@ export type GaiaFlashcardsResponse = {
   flashcards: GaiaFlashcard[];
   dueCount: number;
 };
+
+/** Module 11 - one task row in the Today view (subset of GaiaTaskDTO). */
+export type GaiaTodayTask = {
+  id: string;
+  title: string;
+  status: string;
+  priority: string;
+  dueAt: string;
+  noteId: string | null;
+};
+
+/**
+ * Module 11 - daily review "Today" aggregate (no AI, no new tables).
+ * Lists are capped for display; the *Count fields are the real totals.
+ * flashcards.activated=false mirrors the flashcards degradation while
+ * the gaia_flashcards table is missing. dailyNote is a read-only
+ * lookup of the periodic-notes mechanism (named in the user timezone).
+ */
+export type GaiaTodayResponse = {
+  /** UTC day key "YYYY-MM-DD" used for the task day split. */
+  date: string;
+  dueNotes: GaiaNoteRow[];
+  dueNotesCount: number;
+  flashcards: {
+    activated: boolean;
+    dueCount: number;
+    cards: GaiaFlashcard[];
+  };
+  overdueTasks: GaiaTodayTask[];
+  overdueTasksCount: number;
+  dueTodayTasks: GaiaTodayTask[];
+  dueTodayTasksCount: number;
+  staleNotes: GaiaNoteRow[];
+  staleNotesCount: number;
+  staleDays: number;
+  dailyNote: {
+    /** Daily note title for today, "YYYY-MM-DD" in the user timezone. */
+    date: string;
+    exists: boolean;
+    noteId: string | null;
+  };
+};

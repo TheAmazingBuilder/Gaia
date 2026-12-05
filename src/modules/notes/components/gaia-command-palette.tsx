@@ -13,6 +13,7 @@ import { markPaletteUsed } from "@/components/app/gaia-onboarding";
  */
 import * as React from "react";
 import {
+  CalendarCheck,
   CalendarDays,
   CalendarRange,
   FileText,
@@ -131,6 +132,13 @@ export function CommandPalette({
       label: tr("gaia.view.tabs.overview"),
       icon: <LayoutDashboard className="size-4" aria-hidden="true" />,
       run: () => onGoTab("overview"),
+    },
+    {
+      kind: "action",
+      id: "go-today",
+      label: tr("gaia.view.tabs.today"),
+      icon: <CalendarCheck className="size-4" aria-hidden="true" />,
+      run: () => onGoTab("today"),
     },
     {
       kind: "action",

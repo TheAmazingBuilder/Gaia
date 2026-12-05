@@ -28,6 +28,7 @@ import type {
   GaiaNoteRow,
   GaiaNotesParams,
   GaiaOverview,
+  GaiaToday,
   GaiaRefHit,
   GaiaRefKind,
   GaiaTag,
@@ -63,6 +64,15 @@ export function useGaiaOverview() {
   return useQuery({
     queryKey: ["gaia", "overview"],
     queryFn: () => apiFetch<GaiaOverview>(`${GAIA_BASE}/overview`),
+  });
+}
+
+// ── Module 11 - Today daily review (no AI) ─────────────────────────────────
+
+export function useGaiaToday() {
+  return useQuery({
+    queryKey: ["gaia", "today"],
+    queryFn: () => apiFetch<GaiaToday>(`${GAIA_BASE}/today`),
   });
 }
 
