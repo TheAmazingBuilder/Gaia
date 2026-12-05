@@ -144,6 +144,21 @@ function PrintBlock({
         </p>
       );
     }
+    case "citation": {
+      const label = block.citation?.label ?? block.citation?.key;
+      if (!label) return null;
+      return (
+        <p className="rounded-md border p-2 text-[13px]">
+          <span className="font-mono text-[11px] uppercase text-muted-foreground">
+            {t("gaia.blockTypes.citation")}
+          </span>{" "}
+          {label}
+          {block.citation?.locator ? (
+            <span className="text-muted-foreground"> - {block.citation.locator}</span>
+          ) : null}
+        </p>
+      );
+    }
     case "toggle":
       return (
         <div className="rounded-md border p-2">

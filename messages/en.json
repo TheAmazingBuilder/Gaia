@@ -434,7 +434,8 @@
         "embed": "YouTube, Vimeo or external link",
         "toc": "Navigable table of contents",
         "synced": "Block mirrored across notes",
-        "file": "Attach a file from your library"
+        "file": "Attach a file from your library",
+        "citation": "Cite a bibliographic source"
       },
       "seed": {
         "condition": "Condition",
@@ -477,7 +478,8 @@
       "embed": "Embed",
       "toc": "Table of contents",
       "synced": "Synced block",
-      "file": "File"
+      "file": "File",
+      "citation": "Citation"
     },
     "placeholders": {
       "paragraph": "Write something, press '/' for commands…",
@@ -640,6 +642,66 @@
       "createdToast": "Flashcard created",
       "deletedToast": "Flashcard deleted",
       "notActivatedToast": "Flashcards are not activated yet"
+    },
+    "citations": {
+      "title": "Sources",
+      "hint": "Bibliographic sources cited in your notes. Insert a citation block in the editor, then open the Bibliography panel to see the automatic bibliography and export BibTeX.",
+      "count": "{count} sources",
+      "notActivatedTitle": "Sources are not activated yet",
+      "notActivatedBody": "The sources table does not exist yet. It will appear after the database update on the operator PC.",
+      "notActivatedToast": "Sources are not activated yet",
+      "emptyBody": "No sources yet. Add your first book, article or web page, then cite it from a note with a citation block.",
+      "addSource": "Add source",
+      "editSource": "Edit source",
+      "deleteSource": "Delete source",
+      "newSource": "New source",
+      "save": "Save source",
+      "createdToast": "Source created",
+      "updatedToast": "Source updated",
+      "deletedToast": "Source deleted",
+      "formBody": "Fill in what you know. The BibTeX key is suggested automatically and stays editable.",
+      "titleRequired": "A title is required",
+      "invalidYear": "The year must be a number",
+      "types": {
+        "book": "Book",
+        "article": "Article",
+        "web": "Web page",
+        "other": "Other"
+      },
+      "fields": {
+        "type": "Type",
+        "title": "Title",
+        "authors": "Authors",
+        "authorsHint": "Last, First ; Last, First",
+        "year": "Year",
+        "publisher": "Publisher",
+        "containerTitle": "Journal or site",
+        "volume": "Volume",
+        "issue": "Issue",
+        "pages": "Pages",
+        "url": "URL",
+        "doi": "DOI",
+        "bibtexKey": "BibTeX key",
+        "bibtexKeyHint": "Suggested key: {key}. Leave empty to use it."
+      },
+      "pickerTitle": "Choose a source",
+      "pickerBody": "Pick the source this citation refers to, or create a new one.",
+      "pickerSearch": "Search sources",
+      "pickerEmpty": "No source matches. Create one with the button below.",
+      "citationEmpty": "Citation without source",
+      "chooseSource": "Choose source",
+      "changeSource": "Change",
+      "removeCitation": "Remove citation",
+      "missingSource": "This source no longer exists. The stored citation text is kept.",
+      "locatorLabel": "Locator",
+      "locatorPlaceholder": "p. 12, chap. 3...",
+      "bibliographyTitle": "Bibliography",
+      "bibliographyEmpty": "No citations in this note yet. Insert a citation block with the slash menu.",
+      "bibliographyMissing": "{count} cited source(s) no longer exist.",
+      "copyBibtex": "Copy BibTeX",
+      "downloadBibtex": "Download .bib",
+      "downloadAllBibtex": "Export BibTeX",
+      "copiedToast": "BibTeX copied"
     },
     "today": {
       "title": "Today",

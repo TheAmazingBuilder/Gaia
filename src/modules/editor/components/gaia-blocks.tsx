@@ -70,6 +70,7 @@ export {
 } from "@/modules/editor/domain/editor-helpers";
 import {
   CalloutBlock,
+  CitationBlock,
   FileBlock,
   ImageBlock,
   RefBlock,
@@ -496,6 +497,9 @@ export function GaiaBlockRow({
       break;
     case "ref":
       body = <RefBlock block={block} ops={ops} t={t} />;
+      break;
+    case "citation":
+      body = <CitationBlock block={block} ops={ops} t={t} />;
       break;
     default:
       body = <TextBlockBody block={block} ops={ops} t={t} editing={editing} onEditStart={onEditStart} />;

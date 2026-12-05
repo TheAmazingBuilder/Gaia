@@ -434,7 +434,8 @@
         "embed": "YouTube, Vimeo ou lien externe",
         "toc": "Table des matières navigable",
         "synced": "Bloc répliqué dans plusieurs notes",
-        "file": "Joindre un fichier de votre bibliothèque"
+        "file": "Joindre un fichier de votre bibliothèque",
+        "citation": "Citer une source bibliographique"
       },
       "seed": {
         "condition": "Condition",
@@ -477,7 +478,8 @@
       "embed": "Intégration",
       "toc": "Table des matières",
       "synced": "Bloc synchronisé",
-      "file": "Fichier"
+      "file": "Fichier",
+      "citation": "Citation"
     },
     "placeholders": {
       "paragraph": "Écrivez quelque chose, appuyez sur « / » pour les commandes…",
@@ -640,6 +642,66 @@
       "createdToast": "Flashcard créée",
       "deletedToast": "Flashcard supprimée",
       "notActivatedToast": "Les flashcards ne sont pas encore activées"
+    },
+    "citations": {
+      "title": "Sources",
+      "hint": "Sources bibliographiques citées dans vos notes. Insérez un bloc citation dans l'éditeur, puis ouvrez le panneau Bibliographie pour voir la bibliographie automatique et exporter en BibTeX.",
+      "count": "{count} sources",
+      "notActivatedTitle": "Les sources ne sont pas encore activées",
+      "notActivatedBody": "La table des sources n'existe pas encore. Elle apparaîtra après la mise à jour de la base de données sur le PC opérateur.",
+      "notActivatedToast": "Les sources ne sont pas encore activées",
+      "emptyBody": "Aucune source pour l'instant. Ajoutez votre premier livre, article ou page web, puis citez-le depuis une note avec un bloc citation.",
+      "addSource": "Ajouter une source",
+      "editSource": "Modifier la source",
+      "deleteSource": "Supprimer la source",
+      "newSource": "Nouvelle source",
+      "save": "Enregistrer la source",
+      "createdToast": "Source créée",
+      "updatedToast": "Source mise à jour",
+      "deletedToast": "Source supprimée",
+      "formBody": "Remplissez ce que vous connaissez. La clé BibTeX est suggérée automatiquement et reste modifiable.",
+      "titleRequired": "Un titre est requis",
+      "invalidYear": "L'année doit être un nombre",
+      "types": {
+        "book": "Livre",
+        "article": "Article",
+        "web": "Page web",
+        "other": "Autre"
+      },
+      "fields": {
+        "type": "Type",
+        "title": "Titre",
+        "authors": "Auteurs",
+        "authorsHint": "Nom, Prénom ; Nom, Prénom",
+        "year": "Année",
+        "publisher": "Éditeur",
+        "containerTitle": "Journal ou site",
+        "volume": "Volume",
+        "issue": "Numéro",
+        "pages": "Pages",
+        "url": "URL",
+        "doi": "DOI",
+        "bibtexKey": "Clé BibTeX",
+        "bibtexKeyHint": "Clé suggérée : {key}. Laissez vide pour l'utiliser."
+      },
+      "pickerTitle": "Choisir une source",
+      "pickerBody": "Choisissez la source visée par cette citation, ou créez-en une nouvelle.",
+      "pickerSearch": "Rechercher une source",
+      "pickerEmpty": "Aucune source ne correspond. Créez-en une avec le bouton ci-dessous.",
+      "citationEmpty": "Citation sans source",
+      "chooseSource": "Choisir une source",
+      "changeSource": "Changer",
+      "removeCitation": "Retirer la citation",
+      "missingSource": "Cette source n'existe plus. Le texte de citation enregistré est conservé.",
+      "locatorLabel": "Repère",
+      "locatorPlaceholder": "p. 12, chap. 3...",
+      "bibliographyTitle": "Bibliographie",
+      "bibliographyEmpty": "Aucune citation dans cette note pour l'instant. Insérez un bloc citation avec le menu slash.",
+      "bibliographyMissing": "{count} source(s) citée(s) n'existent plus.",
+      "copyBibtex": "Copier le BibTeX",
+      "downloadBibtex": "Télécharger .bib",
+      "downloadAllBibtex": "Exporter en BibTeX",
+      "copiedToast": "BibTeX copié"
     },
     "today": {
       "title": "Aujourd'hui",

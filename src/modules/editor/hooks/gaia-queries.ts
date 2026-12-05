@@ -15,8 +15,11 @@ import type {
   TimePeriod,
 } from "@/modules/knowledge/domain/spaced-repetition";
 import type {
+  GaiaBibliographyResponse,
   GaiaFlashcard,
   GaiaFlashcardsResponse,
+  GaiaSource,
+  GaiaSourcesResponse,
 } from "@/modules/knowledge/types";
 import type {
   GaiaBlock,
@@ -273,6 +276,75 @@ export function useDeleteGaiaFlashcard() {
         { method: "DELETE" },
       ),
     onSuccess: () => invalidate(),
+  });
+}
+
+// ── Module 11 - Sources & bibliography (citations, no AI) ────────────────────
+
+export interface GaiaSourceInput {
+  type: string;
+  title: string;
+  authors: string;
+  year: number | null;
+  publisher: string | null;
+  containerTitle: string | null;
+  volume: string | null;
+  issue: string | null;
+  pages: string | null;
+  url: string | null;
+  doi: string | null;
+  bibtexKey?: string;
+}
+
+export function useGaiaSources() {
+  return useQuery({
+    queryKey: ["gaia", "sources"],
+    queryFn: () => apiFetch<GaiaSourcesResponse>(`${GAIA_BASE}/sources`),
+  });
+}
+
+export function useCreateGaiaSource() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: GaiaSourceInput) =>
+      apiFetch<{ activated: boolean; source: GaiaSource | null }>(
+        `${GAIA_BASE}/sources`,
+        { method: "POST", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useUpdateGaiaSource() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({ sourceId, input }: { sourceId: string; input: Partial<GaiaSourceInput> }) =>
+      apiFetch<{ activated: boolean; source: GaiaSource | null }>(
+        `${GAIA_BASE}/sources/${sourceId}`,
+        { method: "PATCH", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaSource() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (sourceId: string) =>
+      apiFetch<{ activated: boolean; deleted: boolean }>(
+        `${GAIA_BASE}/sources/${sourceId}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useGaiaNoteBibliography(noteId: string | null) {
+  return useQuery({
+    queryKey: ["gaia", "notes", noteId, "bibliography"],
+    queryFn: () =>
+      apiFetch<GaiaBibliographyResponse>(`${GAIA_BASE}/notes/${noteId}/bibliography`),
+    enabled: noteId !== null && noteId !== "",
   });
 }
 

@@ -71,6 +71,7 @@ export function slashItemsFor(
     { cmd: "equation", group: "Advanced", type: "equation", label: bt("equation"), desc: desc("equation"), keywords: "math latex formula katex" },
     { cmd: "mermaid", group: "Advanced", type: "mermaid", label: bt("mermaid"), desc: desc("mermaid"), keywords: "diagram flowchart chart" },
     { cmd: "synced", group: "Advanced", type: "synced", label: bt("synced"), desc: desc("synced"), keywords: "shared mirror duplicate live" },
+    { cmd: "citation", group: "Advanced", type: "citation", label: bt("citation"), desc: desc("citation"), keywords: "source reference bibliography bibtex book article cite" },
     { cmd: "trade", group: "Trading", type: "ref", refKind: "TRADE", label: t("gaia.refKinds.trade"), desc: desc("trade") },
     { cmd: "strategy", group: "Trading", type: "ref", refKind: "STRATEGY", label: t("gaia.refKinds.strategy"), desc: desc("strategy") },
     { cmd: "setup", group: "Trading", type: "ref", refKind: "SETUP", label: t("gaia.refKinds.setup"), desc: desc("setup") },

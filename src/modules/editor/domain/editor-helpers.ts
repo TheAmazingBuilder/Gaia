@@ -182,6 +182,11 @@ export function blocksToMarkdownLines(blocks: GaiaBlock[], t: GaiaT): string[] {
         case "file":
           if (block.fileId) lines.push(`${indent}[file: ${block.fileId}]`, "");
           break;
+        case "citation": {
+          const label = block.citation?.label ?? block.citation?.key;
+          if (label) lines.push(`${indent}${label}`, "");
+          break;
+        }
         case "toc":
           lines.push(`${indent}<!-- table of contents -->`, "");
           break;

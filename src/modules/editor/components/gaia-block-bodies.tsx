@@ -8,6 +8,7 @@
 import * as React from "react";
 import {
   AlertTriangle,
+  BookMarked,
   ChevronDown,
   Info,
   Lightbulb,
@@ -39,6 +40,7 @@ import {
   newBlockId,
   safeGaiaHref,
   useGaiaFile,
+  useGaiaSources,
   type GaiaBlock,
   type GaiaBlockType,
   type GaiaCalloutTone,
@@ -46,6 +48,12 @@ import {
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
 import { formatFileSize } from "@/modules/files/domain/files";
+import {
+  formatBibliographyEntry,
+  formatCitation,
+} from "@/modules/knowledge/domain/citations";
+import { SourcePickerDialog } from "@/modules/knowledge/components/gaia-sources";
+import type { GaiaSource } from "@/modules/knowledge/types";
 import { FileKindIcon, GaiaFilePicker } from "@/modules/files/components/gaia-files";
 import { displayCellValue } from "@/modules/editor/domain/table";
 import type { GaiaBlockOps } from "@/modules/editor/components/gaia-blocks";
@@ -837,6 +845,160 @@ export function RefBlock({
       >
         <Trash2 className="size-3.5" aria-hidden="true" />
       </Button>
+    </div>
+  );
+}
+
+// ── Module 11 : bloc citation (source bibliographique) ───────────────────────
+
+export function CitationBlock({
+  block,
+  ops,
+  t,
+}: {
+  block: GaiaBlock;
+  ops: GaiaBlockOps;
+  t: GaiaT;
+}) {
+  const [pickerOpen, setPickerOpen] = React.useState(false);
+  const sourcesQuery = useGaiaSources();
+  const citation = block.citation;
+  const sourceId = citation?.sourceId;
+  const [locatorDraft, setLocatorDraft] = React.useState(citation?.locator ?? "");
+  const [prevLocator, setPrevLocator] = React.useState(citation?.locator);
+  if (citation?.locator !== prevLocator) {
+    setPrevLocator(citation?.locator);
+    setLocatorDraft(citation?.locator ?? "");
+  }
+
+  const data = sourcesQuery.data;
+  const source = sourceId ? data?.sources.find((s) => s.id === sourceId) : undefined;
+
+  const pick = (picked: GaiaSource) => {
+    ops.updateBlock(block.id, {
+      citation: {
+        sourceId: picked.id,
+        locator: citation?.locator,
+        label: formatCitation(picked, citation?.locator),
+        key: picked.bibtexKey,
+      },
+    });
+  };
+
+  const commitLocator = () => {
+    if (!citation || !sourceId) return;
+    const locator = locatorDraft.trim();
+    if (locator === (citation.locator ?? "")) return;
+    ops.updateBlock(block.id, {
+      citation: {
+        ...citation,
+        locator: locator === "" ? undefined : locator,
+        label: source ? formatCitation(source, locator) : citation.label,
+      },
+    });
+  };
+
+  if (!sourceId) {
+    return (
+      <div
+        data-testid="gaia-citation-empty"
+        className="rounded-md border border-dashed bg-muted/40 p-3"
+      >
+        <div className="flex items-center gap-2">
+          <BookMarked className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="flex-1 text-sm text-muted-foreground">
+            {t("gaia.citations.citationEmpty")}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0"
+            onClick={() => setPickerOpen(true)}
+          >
+            {t("gaia.citations.chooseSource")}
+          </Button>
+        </div>
+        <SourcePickerDialog open={pickerOpen} onOpenChange={setPickerOpen} onSelect={pick} />
+      </div>
+    );
+  }
+
+  if (sourcesQuery.isLoading) {
+    return (
+      <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" aria-hidden="true" /> {t("gaia.files.loading")}
+      </div>
+    );
+  }
+
+  const activated = data?.activated ?? false;
+  const display = source
+    ? formatCitation(source, citation?.locator)
+    : (citation?.label ?? citation?.key ?? "");
+
+  return (
+    <div
+      data-testid="gaia-citation-block"
+      className="rounded-md border border-brand-cyan/30 bg-brand-cyan/5 p-3"
+    >
+      <div className="flex items-center gap-2">
+        <BookMarked className="size-4 shrink-0 text-brand-cyan-deep dark:text-brand-cyan" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{display}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 shrink-0 text-xs"
+          onClick={() => setPickerOpen(true)}
+        >
+          {t("gaia.citations.changeSource")}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 shrink-0 hover:text-loss"
+          aria-label={t("gaia.citations.removeCitation")}
+          title={t("gaia.citations.removeCitation")}
+          onClick={() => ops.deleteBlock(block.id)}
+        >
+          <Trash2 className="size-3.5" aria-hidden="true" />
+        </Button>
+      </div>
+      {source ? (
+        <p className="mt-1 truncate text-xs text-muted-foreground">
+          {formatBibliographyEntry(source)}
+        </p>
+      ) : null}
+      {!activated ? (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t("gaia.citations.notActivatedBody")}
+        </p>
+      ) : !source ? (
+        <p className="mt-1 text-xs text-loss">{t("gaia.citations.missingSource")}</p>
+      ) : null}
+      <div className="mt-2 flex items-center gap-2">
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {t("gaia.citations.locatorLabel")}
+        </span>
+        <Input
+          id={`locator-${block.id}`}
+          value={locatorDraft}
+          onChange={(e) => setLocatorDraft(e.target.value)}
+          onBlur={commitLocator}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              commitLocator();
+            }
+          }}
+          placeholder={t("gaia.citations.locatorPlaceholder")}
+          aria-label={t("gaia.citations.locatorLabel")}
+          className="h-8 max-w-56 text-xs"
+        />
+      </div>
+      <SourcePickerDialog open={pickerOpen} onOpenChange={setPickerOpen} onSelect={pick} />
     </div>
   );
 }

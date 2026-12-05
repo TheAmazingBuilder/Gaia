@@ -33,6 +33,9 @@ export function textOfBlocks(blocks: GaiaBlock[]): string {
     if (block.type === "embed" && block.text.trim() !== "") {
       parts.push(block.text.trim());
     }
+    if (block.type === "citation" && block.citation?.label) {
+      parts.push(block.citation.label);
+    }
   }
   return parts.join("\n");
 }

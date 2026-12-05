@@ -237,6 +237,58 @@ export type GaiaFlashcardsResponse = {
   dueCount: number;
 };
 
+/** Module 11 - bibliographic source cited in notes (no AI). */
+export type GaiaSource = {
+  id: string;
+  type: import("@/modules/knowledge/domain/citations").SourceType;
+  title: string;
+  /** Free text: "Last, First ; Last, First". */
+  authors: string;
+  year: number | null;
+  publisher: string | null;
+  containerTitle: string | null;
+  volume: string | null;
+  issue: string | null;
+  pages: string | null;
+  url: string | null;
+  doi: string | null;
+  bibtexKey: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/**
+ * activated=false means the gaia_sources table does not exist yet
+ * (operator db push pending): the UI shows an "à activer" state
+ * instead of an error.
+ */
+export type GaiaSourcesResponse = {
+  activated: boolean;
+  sources: GaiaSource[];
+};
+
+/** Module 11 - one entry of a note bibliography (author-year style). */
+export type GaiaBibliographyEntry = {
+  sourceId: string;
+  bibtexKey: string;
+  /** Inline citation, e.g. "(Smith, 2020)". */
+  citation: string;
+  /** Full bibliography entry. */
+  entry: string;
+  source: GaiaSource;
+};
+
+/** Module 11 - automatic bibliography of a note (no AI). */
+export type GaiaBibliographyResponse = {
+  activated: boolean;
+  noteId: string;
+  entries: GaiaBibliographyEntry[];
+  /** BibTeX of the cited sources, in bibliography order. */
+  bibtex: string;
+  /** Cited sources that no longer exist. */
+  missingCount: number;
+};
+
 /** Module 11 - one task row in the Today view (subset of GaiaTaskDTO). */
 export type GaiaTodayTask = {
   id: string;

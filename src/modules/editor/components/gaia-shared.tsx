@@ -56,7 +56,9 @@ export type GaiaBlockType =
   | "toc"
   | "synced"
   // Module 3 - File & Document Management.
-  | "file";
+  | "file"
+  // Module 11 - Citations et bibliographie (sans IA).
+  | "citation";
 
 export type GaiaTableColType = "text" | "number" | "date" | "checkbox";
 
@@ -122,6 +124,18 @@ export interface GaiaBlock {
   tableMeta?: GaiaTableMeta;
   /** Module 3 : id du GaiaFile référencé (bloc `file`). */
   fileId?: string;
+  /** Module 11 : source citée (bloc `citation`). */
+  citation?: GaiaBlockCitation;
+}
+
+/** Module 11 : référence de citation (miroir du contrat backend). */
+export interface GaiaBlockCitation {
+  sourceId: string;
+  locator?: string;
+  /** Citation courte dénormalisée au moment du choix. */
+  label?: string;
+  /** Clé BibTeX dénormalisée au moment du choix. */
+  key?: string;
 }
 
 /** Module 1 - couverture de note : image (URL ou data URL) ou dégradé. */

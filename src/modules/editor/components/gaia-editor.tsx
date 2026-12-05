@@ -13,6 +13,7 @@ import { ConflictDiffDialog } from "@/modules/editor/components/gaia-conflict-di
  */
 import * as React from "react";
 import {
+  BookOpen,
   Download,
   FileDown,
   History,
@@ -111,6 +112,7 @@ import {
   flashcardFromSelection,
 } from "@/modules/knowledge/domain/flashcards";
 import { LinksPanel } from "@/modules/notes/components/gaia-links-panel";
+import { BibliographyPanel } from "@/modules/knowledge/components/gaia-sources";
 import { PropertiesPanel } from "@/modules/notes/components/gaia-properties";
 import { AttachmentsPanel } from "@/modules/files/components/gaia-files";
 import {
@@ -210,6 +212,9 @@ export function GaiaEditor({
   // Module 2 (K02–K04, K08, K14) : panneau Liens (backlinks, mentions,
   // relations, suggestions). Exclusif avec le sommaire.
   const [linksOpen, setLinksOpen] = React.useState(false);
+  // Module 11 : panneau Bibliographie (sources citées). Exclusif avec
+  // le sommaire et le panneau Liens.
+  const [biblioOpen, setBiblioOpen] = React.useState(false);
   const [selectedIds, setSelectedIds] = React.useState<ReadonlySet<string>>(new Set());
   const [openCommentsId, setOpenCommentsId] = React.useState<string | null>(null);
   const [moveDialog, setMoveDialog] = React.useState<{
@@ -1388,6 +1393,13 @@ export function GaiaEditor({
             t={tr}
           />
         ) : null}
+        {biblioOpen && !focusMode && draft ? (
+          <BibliographyPanel
+            blocks={draft.blocks}
+            onClose={() => setBiblioOpen(false)}
+            t={tr}
+          />
+        ) : null}
         <div className="min-w-0 flex-1">
       {dragState.dragId ? (
         <NoteDropBar
@@ -1565,6 +1577,7 @@ export function GaiaEditor({
               onClick={() => {
                 setOutlineOpen((v) => !v);
                 setLinksOpen(false);
+                setBiblioOpen(false);
               }}
               className={`rounded-md p-2 hover:bg-muted ${outlineOpen ? "bg-muted text-foreground" : "text-muted-foreground"}`}
             >
@@ -1578,10 +1591,25 @@ export function GaiaEditor({
               onClick={() => {
                 setLinksOpen((v) => !v);
                 setOutlineOpen(false);
+                setBiblioOpen(false);
               }}
               className={`rounded-md p-2 hover:bg-muted ${linksOpen ? "bg-muted text-foreground" : "text-muted-foreground"}`}
             >
               <Link2 className="size-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="gaia-bibliography-toggle"
+              aria-label={t("gaia.citations.bibliographyTitle")}
+              title={t("gaia.citations.bibliographyTitle")}
+              onClick={() => {
+                setBiblioOpen((v) => !v);
+                setOutlineOpen(false);
+                setLinksOpen(false);
+              }}
+              className={`rounded-md p-2 hover:bg-muted ${biblioOpen ? "bg-muted text-foreground" : "text-muted-foreground"}`}
+            >
+              <BookOpen className="size-4" aria-hidden="true" />
             </button>
             <button
               type="button"

@@ -70,6 +70,8 @@ model User {
   gaiaNotes       Note[]
   // Module 11 — flashcards (répétition espacée, sans IA).
   gaiaFlashcards  Flashcard[]
+  // Module 11 - sources bibliographiques (citations, sans IA).
+  gaiaSources     GaiaSource[]
   gaiaFolders     NoteFolder[]
   gaiaTags        NoteTag[]
   gaiaTemplates   NoteTemplate[]
@@ -220,6 +222,36 @@ model Flashcard {
   @@index([userId, nextReviewAt])
   @@index([userId, noteId])
   @@map("gaia_flashcards")
+}
+
+/// Module 11 - source bibliographique citée dans les notes (sans IA).
+/// type est un String validé par Zod aux frontières : "book" | "article"
+/// | "web" | "other". authors est un texte libre "Nom, Prénom ; Nom, Prénom".
+/// bibtexKey est unique par utilisateur (clé d'export BibTeX).
+model GaiaSource {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  type           String   @default("book")
+  title          String
+  authors        String   @default("")
+  year           Int?
+  publisher      String?
+  /// Journal (article) ou site (web).
+  containerTitle String?  @map("container_title")
+  volume         String?
+  issue          String?
+  pages          String?
+  url            String?
+  doi            String?
+  bibtexKey      String   @map("bibtex_key")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bibtexKey])
+  @@index([userId])
+  @@map("gaia_sources")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).

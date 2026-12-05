@@ -36,6 +36,14 @@ export function normalizeBlocks(input: GaiaBlockInput[]): GaiaBlock[] {
     }
     if (block.tableMeta !== undefined) out.tableMeta = block.tableMeta;
     if (block.fileId !== undefined) out.fileId = block.fileId;
+    if (block.citation !== undefined && block.citation !== null) {
+      const citation: GaiaBlock["citation"] = { sourceId: block.citation.sourceId };
+      const locator = block.citation.locator?.trim();
+      if (locator) citation.locator = locator;
+      if (block.citation.label !== undefined) citation.label = block.citation.label;
+      if (block.citation.key !== undefined) citation.key = block.citation.key;
+      out.citation = citation;
+    }
     if (depth < GAIA_MAX_NESTING_DEPTH) {
       if (block.children !== undefined) {
         out.children = block.children.map((child) => normalizeOne(child, depth + 1));
@@ -113,6 +121,18 @@ export function parseStoredBlocks(value: unknown): GaiaBlock[] {
           resolved.href = ref.href;
         }
         block.ref = resolved;
+      }
+    }
+    if (typeof raw.citation === "object" && raw.citation !== null) {
+      const cit = raw.citation as Record<string, unknown>;
+      if (typeof cit.sourceId === "string" && cit.sourceId !== "") {
+        const citation: NonNullable<GaiaBlock["citation"]> = { sourceId: cit.sourceId };
+        if (typeof cit.locator === "string" && cit.locator.trim() !== "") {
+          citation.locator = cit.locator;
+        }
+        if (typeof cit.label === "string") citation.label = cit.label;
+        if (typeof cit.key === "string") citation.key = cit.key;
+        block.citation = citation;
       }
     }
     if (typeof raw.collapsed === "boolean") block.collapsed = raw.collapsed;

@@ -26,6 +26,8 @@ export const GAIA_BLOCK_TYPES = [
   "synced",
   // Module 3 - File & Document Management : bloc fichier (F06/F09).
   "file",
+  // Module 11 - Citations et bibliographie (sans IA).
+  "citation",
 ] as const;
 
 export type GaiaBlockType = (typeof GAIA_BLOCK_TYPES)[number];
@@ -96,6 +98,22 @@ export const gaiaBlockRefInputSchema = z.object({
 });
 
 /**
+ * Module 11 : référence de citation vers une source bibliographique
+ * (gaia_sources). `label` (citation courte formatée) et `key` (clé
+ * BibTeX) sont dénormalisés au moment du choix pour que la note reste
+ * lisible même si la source est supprimée ensuite ; l'éditeur préfère
+ * les données live de la source quand elle existe.
+ */
+export const gaiaBlockCitationInputSchema = z.object({
+  sourceId: z.string().min(1).max(64),
+  locator: z.string().max(120).optional(),
+  label: z.string().max(300).optional(),
+  key: z.string().max(100).optional(),
+});
+
+export type GaiaBlockCitation = z.infer<typeof gaiaBlockCitationInputSchema>;
+
+/**
  * Schéma récursif (z.lazy) : un bloc porte des `children` et/ou des
  * `columns` qui sont eux-mêmes des blocs. Le type TS est déclaré à la main
  * parce que z.infer ne peut pas s'auto-référencer.
@@ -119,6 +137,8 @@ export type GaiaBlockInput = {
   tableMeta?: GaiaTableMeta;
   /** Module 3 : id du GaiaFile référencé (bloc `file`). */
   fileId?: string;
+  /** Module 11 : source citée (bloc `citation`). */
+  citation?: GaiaBlockCitation;
 };
 
 export const gaiaBlockInputSchema: z.ZodType<GaiaBlockInput> = z.lazy(() =>
@@ -146,6 +166,7 @@ export const gaiaBlockInputSchema: z.ZodType<GaiaBlockInput> = z.lazy(() =>
     comments: z.array(gaiaBlockCommentInputSchema).max(GAIA_MAX_COMMENTS).optional(),
     tableMeta: gaiaTableMetaInputSchema.optional(),
     fileId: z.string().min(1).max(64).optional(),
+    citation: gaiaBlockCitationInputSchema.optional(),
   }),
 );
 
@@ -180,4 +201,6 @@ export type GaiaBlock = {
   tableMeta?: GaiaTableMeta;
   /** Module 3 : id du GaiaFile référencé (bloc `file`). */
   fileId?: string;
+  /** Module 11 : source citée (bloc `citation`). */
+  citation?: GaiaBlockCitation;
 };
