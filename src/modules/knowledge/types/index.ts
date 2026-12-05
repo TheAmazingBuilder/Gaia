@@ -42,6 +42,11 @@ export type GaiaLinkSuggestion = {
   title: string;
   score: number;
   sharedWords: string[];
+  /** Names of the tags shared with the source note (suggestion reasons). */
+  sharedTags: string[];
+  sameFolder: boolean;
+  /** Number of notes related to both the source and this candidate. */
+  commonNeighbors: number;
 };
 
 export type GaiaKnowledgeTimelineMonth = {

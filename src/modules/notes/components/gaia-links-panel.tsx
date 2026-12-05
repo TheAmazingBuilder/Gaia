@@ -332,20 +332,30 @@ export function LinksPanel({
               <p className="mt-1 text-xs text-muted-foreground">{t("gaia.links.suggestionsEmpty")}</p>
             ) : (
               <ul className="mt-1.5 space-y-1">
-                {suggestions.map((s) => (
-                  <RowButton
-                    key={s.id}
-                    title={s.title}
-                    meta={
-                      <span className="max-w-28 shrink-0 truncate text-[10px] text-muted-foreground">
-                        {s.sharedWords.join(", ")}
-                      </span>
-                    }
-                    onOpen={() => onOpenNote(s.id)}
-                    onLink={() => onInsertRef(s.id)}
-                    linkLabel={t("gaia.links.link")}
-                  />
-                ))}
+                {suggestions.map((s) => {
+                  const reasons = [
+                    ...s.sharedWords,
+                    ...s.sharedTags.map((tag) => `#${tag}`),
+                    ...(s.sameFolder ? [t("gaia.links.sameFolder")] : []),
+                    ...(s.commonNeighbors > 0
+                      ? [tr("gaia.links.commonNeighbors", { count: s.commonNeighbors })]
+                      : []),
+                  ];
+                  return (
+                    <RowButton
+                      key={s.id}
+                      title={s.title}
+                      meta={
+                        <span className="max-w-28 shrink-0 truncate text-[10px] text-muted-foreground">
+                          {reasons.join(", ")}
+                        </span>
+                      }
+                      onOpen={() => onOpenNote(s.id)}
+                      onLink={() => onInsertRef(s.id)}
+                      linkLabel={t("gaia.links.link")}
+                    />
+                  );
+                })}
               </ul>
             )}
           </section>

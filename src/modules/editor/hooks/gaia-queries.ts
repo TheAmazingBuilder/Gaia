@@ -622,6 +622,9 @@ export interface GaiaLinkSuggestion {
   title: string;
   score: number;
   sharedWords: string[];
+  sharedTags: string[];
+  sameFolder: boolean;
+  commonNeighbors: number;
 }
 
 export interface GaiaCollectionCriteria {

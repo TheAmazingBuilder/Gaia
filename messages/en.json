@@ -824,6 +824,8 @@
       "addRelation": "Add",
       "suggestions": "Suggested links",
       "suggestionsEmpty": "No suggestion for now - write more and links will appear.",
+      "sameFolder": "Same folder",
+      "commonNeighbors": "{count} common link(s)",
       "link": "Link",
       "linkInserted": "Link added at the end of the note."
     },

@@ -824,6 +824,8 @@
       "addRelation": "Ajouter",
       "suggestions": "Liens suggérés",
       "suggestionsEmpty": "Aucune suggestion pour l'instant - écrivez davantage et des liens apparaîtront.",
+      "sameFolder": "Même dossier",
+      "commonNeighbors": "{count} lien(s) en commun",
       "link": "Lier",
       "linkInserted": "Lien ajouté à la fin de la note."
     },
