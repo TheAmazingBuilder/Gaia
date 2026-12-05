@@ -575,6 +575,7 @@
       "makeSynced": "Créer un bloc synchronisé",
       "copySyncedToNote": "Copier comme bloc synchronisé vers…",
       "moveToNote": "Déplacer vers une note…",
+      "createFlashcard": "Créer une flashcard",
       "addComment": "Ajouter un commentaire",
       "syncedBadge": "Synchronisé",
       "fileEmpty": "Aucun fichier joint pour l'instant.",
@@ -621,6 +622,23 @@
       "emptyPrefix": "Aucune note liée pour l'instant. Les notes que vous prenez ici vivent dans Gaïa et restent liées à cette ",
       "emptySuffix": ".",
       "moreInNofy": "plus dans Gaïa"
+    },
+    "flashcards": {
+      "title": "Flashcards",
+      "hint": "Créez une carte depuis un bloc toggle ou une sélection dans l'éditeur, puis révisez-la ici. Les decks suivent le tag ou le dossier de la note source.",
+      "dueCount": "{count} à réviser",
+      "deckTagLabel": "Filtrer par deck de tag",
+      "deckFolderLabel": "Filtrer par deck de dossier",
+      "deckAllTags": "Tous les tags",
+      "deckAllFolders": "Tous les dossiers",
+      "emptyBody": "Aucune flashcard ici pour l'instant. Ouvrez une note, puis utilisez le menu d'un bloc toggle ou une sélection pour en créer une.",
+      "notActivatedTitle": "Les flashcards ne sont pas encore activées",
+      "notActivatedBody": "La table des flashcards n'existe pas encore. Elle apparaîtra après la mise à jour de la base de données sur le PC opérateur.",
+      "reveal": "Révéler la réponse",
+      "delete": "Supprimer la flashcard",
+      "createdToast": "Flashcard créée",
+      "deletedToast": "Flashcard supprimée",
+      "notActivatedToast": "Les flashcards ne sont pas encore activées"
     },
     "memory": {
       "levels": {

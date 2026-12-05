@@ -15,6 +15,10 @@ import type {
   TimePeriod,
 } from "@/modules/knowledge/domain/spaced-repetition";
 import type {
+  GaiaFlashcard,
+  GaiaFlashcardsResponse,
+} from "@/modules/knowledge/types";
+import type {
   GaiaBlock,
   GaiaFolder,
   GaiaLessonRef,
@@ -193,6 +197,70 @@ export function useScheduleGaiaNote() {
       apiFetch<{ note: GaiaNote; folderName: string | null; tagNames: string[]; access?: "owner" | "edit" | "comment" | "view" }>(
         `${GAIA_BASE}/notes/${noteId}/schedule`,
         { method: "POST", body: JSON.stringify({ period }) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+// ── Module 11 - Flashcards (from blocks, SM-2, no AI) ─────────────────────
+
+export interface GaiaFlashcardsParams {
+  tagId?: string;
+  folderId?: string;
+  dueOnly?: boolean;
+}
+
+export function useGaiaFlashcards(params: GaiaFlashcardsParams = {}) {
+  const q = new URLSearchParams();
+  if (params.tagId) q.set("tagId", params.tagId);
+  if (params.folderId) q.set("folderId", params.folderId);
+  if (params.dueOnly) q.set("due", "true");
+  const qs = q.toString();
+  return useQuery({
+    queryKey: ["gaia", "flashcards", params],
+    queryFn: () =>
+      apiFetch<GaiaFlashcardsResponse>(
+        `${GAIA_BASE}/flashcards${qs === "" ? "" : `?${qs}`}`,
+      ),
+  });
+}
+
+export function useCreateGaiaFlashcard() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (input: {
+      noteId: string;
+      blockId?: string | null;
+      question: string;
+      answer: string;
+    }) =>
+      apiFetch<{ activated: boolean; flashcard: GaiaFlashcard | null }>(
+        `${GAIA_BASE}/flashcards`,
+        { method: "POST", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useReviewGaiaFlashcard() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: ({ flashcardId, quality }: { flashcardId: string; quality: ReviewQuality }) =>
+      apiFetch<{ activated: boolean; flashcard: GaiaFlashcard | null }>(
+        `${GAIA_BASE}/flashcards/${flashcardId}/review`,
+        { method: "POST", body: JSON.stringify({ quality }) },
+      ),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteGaiaFlashcard() {
+  const invalidate = useGaiaInvalidate();
+  return useMutation({
+    mutationFn: (flashcardId: string) =>
+      apiFetch<{ activated: boolean; deleted: boolean }>(
+        `${GAIA_BASE}/flashcards/${flashcardId}`,
+        { method: "DELETE" },
       ),
     onSuccess: () => invalidate(),
   });

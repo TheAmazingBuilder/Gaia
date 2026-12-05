@@ -57,6 +57,7 @@ import {
   useGaiaFolders,
   useGaiaNote,
   useGaiaSettings,
+  useCreateGaiaFlashcard,
   useGaiaTags,
   useGaiaTodayWords,
   useRestoreGaiaVersion,
@@ -105,6 +106,10 @@ import {
   slugify,
   type DraftState,
 } from "@/modules/editor/domain/editor-helpers";
+import {
+  flashcardFromBlock,
+  flashcardFromSelection,
+} from "@/modules/knowledge/domain/flashcards";
 import { LinksPanel } from "@/modules/notes/components/gaia-links-panel";
 import { PropertiesPanel } from "@/modules/notes/components/gaia-properties";
 import { AttachmentsPanel } from "@/modules/files/components/gaia-files";
@@ -1083,6 +1088,41 @@ export function GaiaEditor({
       .then(() => toast({ title: t("gaia.multiselect.copiedToast") }));
   }, [selectedIds, tr, toast]);
 
+  // ── Module 11 : flashcards depuis un bloc ou une sélection ───────────────
+  const createFlashcard = useCreateGaiaFlashcard();
+
+  const submitFlashcard = React.useCallback(
+    (draft: { question: string; answer: string } | null, blockId: string | null) => {
+      if (!draft) return;
+      void createFlashcard
+        .mutateAsync({ noteId, blockId, question: draft.question, answer: draft.answer })
+        .then(
+          (res) =>
+            toast({
+              title: res.activated
+                ? t("gaia.flashcards.createdToast")
+                : t("gaia.flashcards.notActivatedToast"),
+            }),
+          (err: unknown) =>
+            toast({ variant: "destructive", title: gaiaErrorMessage(err) }),
+        );
+    },
+    [createFlashcard, noteId, t, toast],
+  );
+
+  const createFlashcardFromBlock = React.useCallback(
+    (block: GaiaBlock) => submitFlashcard(flashcardFromBlock(block), block.id),
+    [submitFlashcard],
+  );
+
+  const bulkCreateFlashcard = React.useCallback(() => {
+    const d = draftRef.current;
+    if (!d) return;
+    const ordered = flattenBlocks(d.blocks).filter((b) => selectedIds.has(b.id));
+    submitFlashcard(flashcardFromSelection(ordered), ordered[0]?.id ?? null);
+    setSelectedIds(new Set());
+  }, [selectedIds, submitFlashcard]);
+
   const bulkMoveToNote = React.useCallback(() => {
     const d = draftRef.current;
     if (!d) return;
@@ -1147,6 +1187,7 @@ export function GaiaEditor({
         }),
       openCommentsId,
       onToggleComments: (id) => setOpenCommentsId((prev) => (prev === id ? null : id)),
+      onCreateFlashcard: createFlashcardFromBlock,
       authorName,
       headings,
       dragState,
@@ -1194,6 +1235,7 @@ export function GaiaEditor({
       editingId,
       selectedIds,
       openCommentsId,
+      createFlashcardFromBlock,
       authorName,
       headings,
       dragState,
@@ -1831,6 +1873,7 @@ export function GaiaEditor({
           onTurnInto={bulkTurnInto}
           onMoveToNote={bulkMoveToNote}
           onCopy={bulkCopy}
+          onCreateFlashcard={bulkCreateFlashcard}
           onClear={() => setSelectedIds(new Set())}
           t={tr}
         />

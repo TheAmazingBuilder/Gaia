@@ -68,6 +68,8 @@ model User {
 
   // ── Gaïa — workspace de notes ──
   gaiaNotes       Note[]
+  // Module 11 — flashcards (répétition espacée, sans IA).
+  gaiaFlashcards  Flashcard[]
   gaiaFolders     NoteFolder[]
   gaiaTags        NoteTag[]
   gaiaTemplates   NoteTemplate[]
@@ -182,11 +184,42 @@ model Note {
   versions NoteVersion[]
   // Module 3 — fichiers attachés à cette note (F06/F15).
   files    NoteFile[]
+  // Module 11 — flashcards créées depuis les blocs de cette note.
+  flashcards Flashcard[]
 
   @@index([userId])
   @@index([userId, folderId])
   @@index([userId, nextReviewAt])
   @@map("gaia_notes")
+}
+
+/// Module 11 — flashcard créée depuis un bloc (toggle ou sélection).
+/// Même état de répétition espacée que Note (SM-2 simplifié, sans IA) :
+/// mastery est un String validé par Zod aux frontières, nextReviewAt
+/// null signifie "jamais révisée", donc due.
+model Flashcard {
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  noteId         String    @map("note_id")
+  /// Bloc source dans la note (null si le bloc a été supprimé depuis).
+  blockId        String?   @map("block_id")
+  question       String
+  answer         String
+  mastery        String    @default("fragile")
+  lastReviewedAt DateTime? @map("last_reviewed_at")
+  nextReviewAt   DateTime? @map("next_review_at")
+  reviewCount    Int       @default(0) @map("review_count")
+  easeFactor     Float     @default(2.5) @map("ease_factor")
+  intervalDays   Int       @default(0) @map("interval_days")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@index([userId, nextReviewAt])
+  @@index([userId, noteId])
+  @@map("gaia_flashcards")
 }
 
 /// Dossier de notes (nom unique par utilisateur, insensible à la casse).

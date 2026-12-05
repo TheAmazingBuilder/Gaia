@@ -575,6 +575,7 @@
       "makeSynced": "Make synced block",
       "copySyncedToNote": "Copy as synced block to…",
       "moveToNote": "Move to note…",
+      "createFlashcard": "Create flashcard",
       "addComment": "Add comment",
       "syncedBadge": "Synced",
       "fileEmpty": "No file attached yet.",
@@ -621,6 +622,23 @@
       "emptyPrefix": "No notes linked yet. Notes you take here live in Gaïa and stay connected to this ",
       "emptySuffix": ".",
       "moreInNofy": "more in Gaïa"
+    },
+    "flashcards": {
+      "title": "Flashcards",
+      "hint": "Create a card from a toggle block or a selection in the editor, then review it here. Decks follow the tag or folder of the source note.",
+      "dueCount": "{count} due for review",
+      "deckTagLabel": "Filter by tag deck",
+      "deckFolderLabel": "Filter by folder deck",
+      "deckAllTags": "All tags",
+      "deckAllFolders": "All folders",
+      "emptyBody": "No flashcards here yet. Open a note, then use a toggle block menu or a selection to create one.",
+      "notActivatedTitle": "Flashcards are not activated yet",
+      "notActivatedBody": "The flashcards table does not exist yet. It will appear after the database update on the operator PC.",
+      "reveal": "Reveal answer",
+      "delete": "Delete flashcard",
+      "createdToast": "Flashcard created",
+      "deletedToast": "Flashcard deleted",
+      "notActivatedToast": "Flashcards are not activated yet"
     },
     "memory": {
       "levels": {

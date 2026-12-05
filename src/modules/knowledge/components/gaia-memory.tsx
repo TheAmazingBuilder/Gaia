@@ -54,6 +54,7 @@ import {
   type ReviewQuality,
   type TimePeriod,
 } from "@/modules/knowledge/domain/spaced-repetition";
+import { FlashcardsSection } from "@/modules/knowledge/components/gaia-flashcards";
 
 // ── Phase 2 - Temporal Kanban: one icon per time bucket (lucide only,
 //    never emoji). The mastery columns keep their colored dot instead.
@@ -646,6 +647,8 @@ export function MemoryPanel({
               ))}
         </div>
       </section>
+
+      <FlashcardsSection onOpenNote={onOpenNote} />
 
       <MemoryHeatmap heatmap={stats.heatmap} />
     </div>

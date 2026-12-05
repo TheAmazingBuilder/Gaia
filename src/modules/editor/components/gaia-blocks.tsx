@@ -22,6 +22,7 @@ import {
   Columns2,
   Copy,
   GripVertical,
+  Layers,
   Link2,
   MessageSquare,
   MoreVertical,
@@ -54,6 +55,7 @@ import {
   TocBlock,
 } from "@/modules/editor/components/gaia-advanced-blocks";
 import type { BlockListId } from "@/modules/editor/domain/tree";
+import { flashcardFromBlock } from "@/modules/knowledge/domain/flashcards";
 import {
   blockTypeLabel,
   numberedIndexFor,
@@ -143,6 +145,8 @@ export interface BlockRowContext {
   onToggleSelect: (id: string) => void;
   openCommentsId: string | null;
   onToggleComments: (id: string) => void;
+  /** Module 11 : creer une flashcard depuis ce bloc (toggle ou bloc a enfants). */
+  onCreateFlashcard?: (block: GaiaBlock) => void;
   authorName: string;
   headings: Array<{ id: string; level: 1 | 2 | 3; text: string }>;
   dragState: DragState;
@@ -654,6 +658,12 @@ export function GaiaBlockRow({
               <DropdownMenuItem onClick={() => ops.openCopySynced(block.id)}>
                 <Link2 className="size-3.5" aria-hidden="true" />
                 {t("gaia.blocks.copySyncedToNote")}
+              </DropdownMenuItem>
+            ) : null}
+            {ctx.onCreateFlashcard && flashcardFromBlock(block) ? (
+              <DropdownMenuItem onClick={() => ctx.onCreateFlashcard?.(block)}>
+                <Layers className="size-3.5" aria-hidden="true" />
+                {t("gaia.blocks.createFlashcard")}
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem onClick={() => ops.openMoveToNote(block.id)}>

@@ -18,6 +18,7 @@ import {
   Highlighter,
   ImagePlus,
   Italic,
+  Layers,
   ListTree,
   MoveRight,
   PaintBucket,
@@ -490,6 +491,7 @@ export function MultiSelectBar({
   onTurnInto,
   onMoveToNote,
   onCopy,
+  onCreateFlashcard,
   onClear,
   t,
 }: {
@@ -499,6 +501,8 @@ export function MultiSelectBar({
   onTurnInto: (type: GaiaBlockType) => void;
   onMoveToNote: () => void;
   onCopy: () => void;
+  /** Module 11 : premier bloc selectionne = question, le reste = reponse. */
+  onCreateFlashcard?: () => void;
   onClear: () => void;
   t: GaiaT;
 }) {
@@ -554,6 +558,17 @@ export function MultiSelectBar({
       >
         <MoveRight className="size-4" aria-hidden="true" />
       </button>
+      {onCreateFlashcard ? (
+        <button
+          type="button"
+          onClick={onCreateFlashcard}
+          aria-label={t("gaia.blocks.createFlashcard")}
+          title={t("gaia.blocks.createFlashcard")}
+          className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <Layers className="size-4" aria-hidden="true" />
+        </button>
+      ) : null}
       <button
         type="button"
         onClick={onDelete}

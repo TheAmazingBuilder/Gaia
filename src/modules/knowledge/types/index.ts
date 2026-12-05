@@ -207,3 +207,32 @@ export type GaiaMemoryStatsResponse = {
   timeline: GaiaMemoryTimelineMonth[];
   journal: GaiaMemoryJournal;
 };
+
+/** Module 11 - flashcard created from a block (SM-2 state mirrors Note). */
+export type GaiaFlashcard = {
+  id: string;
+  noteId: string;
+  noteTitle: string;
+  blockId: string | null;
+  question: string;
+  answer: string;
+  mastery: import("@/modules/knowledge/domain/spaced-repetition").MasteryLevel;
+  lastReviewedAt: string | null;
+  nextReviewAt: string | null;
+  reviewCount: number;
+  easeFactor: number;
+  intervalDays: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/**
+ * activated=false means the gaia_flashcards table does not exist yet
+ * (operator db push pending): the UI shows an "à activer" state
+ * instead of an error.
+ */
+export type GaiaFlashcardsResponse = {
+  activated: boolean;
+  flashcards: GaiaFlashcard[];
+  dueCount: number;
+};
