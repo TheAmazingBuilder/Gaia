@@ -1,8 +1,17 @@
 /** Module 7 - gestion des partages (C01–C04) et visibilité (C02). */
 import { randomBytes } from "node:crypto";
 import { slugifyTitle } from "@/modules/sharing/domain/access";
+import { validateShareLinkPassword } from "@/modules/sharing/domain/share-links";
+import {
+  createShareLinkRecord,
+  findShareLinkRecordById,
+  isShareLinkColumnsMissingError,
+  listShareLinkRecords,
+  setShareLinkPasswordRecord,
+} from "@/modules/sharing/repositories/share-links";
 import { generateShareToken } from "@/modules/sharing/services/access";
 import { notifyUser, recordActivity } from "@/modules/sharing/services/activity";
+import { hashPassword } from "@/shared/auth/password";
 import { db } from "@/shared/database/client";
 
 async function ownedNote(userId: string, noteId: string) {
@@ -19,7 +28,7 @@ export async function listNoteShares(userId: string, noteId: string) {
       include: { recipient: { select: { id: true, email: true, displayName: true } } },
       orderBy: { createdAt: "asc" },
     }),
-    db.noteShareLink.findMany({ where: { noteId }, orderBy: { createdAt: "desc" } }),
+    listShareLinkRecords(noteId),
   ]);
   return {
     visibility: note.visibility,
@@ -30,12 +39,17 @@ export async function listNoteShares(userId: string, noteId: string) {
       user: s.recipient,
       createdAt: s.createdAt,
     })),
+    // Le hash du mot de passe ne quitte jamais le serveur : seul le
+    // fait qu'un mot de passe existe est exposé au propriétaire.
     links: links.map((l) => ({
       id: l.id,
       prefix: l.prefix,
       permission: l.permission,
       expiresAt: l.expiresAt,
       createdAt: l.createdAt,
+      hasPassword: Boolean(l.passwordHash),
+      viewCount: l.viewCount,
+      lastViewedAt: l.lastViewedAt,
     })),
   };
 }
@@ -78,19 +92,65 @@ export async function createShareLink(
   noteId: string,
   permission: string,
   expiresInDays?: number,
+  password?: string,
 ) {
   await ownedNote(userId, noteId);
+  let passwordHash: string | null = null;
+  if (password !== undefined) {
+    if (!validateShareLinkPassword(password).ok) throw new Error("INVALID_LINK_PASSWORD");
+    passwordHash = hashPassword(password);
+  }
   const { token, tokenHash, prefix } = generateShareToken();
-  const link = await db.noteShareLink.create({
-    data: {
+  let link;
+  try {
+    link = await createShareLinkRecord({
       noteId,
       tokenHash,
       prefix,
       permission,
       expiresAt: expiresInDays ? new Date(Date.now() + expiresInDays * 86_400_000) : null,
-    },
-  });
-  return { id: link.id, token, permission, expiresAt: link.expiresAt };
+      passwordHash,
+    });
+  } catch (error) {
+    // Avant le db push de l'opérateur, un lien avec mot de passe est
+    // refusé proprement plutôt que créé sans sa protection.
+    if (isShareLinkColumnsMissingError(error)) throw new Error("SHARE_LINK_UPGRADE_PENDING");
+    throw error;
+  }
+  return {
+    id: link.id,
+    token,
+    permission,
+    expiresAt: link.expiresAt,
+    hasPassword: Boolean(link.passwordHash),
+  };
+}
+
+/**
+ * Pose, change ou retire (password = null) le mot de passe d'un lien
+ * existant. Réservé au propriétaire de la note.
+ */
+export async function setShareLinkPassword(
+  userId: string,
+  noteId: string,
+  linkId: string,
+  password: string | null,
+) {
+  await ownedNote(userId, noteId);
+  const existing = await findShareLinkRecordById(linkId);
+  if (!existing || existing.noteId !== noteId) throw new Error("LINK_NOT_FOUND");
+  let passwordHash: string | null = null;
+  if (password !== null) {
+    if (!validateShareLinkPassword(password).ok) throw new Error("INVALID_LINK_PASSWORD");
+    passwordHash = hashPassword(password);
+  }
+  try {
+    const updated = await setShareLinkPasswordRecord(linkId, passwordHash);
+    return { id: updated.id, hasPassword: Boolean(updated.passwordHash) };
+  } catch (error) {
+    if (isShareLinkColumnsMissingError(error)) throw new Error("SHARE_LINK_UPGRADE_PENDING");
+    throw error;
+  }
 }
 
 export async function revokeShareLink(userId: string, noteId: string, linkId: string) {

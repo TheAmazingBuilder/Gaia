@@ -1961,6 +1961,9 @@ export interface GaiaShareLinkInfo {
   permission: string;
   expiresAt: string | null;
   createdAt: string;
+  hasPassword: boolean;
+  viewCount: number;
+  lastViewedAt: string | null;
 }
 
 export interface GaiaNoteSharesData {
@@ -1999,11 +2002,26 @@ export function useRevokeGaiaNoteShare(noteId: string) {
 export function useCreateGaiaShareLink(noteId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { permission: string }) =>
-      apiFetch<{ id: string; token: string; path: string }>(`${GAIA_BASE}/notes/${noteId}/share-links`, {
-        method: "POST",
-        body: JSON.stringify(input),
-      }),
+    mutationFn: (input: { permission: string; password?: string }) =>
+      apiFetch<{ id: string; token: string; path: string; hasPassword: boolean }>(
+        `${GAIA_BASE}/notes/${noteId}/share-links`,
+        {
+          method: "POST",
+          body: JSON.stringify(input),
+        },
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notes", noteId, "shares"] }),
+  });
+}
+
+export function useSetGaiaShareLinkPassword(noteId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { linkId: string; password: string | null }) =>
+      apiFetch<{ id: string; hasPassword: boolean }>(
+        `${GAIA_BASE}/notes/${noteId}/share-links/${input.linkId}`,
+        { method: "PATCH", body: JSON.stringify({ password: input.password }) },
+      ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gaia", "notes", noteId, "shares"] }),
   });
 }

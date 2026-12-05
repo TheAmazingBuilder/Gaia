@@ -6,7 +6,7 @@
  * liens révocables. Réservé au propriétaire (le serveur le vérifie).
  */
 import * as React from "react";
-import { Copy, Globe, Link2, Lock, Share2, Trash2 } from "lucide-react";
+import { Copy, Eye, Globe, Link2, Lock, Share2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +30,7 @@ import {
   useRevokeGaiaNoteShare,
   useRevokeGaiaShareLink,
   useSetGaiaNoteVisibility,
+  useSetGaiaShareLinkPassword,
   useShareGaiaNote,
   type GaiaT,
 } from "@/modules/editor/components/gaia-shared";
@@ -43,10 +44,14 @@ export function ShareNoteButton({ noteId }: { noteId: string }) {
   const revokeShare = useRevokeGaiaNoteShare(noteId);
   const createLink = useCreateGaiaShareLink(noteId);
   const revokeLink = useRevokeGaiaShareLink(noteId);
+  const setPasswordMutation = useSetGaiaShareLinkPassword(noteId);
   const setVisibility = useSetGaiaNoteVisibility(noteId);
   const [email, setEmail] = React.useState("");
   const [permission, setPermission] = React.useState("view");
   const [linkPermission, setLinkPermission] = React.useState("view");
+  const [linkPassword, setLinkPassword] = React.useState("");
+  const [passwordEditLinkId, setPasswordEditLinkId] = React.useState<string | null>(null);
+  const [passwordEditValue, setPasswordEditValue] = React.useState("");
   const [newLink, setNewLink] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const data = sharesQuery.data;
@@ -58,6 +63,15 @@ export function ShareNoteButton({ noteId }: { noteId: string }) {
     } catch {
       // Presse-papiers indisponible : l'utilisateur peut copier manuellement.
     }
+  };
+
+  const passwordErrorMessage = (err: unknown): string => {
+    const code = (err as { code?: string } | null)?.code;
+    if (code === "SHARE_LINK_UPGRADE_PENDING") return tr("gaia.share.upgradePending");
+    if (code === "INVALID_LINK_PASSWORD" || code === "VALIDATION") {
+      return tr("gaia.share.passwordTooShort");
+    }
+    return tr("gaia.share.passwordError");
   };
 
   return (
@@ -171,14 +185,98 @@ export function ShareNoteButton({ noteId }: { noteId: string }) {
             <p className="mb-2 text-sm font-medium">{tr("gaia.share.links")}</p>
             <ul className="mb-2 space-y-1">
               {(data?.links ?? []).map((link) => (
-                <li key={link.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span>
-                    <code className="text-xs">/s/{link.prefix}…</code>{" "}
-                    <span className="text-xs text-muted-foreground">({tr(`gaia.share.perm.${link.permission}`)})</span>
-                  </span>
-                  <Button size="sm" variant="ghost" disabled={revokeLink.isPending} onClick={() => revokeLink.mutate(link.id)}>
-                    <Trash2 className="size-3.5" />
-                  </Button>
+                <li key={link.id} className="text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0">
+                      <code className="text-xs">/s/{link.prefix}…</code>{" "}
+                      <span className="text-xs text-muted-foreground">
+                        ({tr(`gaia.share.perm.${link.permission}`)})
+                      </span>{" "}
+                      {link.hasPassword ? (
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <Lock className="size-3" aria-hidden="true" />
+                          {tr("gaia.share.protected")}
+                        </span>
+                      ) : null}{" "}
+                      <span
+                        className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                        title={
+                          link.lastViewedAt
+                            ? `${tr("gaia.share.lastViewed")} ${new Date(link.lastViewedAt).toLocaleDateString()}`
+                            : tr("gaia.share.neverViewed")
+                        }
+                      >
+                        <Eye className="size-3" aria-hidden="true" />
+                        {t("gaia.share.views", { count: link.viewCount })}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={setPasswordMutation.isPending}
+                        onClick={() => {
+                          setError(null);
+                          setPasswordEditValue("");
+                          setPasswordEditLinkId(passwordEditLinkId === link.id ? null : link.id);
+                        }}
+                      >
+                        {link.hasPassword ? tr("gaia.share.changePassword") : tr("gaia.share.setPassword")}
+                      </Button>
+                      {link.hasPassword ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={setPasswordMutation.isPending}
+                          onClick={async () => {
+                            setError(null);
+                            try {
+                              await setPasswordMutation.mutateAsync({ linkId: link.id, password: null });
+                            } catch (err) {
+                              setError(passwordErrorMessage(err));
+                            }
+                          }}
+                        >
+                          {tr("gaia.share.removePassword")}
+                        </Button>
+                      ) : null}
+                      <Button size="sm" variant="ghost" disabled={revokeLink.isPending} onClick={() => revokeLink.mutate(link.id)}>
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </span>
+                  </div>
+                  {passwordEditLinkId === link.id ? (
+                    <div className="mt-1 flex flex-wrap gap-2 pl-1">
+                      <Input
+                        type="password"
+                        value={passwordEditValue}
+                        onChange={(e) => setPasswordEditValue(e.target.value)}
+                        placeholder={tr("gaia.share.passwordPlaceholder")}
+                        aria-label={tr("gaia.share.passwordPlaceholder")}
+                        autoComplete="new-password"
+                        className="max-w-56"
+                      />
+                      <Button
+                        size="sm"
+                        disabled={setPasswordMutation.isPending || passwordEditValue === ""}
+                        onClick={async () => {
+                          setError(null);
+                          try {
+                            await setPasswordMutation.mutateAsync({
+                              linkId: link.id,
+                              password: passwordEditValue,
+                            });
+                            setPasswordEditLinkId(null);
+                            setPasswordEditValue("");
+                          } catch (err) {
+                            setError(passwordErrorMessage(err));
+                          }
+                        }}
+                      >
+                        {tr("gaia.share.savePassword")}
+                      </Button>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -193,18 +291,37 @@ export function ShareNoteButton({ noteId }: { noteId: string }) {
                   <SelectItem value="edit">{tr("gaia.share.perm.edit")}</SelectItem>
                 </SelectContent>
               </Select>
+              <Input
+                type="password"
+                value={linkPassword}
+                onChange={(e) => setLinkPassword(e.target.value)}
+                placeholder={tr("gaia.share.passwordOptionalPlaceholder")}
+                aria-label={tr("gaia.share.passwordOptionalPlaceholder")}
+                autoComplete="new-password"
+                className="max-w-56"
+              />
               <Button
                 size="sm"
                 variant="outline"
                 disabled={createLink.isPending}
                 onClick={async () => {
-                  const result = await createLink.mutateAsync({ permission: linkPermission });
-                  setNewLink(`${origin}${result.path}`);
+                  setError(null);
+                  try {
+                    const result = await createLink.mutateAsync({
+                      permission: linkPermission,
+                      ...(linkPassword !== "" ? { password: linkPassword } : {}),
+                    });
+                    setNewLink(`${origin}${result.path}`);
+                    setLinkPassword("");
+                  } catch (err) {
+                    setError(passwordErrorMessage(err));
+                  }
                 }}
               >
                 {tr("gaia.share.createLink")}
               </Button>
             </div>
+            <p className="mt-1 text-xs text-muted-foreground">{tr("gaia.share.passwordHint")}</p>
             {newLink ? (
               <div className="mt-2 flex items-center gap-2">
                 <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs">{newLink}</code>

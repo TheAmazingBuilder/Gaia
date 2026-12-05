@@ -756,15 +756,22 @@ model NoteShare {
 
 /// C01 — lien de partage révocable (jeton haché SHA-256).
 model NoteShareLink {
-  id         String    @id @default(cuid())
-  noteId     String    @map("note_id")
-  tokenHash  String    @unique @map("token_hash")
+  id           String    @id @default(cuid())
+  noteId       String    @map("note_id")
+  tokenHash    String    @unique @map("token_hash")
   /// Préfixe affichable du jeton.
-  prefix     String
+  prefix       String
   /// "view" | "comment" | "edit"
-  permission String    @default("view")
-  expiresAt  DateTime? @map("expires_at")
-  createdAt  DateTime  @default(now()) @map("created_at")
+  permission   String    @default("view")
+  expiresAt    DateTime? @map("expires_at")
+  /// Module 11 tranche 4 - mot de passe optionnel du lien (hash scrypt
+  /// uniquement, jamais le mot de passe en clair). Null = lien sans
+  /// mot de passe, comportement historique inchangé.
+  passwordHash String?   @map("password_hash")
+  /// Module 11 tranche 4 - statistiques de vues du lien public.
+  viewCount    Int       @default(0) @map("view_count")
+  lastViewedAt DateTime? @map("last_viewed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
 
   note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
 
